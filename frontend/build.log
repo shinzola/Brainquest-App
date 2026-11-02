@@ -1,0 +1,14 @@
+
+> brainquest-frontend@0.0.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 95 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:   0.29 kB
+dist/assets/index-D9lHyQ4A.css   30.26 kB │ gzip:   6.15 kB
+dist/assets/index-BuuadfQW.js   349.12 kB │ gzip: 110.58 kB
+
+[32m✓ built in 741ms[39m

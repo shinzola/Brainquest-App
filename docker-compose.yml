@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: brainquest-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-brainquest_db}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: brainquest-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "5173:5173"
+      - "8000:8000"
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - DATABASE_URL=mysql+pymysql://${MYSQL_USER:-root}:${MYSQL_ROOT_PASSWORD:-root}@mysql:3306/${MYSQL_DATABASE:-brainquest_db}
+      - SECRET_KEY=${SECRET_KEY:-brainquest-docker-secret-key}
+      - JWT_ALGORITHM=${JWT_ALGORITHM:-HS256}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173}
+      - RUN_MIGRATIONS=true
+    volumes:
+      - ./:/app
+      - frontend_node_modules:/app/frontend/node_modules
+
+volumes:
+  mysql_data:
+  frontend_node_modules:

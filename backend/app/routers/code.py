@@ -1,0 +1,183 @@
+import os
+import resource
+import shutil
+import signal
+import subprocess
+import tempfile
+from pathlib import Path
+
+from fastapi import APIRouter
+from pydantic import BaseModel
+
+router = APIRouter(prefix="/code", tags=["Codigo"])
+
+LANG_CONFIG = {
+    "Python": {"ext": ".py", "cmd": ["python3"]},
+    "JavaScript": {"ext": ".js", "cmd": ["node"]},
+    "C": {"ext": ".c", "cmd": ["gcc"]},
+    "Java": {"ext": ".java", "cmd": ["javac"]},
+}
+
+RUNNER_UID = 65534
+RUNNER_GID = 65534
+
+CPU_TIME_LIMIT = 5
+ADDRESS_SPACE_LIMIT = 512 * 1024 * 1024
+FILE_SIZE_LIMIT = 8 * 1024 * 1024
+MAX_SUBPROCESSES = 32
+MAX_MEM_MB = 256
+
+
+class CodeRunIn(BaseModel):
+    language: str
+    code: str
+    input: str = ""
+
+
+class CodeRunOut(BaseModel):
+    output: str
+    error: str
+    exit_code: int
+
+
+def _runner_preexec() -> None:
+    os.setpgrp()
+    resource.setrlimit(resource.RLIMIT_CPU, (CPU_TIME_LIMIT, CPU_TIME_LIMIT))
+    resource.setrlimit(
+        resource.RLIMIT_AS, (ADDRESS_SPACE_LIMIT, ADDRESS_SPACE_LIMIT)
+    )
+    resource.setrlimit(resource.RLIMIT_FSIZE, (FILE_SIZE_LIMIT, FILE_SIZE_LIMIT))
+    resource.setrlimit(resource.RLIMIT_NPROC, (MAX_SUBPROCESSES, MAX_SUBPROCESSES))
+    try:
+        resource.setrlimit(resource.RLIMIT_DATA, (MAX_MEM_MB * 1024 * 1024, MAX_MEM_MB * 1024 * 1024))
+    except (ValueError, OSError):
+        pass
+    try:
+        os.setgroups([])
+        os.setgid(RUNNER_GID)
+        os.setuid(RUNNER_UID)
+    except OSError:
+        pass
+
+
+def _run_isolated(cmd: list[str], stdin: str, timeout: int, cwd: str) -> subprocess.CompletedProcess:
+    proc = subprocess.Popen(
+        cmd,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        cwd=cwd,
+        preexec_fn=_runner_preexec,
+    )
+    try:
+        stdout, stderr = proc.communicate(input=stdin, timeout=timeout)
+        return subprocess.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except (ProcessLookupError, OSError):
+            pass
+        proc.communicate()
+        return subprocess.CompletedProcess(
+            proc.args, -9, "", "Tempo limite excedido ({}s).\n".format(timeout)
+        )
+
+
+def _sandboxed_dir() -> str:
+    tmp = tempfile.mkdtemp(prefix="bq_run_", dir="/tmp")
+    try:
+        os.chown(tmp, RUNNER_UID, RUNNER_GID)
+    except OSError:
+        pass
+    os.chmod(tmp, 0o777)
+    return tmp
+
+
+def run_python(code: str, stdin: str, tmpdir: str | None = None) -> CodeRunOut:
+    own = False
+    if tmpdir is None:
+        own = True
+        tmpdir = _sandboxed_dir()
+    src = Path(tmpdir) / "main.py"
+    src.write_text(code, encoding="utf-8")
+    os.chmod(src, 0o644)
+    proc = _run_isolated(["python3", str(src)], stdin, timeout=10, cwd=tmpdir)
+    if own:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+    return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
+
+
+def run_javascript(code: str, stdin: str, tmpdir: str | None = None) -> CodeRunOut:
+    own = False
+    if tmpdir is None:
+        own = True
+        tmpdir = _sandboxed_dir()
+    src = Path(tmpdir) / "main.js"
+    src.write_text(code, encoding="utf-8")
+    os.chmod(src, 0o644)
+    proc = _run_isolated(["node", str(src)], stdin, timeout=10, cwd=tmpdir)
+    if own:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+    return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
+
+
+def run_c(code: str, stdin: str, tmpdir: str | None = None) -> CodeRunOut:
+    own = False
+    if tmpdir is None:
+        own = True
+        tmpdir = _sandboxed_dir()
+    src = Path(tmpdir) / "main.c"
+    binary = Path(tmpdir) / "main_bin"
+    src.write_text(code, encoding="utf-8")
+    os.chmod(src, 0o644)
+    compile_proc = _run_isolated(
+        ["gcc", str(src), "-o", str(binary)],
+        stdin,
+        timeout=15,
+        cwd=tmpdir,
+    )
+    if compile_proc.returncode != 0:
+        if own:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+        return CodeRunOut(output="", error=compile_proc.stderr, exit_code=compile_proc.returncode)
+    proc = _run_isolated([str(binary)], stdin, timeout=10, cwd=tmpdir)
+    if own:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+    return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
+
+
+def run_java(code: str, stdin: str, tmpdir: str | None = None) -> CodeRunOut:
+    own = False
+    if tmpdir is None:
+        own = True
+        tmpdir = _sandboxed_dir()
+    src = Path(tmpdir) / "Main.java"
+    src.write_text(code, encoding="utf-8")
+    os.chmod(src, 0o644)
+    compile_proc = _run_isolated(["javac", str(src)], stdin, timeout=15, cwd=tmpdir)
+    if compile_proc.returncode != 0:
+        if own:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+        return CodeRunOut(output="", error=compile_proc.stderr, exit_code=compile_proc.returncode)
+    proc = _run_isolated(["java", "Main"], stdin, timeout=10, cwd=tmpdir)
+    if own:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+    return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
+
+
+@router.post("/run", response_model=CodeRunOut)
+def run_code(data: CodeRunIn):
+    tmpdir = _sandboxed_dir()
+    try:
+        if data.language == "Python":
+            return run_python(data.code, data.input, tmpdir)
+        if data.language == "JavaScript":
+            return run_javascript(data.code, data.input, tmpdir)
+        if data.language == "C":
+            return run_c(data.code, data.input, tmpdir)
+        if data.language == "Java":
+            return run_java(data.code, data.input, tmpdir)
+        return CodeRunOut(output="", error=f"Linguagem nao suportada: {data.language}", exit_code=1)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)

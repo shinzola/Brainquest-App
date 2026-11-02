@@ -1,0 +1,485 @@
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import Header from '../components/Header.jsx'
+import Button from '../components/Button.jsx'
+import InputField from '../components/InputField.jsx'
+import Alert from '../components/Alert.jsx'
+import { getErrorMessage } from '../api/client.js'
+import api from '../api/client.js'
+
+const EXERCISE_TYPES = [
+  { value: 'quiz', label: 'Quiz', desc: 'Multipla escolha', color: 'neon-yellow' },
+  { value: 'code', label: 'Codigo', desc: 'Com compilador', color: 'neon-cyan' },
+  { value: 'block', label: 'Blocos', desc: 'Arrastar blocos', color: 'neon-green' },
+]
+
+const LANGUAGES = ['Python', 'Java', 'JavaScript', 'C']
+
+const ALL_BLOCKS = [
+  { id: 'PRINT', label: 'Imprimir' },
+  { id: 'VAR', label: 'Variavel' },
+  { id: 'SE', label: 'Condicional' },
+  { id: 'LOOP', label: 'Repeticao' },
+  { id: 'LER', label: 'Ler entrada' },
+]
+
+const BORDER_MAP = {
+  'neon-yellow': 'border-neon-yellow/70',
+  'neon-cyan': 'border-neon-cyan/70',
+  'neon-green': 'border-neon-green/70',
+}
+
+const TEXT_MAP = {
+  'neon-yellow': 'text-neon-yellow',
+  'neon-cyan': 'text-neon-cyan',
+  'neon-green': 'text-neon-green',
+}
+
+function TextArea({ label, value, onChange, placeholder, rows = 3 }) {
+  return (
+    <div>
+      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">{label}</label>
+      <textarea
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        rows={rows}
+        className="w-full resize-none border-4 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3 text-sm text-slate-100 light:text-slate-900 placeholder-slate-500 light:placeholder-slate-400 outline-none transition focus:border-neon-cyan focus:shadow-[0_0_0_3px_rgba(34,211,238,0.15)]"
+      />
+    </div>
+  )
+}
+
+export default function CriarExercicio() {
+  const { salaId } = useParams()
+  const [searchParams] = useSearchParams()
+  const editingId = searchParams.get('editar')
+  const navigate = useNavigate()
+
+  const [type, setType] = useState('quiz')
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [language, setLanguage] = useState('Python')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const [questions, setQuestions] = useState([
+    { question: '', options: ['', '', '', ''], correctIndex: 0 },
+  ])
+
+  const [codeContent, setCodeContent] = useState({
+    statement: '',
+    expected_output: '',
+    starter_code: '',
+    test_input: '',
+  })
+
+  const [blockContent, setBlockContent] = useState({
+    statement: '',
+    expected_output: '',
+    available_blocks: ['PRINT', 'VAR', 'SE', 'LOOP', 'LER'],
+  })
+
+  const addQuestion = () => {
+    setQuestions([...questions, { question: '', options: ['', '', '', ''], correctIndex: 0 }])
+  }
+
+  const removeQuestion = (idx) => {
+    if (questions.length === 1) return
+    setQuestions(questions.filter((_, i) => i !== idx))
+  }
+
+  const updateQuestion = (idx, field, value) => {
+    setQuestions(questions.map((q, i) => (i === idx ? { ...q, [field]: value } : q)))
+  }
+
+  const updateOption = (qIdx, optIdx, value) => {
+    setQuestions(
+      questions.map((q, i) =>
+        i === qIdx ? { ...q, options: q.options.map((opt, j) => (j === optIdx ? value : opt)) } : q
+      )
+    )
+  }
+
+  const toggleBlock = (blockId) => {
+    const current = blockContent.available_blocks
+    setBlockContent({
+      ...blockContent,
+      available_blocks: current.includes(blockId)
+        ? current.filter((b) => b !== blockId)
+        : [...current, blockId],
+    })
+  }
+
+  useEffect(() => {
+    if (!editingId) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const { data } = await api.get(`/classrooms/${salaId}/exercises/${editingId}`)
+        if (cancelled) return
+        setTitle(data.title)
+        setDescription(data.description || '')
+        setType(data.type)
+        if (data.language) setLanguage(data.language)
+        const c = data.content || {}
+        if (data.type === 'quiz') {
+          setQuestions(
+            (c.questions || []).map((q) => ({
+              question: q.question || '',
+              options: Array.isArray(q.options) && q.options.length ? [...q.options] : ['', '', '', ''],
+              correctIndex: q.correct_index ?? 0,
+            }))
+          )
+        } else if (data.type === 'code') {
+          setCodeContent({
+            statement: c.statement || '',
+            expected_output: c.expected_output || '',
+            starter_code: c.starter_code || '',
+            test_input: c.test_input || '',
+          })
+        } else if (data.type === 'block') {
+          setBlockContent({
+            statement: c.statement || '',
+            expected_output: c.expected_output || '',
+            available_blocks: Array.isArray(c.available_blocks) ? c.available_blocks : ['PRINT', 'VAR', 'SE', 'LOOP', 'LER'],
+          })
+        }
+      } catch (err) {
+        setError(getErrorMessage(err))
+      }
+    })()
+    return () => { cancelled = true }
+  }, [editingId, salaId])
+
+  const buildContent = () => {
+    if (type === 'quiz') {
+      return {
+        questions: questions.map((q) => ({
+          question: q.question.trim(),
+          options: q.options.map((o) => o.trim()),
+          correct_index: q.correctIndex,
+        })),
+      }
+    }
+    if (type === 'code') {
+      return {
+        statement: codeContent.statement.trim(),
+        expected_output: codeContent.expected_output.trim(),
+        starter_code: codeContent.starter_code,
+        test_input: codeContent.test_input,
+      }
+    }
+    return {
+      statement: blockContent.statement.trim(),
+      expected_output: blockContent.expected_output.trim(),
+      available_blocks: blockContent.available_blocks,
+    }
+  }
+
+  const validate = () => {
+    if (title.trim().length < 3) return 'O titulo deve ter no minimo 3 caracteres.'
+    if (type === 'quiz') {
+      for (const q of questions) {
+        if (!q.question.trim()) return 'Preencha o enunciado de todas as perguntas.'
+        if (q.options.some((o) => !o.trim())) return 'Preencha todas as opcoes de resposta.'
+      }
+    }
+    if (type === 'code') {
+      if (!codeContent.statement.trim()) return 'Preencha o enunciado do exercicio.'
+      if (!codeContent.expected_output.trim()) return 'Preencha a saida esperada.'
+    }
+    if (type === 'block') {
+      if (!blockContent.statement.trim()) return 'Preencha o enunciado do exercicio.'
+      if (!blockContent.expected_output.trim()) return 'Preencha a saida esperada.'
+      if (blockContent.available_blocks.length === 0) return 'Selecione pelo menos um tipo de bloco.'
+    }
+    return null
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    const validationError = validate()
+    if (validationError) {
+      setError(validationError)
+      return
+    }
+    setLoading(true)
+    try {
+      if (editingId) {
+        await api.patch(`/classrooms/${salaId}/exercises/${editingId}`, {
+          title: title.trim(),
+          description: description.trim() || null,
+          content: buildContent(),
+          language: type === 'code' ? language : null,
+        })
+      } else {
+        await api.post(`/classrooms/${salaId}/exercises`, {
+          type,
+          title: title.trim(),
+          description: description.trim() || null,
+          content: buildContent(),
+          language: type === 'code' ? language : null,
+        })
+      }
+      navigate(`/salas/${salaId}`, { replace: true })
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="bg-pixel-decor min-h-screen">
+      <Header />
+
+      <div className="relative z-10 mx-auto max-w-3xl px-4 py-8">
+        <button
+          type="button"
+          onClick={() => navigate(`/salas/${salaId}`)}
+          className="pixel-font mb-6 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-3 py-2 text-[9px] text-slate-300 light:text-slate-700 transition hover:border-neon-cyan/60 hover:text-white light:hover:text-slate-900"
+        >
+          {'< Voltar'}
+        </button>
+
+        <h1 className="pixel-font mb-6 text-base text-neon-cyan [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">
+          {editingId ? 'EDITAR EXERCICIO' : 'CRIAR EXERCICIO'}
+        </h1>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <Alert>{error}</Alert>
+
+          {editingId && (
+            <div className="border-4 border-neon-yellow/60 bg-neon-yellow/10 p-4 shadow-[4px_4px_0_0_rgba(0,0,0,0.6)]">
+              <p className="pixel-font text-[9px] text-neon-yellow">
+                EDITANDO EXERCICIO — as alteracoes serao salvas ao final.
+              </p>
+            </div>
+          )}
+
+          <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
+            <h3 className="pixel-font mb-4 text-[10px] text-neon-purple [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+              TIPO DE EXERCICIO
+            </h3>
+            <div className="grid grid-cols-3 gap-3">
+              {EXERCISE_TYPES.map((t) => {
+                const active = type === t.value
+                return (
+                  <button
+                    key={t.value}
+                    type="button"
+                    onClick={() => setType(t.value)}
+                    className={`pixel-font flex flex-col items-center gap-1 border-4 px-2 py-3 text-center transition active:translate-y-[2px] ${
+                      active
+                        ? `${BORDER_MAP[t.color]} bg-slate-800 light:bg-slate-200 shadow-[4px_4px_0_0_rgba(0,0,0,0.5)]`
+                        : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] hover:border-slate-400 light:hover:border-slate-500'
+                    }`}
+                  >
+                    <span className={`text-[10px] ${active ? TEXT_MAP[t.color] : 'text-white light:text-slate-900'}`}>{t.label}</span>
+                    <span className="text-[7px] leading-relaxed text-slate-400 light:text-slate-600">{t.desc}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
+            <h3 className="pixel-font mb-4 text-[10px] text-neon-purple [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+              DADOS BASICOS
+            </h3>
+            <div className="space-y-4">
+              <InputField
+                id="ex-title" name="title" label="Titulo" placeholder="Imprimir Hello World"
+                value={title} onChange={(e) => setTitle(e.target.value)}
+              />
+              <InputField
+                id="ex-desc" name="description" label="Descricao (opcional)" placeholder="Breve descricao do exercicio"
+                value={description} onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {type === 'code' && (
+            <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
+              <h3 className="pixel-font mb-4 text-[10px] text-neon-cyan [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+                CONFIGURACAO DO CODIGO
+              </h3>
+              <div className="space-y-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">Linguagem</label>
+                  <div className="grid grid-cols-4 gap-2">
+                    {LANGUAGES.map((lang) => {
+                      const active = language === lang
+                      return (
+                        <button
+                          key={lang}
+                          type="button"
+                          onClick={() => setLanguage(lang)}
+                          className={`pixel-font border-4 px-2 py-2 text-[9px] transition active:translate-y-[2px] ${
+                            active
+                              ? 'border-neon-cyan bg-slate-800 light:bg-slate-200 text-neon-cyan shadow-[3px_3px_0_0_#22d3ee]'
+                              : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 text-white light:text-slate-900 shadow-[3px_3px_0_0_rgba(0,0,0,0.7)] hover:border-slate-400 light:hover:border-slate-500'
+                          }`}
+                        >
+                          {lang}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+                <TextArea
+                  label="Enunciado" value={codeContent.statement}
+                  onChange={(e) => setCodeContent({ ...codeContent, statement: e.target.value })}
+                  placeholder="Escreva um programa que imprima 'Hello World' na tela."
+                  rows={3}
+                />
+                <TextArea
+                  label="Saida esperada" value={codeContent.expected_output}
+                  onChange={(e) => setCodeContent({ ...codeContent, expected_output: e.target.value })}
+                  placeholder="Hello World"
+                  rows={2}
+                />
+                <TextArea
+                  label="Codigo inicial (opcional)" value={codeContent.starter_code}
+                  onChange={(e) => setCodeContent({ ...codeContent, starter_code: e.target.value })}
+                  placeholder="# Escreva seu codigo aqui"
+                  rows={4}
+                />
+                <TextArea
+                  label="Entrada de teste (opcional)" value={codeContent.test_input}
+                  onChange={(e) => setCodeContent({ ...codeContent, test_input: e.target.value })}
+                  placeholder="Dados de entrada para o programa"
+                  rows={2}
+                />
+              </div>
+            </div>
+          )}
+
+          {type === 'block' && (
+            <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
+              <h3 className="pixel-font mb-4 text-[10px] text-neon-green [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+                CONFIGURACAO DE BLOCOS
+              </h3>
+              <div className="space-y-4">
+                <TextArea
+                  label="Enunciado" value={blockContent.statement}
+                  onChange={(e) => setBlockContent({ ...blockContent, statement: e.target.value })}
+                  placeholder="Monte os blocos para imprimir 'Hello World' na tela."
+                  rows={3}
+                />
+                <TextArea
+                  label="Saida esperada" value={blockContent.expected_output}
+                  onChange={(e) => setBlockContent({ ...blockContent, expected_output: e.target.value })}
+                  placeholder="Hello World"
+                  rows={2}
+                />
+                <div>
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">
+                    Blocos disponiveis
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {ALL_BLOCKS.map((b) => {
+                      const active = blockContent.available_blocks.includes(b.id)
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          onClick={() => toggleBlock(b.id)}
+                          className={`pixel-font border-4 px-2 py-2 text-[9px] transition active:translate-y-[2px] ${
+                            active
+                              ? 'border-neon-green bg-slate-800 light:bg-slate-200 text-neon-green shadow-[3px_3px_0_0_rgba(74,222,128,0.3)]'
+                              : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 text-slate-500 light:text-slate-500 shadow-[3px_3px_0_0_rgba(0,0,0,0.7)] hover:border-slate-400 light:hover:border-slate-500'
+                          }`}
+                        >
+                          {b.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {type === 'quiz' && (
+            <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
+              <h3 className="pixel-font mb-4 text-[10px] text-neon-yellow [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+                PERGUNTAS DO QUIZ
+              </h3>
+              <div className="space-y-6">
+                {questions.map((q, qIdx) => (
+                  <div key={qIdx} className="border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-4">
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="pixel-font text-[9px] text-neon-yellow">Pergunta {qIdx + 1}</span>
+                      {questions.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeQuestion(qIdx)}
+                          className="pixel-font border-2 border-rose-500/50 px-2 py-1 text-[7px] text-rose-400 light:text-rose-600 transition hover:border-rose-500 hover:bg-rose-500/10"
+                        >
+                          Remover
+                        </button>
+                      )}
+                    </div>
+                    <div className="space-y-3">
+                      <InputField
+                        id={`q-${qIdx}`} name={`q-${qIdx}`} label="Enunciado"
+                        placeholder="Qual operador compara igualdade?"
+                        value={q.question}
+                        onChange={(e) => updateQuestion(qIdx, 'question', e.target.value)}
+                      />
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">
+                          Opcoes (selecione a correta)
+                        </label>
+                        <div className="space-y-2">
+                          {q.options.map((opt, optIdx) => {
+                            const isCorrect = q.correctIndex === optIdx
+                            return (
+                              <div key={optIdx} className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuestion(qIdx, 'correctIndex', optIdx)}
+                                  className={`pixel-font flex h-8 w-8 shrink-0 items-center justify-center border-4 text-[9px] transition ${
+                                    isCorrect
+                                      ? 'border-neon-green bg-neon-green/20 text-neon-green'
+                                      : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 text-slate-500 light:text-slate-500 hover:border-slate-400 light:hover:border-slate-500'
+                                  }`}
+                                >
+                                  {String.fromCharCode(65 + optIdx)}
+                                </button>
+                                <input
+                                  value={opt}
+                                  onChange={(e) => updateOption(qIdx, optIdx, e.target.value)}
+                                  placeholder={`Opcao ${String.fromCharCode(65 + optIdx)}`}
+                                  className="flex-1 border-4 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 px-3 py-2 text-sm text-slate-100 light:text-slate-900 placeholder-slate-500 light:placeholder-slate-400 outline-none transition focus:border-neon-cyan"
+                                />
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={addQuestion}
+                  className="pixel-font w-full border-4 border-dashed border-slate-600 light:border-slate-300 py-3 text-[9px] text-slate-400 light:text-slate-600 transition hover:border-neon-yellow/60 hover:text-neon-yellow"
+                >
+                  + Adicionar pergunta
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="pt-2">
+            <Button loading={loading}>{editingId ? 'Salvar alteracoes' : 'Criar exercicio'}</Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
