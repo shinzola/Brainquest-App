@@ -10,7 +10,7 @@ class Classroom(Base):
     __tablename__ = "salas"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    teacher_id: Mapped[int] = mapped_column(ForeignKey("usuários.id"), nullable=False)
+    teacher_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), nullable=False)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     invite_code: Mapped[str] = mapped_column(String(8), unique=True, nullable=False)
@@ -36,7 +36,7 @@ class ClassroomMember(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     classroom_id: Mapped[int] = mapped_column(ForeignKey("salas.id"), nullable=False)
-    user_id: Mapped[int] = mapped_column(ForeignKey("usuários.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), nullable=False)
     joined_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
 
     classroom: Mapped["Classroom"] = relationship("Classroom", back_populates="members")
@@ -44,11 +44,11 @@ class ClassroomMember(Base):
 
 
 class Exercise(Base):
-    __tablename__ = "exercícios"
+    __tablename__ = "exercicios"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     classroom_id: Mapped[int] = mapped_column(ForeignKey("salas.id"), nullable=False)
-    teacher_id: Mapped[int] = mapped_column(ForeignKey("usuários.id"), nullable=False)
+    teacher_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), nullable=False)
     type: Mapped[str] = mapped_column(
         Enum("block", "quiz", "code", name="exercise_type"), nullable=False
     )
@@ -69,11 +69,11 @@ class Exercise(Base):
 
 
 class Submission(Base):
-    __tablename__ = "submissões"
+    __tablename__ = "submissoes"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    exercise_id: Mapped[int] = mapped_column(ForeignKey("exercícios.id"), nullable=False)
-    user_id: Mapped[int] = mapped_column(ForeignKey("usuários.id"), nullable=False)
+    exercise_id: Mapped[int] = mapped_column(ForeignKey("exercicios.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), nullable=False)
     classroom_id: Mapped[int] = mapped_column(ForeignKey("salas.id"), nullable=False)
     status: Mapped[str] = mapped_column(
         Enum("CORRECT", "INCORRECT", "PARTIAL", name="submission_status"),

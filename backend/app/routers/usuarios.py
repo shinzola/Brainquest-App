@@ -7,7 +7,7 @@ from app.database import get_db
 from app.models.user import User
 from app.schemas.user import UserCreate, UserResponse, UserUpdate
 
-router = APIRouter(prefix="/usuários", tags=["Usuários"])
+router = APIRouter(prefix="/usuarios", tags=["Usuários"])
 
 
 @router.get("", response_model=list[UserResponse])

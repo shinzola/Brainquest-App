@@ -13,7 +13,7 @@ class TrackProgress(Base):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("usuários.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), nullable=False)
     track_slug: Mapped[str] = mapped_column(String(50), nullable=False)
     lesson_id: Mapped[int] = mapped_column(Integer, nullable=False)
     completed_at: Mapped[datetime] = mapped_column(
@@ -33,7 +33,7 @@ class Trilha(Base):
     xp_total: Mapped[int] = mapped_column(Integer, default=400, server_default="400", nullable=False)
     order: Mapped[int] = mapped_column(Integer, nullable=False)
     is_default: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
-    teacher_id: Mapped[int | None] = mapped_column(ForeignKey("usuários.id"), nullable=True)
+    teacher_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"), nullable=True)
     content: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
