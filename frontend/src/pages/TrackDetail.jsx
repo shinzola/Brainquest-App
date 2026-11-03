@@ -159,7 +159,9 @@ export default function TrackDetail() {
   const { trackId } = useParams()
   const navigate = useNavigate()
   const { push: pushToast } = useToast()
-  const builtinTrack = TRACKS_DATA[trackId]
+  const normalizeKey = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const builtinKey = Object.keys(TRACKS_DATA).find((k) => normalizeKey(k) === normalizeKey(trackId))
+  const builtinTrack = builtinKey ? TRACKS_DATA[builtinKey] : null
   const [dynamicTrack, setDynamicTrack] = useState(null)
   const track = builtinTrack ?? dynamicTrack
   const [currentLesson, setCurrentLesson] = useState(0)
@@ -190,7 +192,7 @@ export default function TrackDetail() {
     try {
       const { data } = await api.get(`/tracks/${trackId}/progress`)
       setCompletedLessons(new Set(data.completed_lessons))
-      if (data.current_lesson > 0 && data.current_lesson <= track.lessons.length) {
+      if (data.current_lesson > 0 && data.current_lesson <= (track?.lessons?.length || 0)) {
         setCurrentLesson(data.current_lesson - 1)
       }
     } catch (err) {
@@ -260,8 +262,8 @@ export default function TrackDetail() {
     }
   }
 
-  const lesson = track?.lessons[currentLesson]
-  const totalLessons = track?.lessons.length ?? 0
+  const lesson = track?.lessons?.[currentLesson]
+  const totalLessons = track?.lessons?.length ?? 0
   const progress = totalLessons > 0 ? Math.round((completedLessons.size / totalLessons) * 100) : 0
 
   const quizScore = lesson?.type === 'quiz' && quizSubmitted
@@ -335,7 +337,23 @@ export default function TrackDetail() {
     )
   }
 
-  const codeExample = lesson ? CODE_EXAMPLES[`${trackId}-${lesson.id}`] : null
+  if (!lesson) {
+    return (
+      <div className="bg-pixel-decor min-h-screen">
+        <Header />
+        <div className="relative z-10 flex min-h-[60vh] items-center justify-center">
+          <div className="text-center">
+            <p className="pixel-font text-sm text-neon-pink">Esta trilha ainda não possui lições</p>
+            <Link to="/trilhas" className="pixel-font mt-4 inline-block border-4 border-neon-cyan/60 px-4 py-2 text-[8px] text-neon-cyan">
+              VOLTAR
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const codeExample = lesson ? CODE_EXAMPLES[`${builtinKey || trackId}-${lesson.id}`] : null
 
   const addBlock = (typeId) => {
     setWorkspace([...workspace, createBlock(typeId)])
