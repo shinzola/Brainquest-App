@@ -20,6 +20,7 @@ __pycache__/
 # ============================================================
 # Banco de dados local (SQLite / dumps)
 # ============================================================
+mysql_data/
 backend/*.db
 backend/*.sqlite*
 *.sql.bak

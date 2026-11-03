@@ -11,7 +11,7 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - ./mysql_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root}"]
       interval: 5s
@@ -46,5 +46,4 @@ services:
       - frontend_node_modules:/app/frontend/node_modules
 
 volumes:
-  mysql_data:
   frontend_node_modules:
