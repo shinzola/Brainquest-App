@@ -23,6 +23,7 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: brainquest-app
+    restart: unless-stopped
     depends_on:
       mysql:
         condition: service_healthy

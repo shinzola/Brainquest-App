@@ -20,4 +20,4 @@ RUN chmod +x /app/docker/start.sh
 
 EXPOSE 8000 5173
 
-CMD ["sh", "/app/docker/start.sh"]
+CMD ["bash", "/app/docker/start.sh"]
