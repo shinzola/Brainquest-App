@@ -38,10 +38,10 @@ export default function App() {
         <Route path="/perfil/:userId" element={<PerfilPublico />} />
         <Route path="/salas" element={<Salas />} />
         <Route path="/salas/:salaId" element={<SalaDetail />} />
-        <Route path="/salas/:salaId/criar-exercicio" element={<CriarExercicio />} />
-        <Route path="/salas/:salaId/exercicio/:exerciseId" element={<ResolverExercicio />} />
-        <Route path="/exercicio" element={<Exercise />} />
-        <Route path="/exercicio-blocos" element={<BlockExercise />} />
+        <Route path="/salas/:salaId/criar-exercício" element={<CriarExercicio />} />
+        <Route path="/salas/:salaId/exercício/:exerciseId" element={<ResolverExercicio />} />
+        <Route path="/exercício" element={<Exercise />} />
+        <Route path="/exercício-blocos" element={<BlockExercise />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

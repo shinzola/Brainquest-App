@@ -3,6 +3,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.achievement import AchievementOut
+
 
 class TrackMeta(BaseModel):
     slug: str
@@ -41,6 +43,7 @@ class LessonCompleteOut(BaseModel):
     completed: bool
     xp_earned: int
     track_completed: bool
+    new_achievements: list[AchievementOut] = []
 
 
 class TrackCreate(BaseModel):

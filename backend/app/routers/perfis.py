@@ -61,12 +61,12 @@ def update_perfil(perfil_id: int, data: ProfileUpdate, db: Session = Depends(get
 
 @router.get("/user/{user_id}/public", response_model=PublicProfileOut)
 def get_public_profile(user_id: int, db: Session = Depends(get_db)):
-    """Perfil publico de outro usuario (somente leitura)."""
+    """Perfil publico de outro usuário (somente leitura)."""
     user = db.scalar(
         select(User).options(joinedload(User.profile)).where(User.id == user_id)
     )
     if user is None or user.profile is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario nao encontrado.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado.")
     unlocked = len(
         db.scalars(
             select(UserAchievement.id).where(UserAchievement.user_id == user_id)

@@ -49,7 +49,7 @@ export default function Salas() {
     e.preventDefault()
     setCreateError('')
     if (createForm.name.trim().length < 3) {
-      setCreateError('O nome deve ter no minimo 3 caracteres.')
+      setCreateError('O nome deve ter no mínimo 3 caracteres.')
       return
     }
     setCreateLoading(true)
@@ -72,7 +72,7 @@ export default function Salas() {
     e.preventDefault()
     setJoinError('')
     if (joinCode.trim().length < 4) {
-      setJoinError('Digite o codigo da sala.')
+      setJoinError('Digite o código da sala.')
       return
     }
     setJoinLoading(true)
@@ -88,7 +88,7 @@ export default function Salas() {
   }
 
   const handleDelete = async (salaId) => {
-    if (!confirm('Tem certeza que deseja excluir esta sala? Todos os exercicios serao removidos.')) return
+    if (!confirm('Tem certeza que deseja excluir esta sala? Todos os exercícios serao removidos.')) return
     try {
       await api.delete(`/classrooms/${salaId}`)
       await fetchSalas()
@@ -101,7 +101,7 @@ export default function Salas() {
     e.preventDefault()
     setEditError('')
     if (!editForm || editForm.name.trim().length < 3) {
-      setEditError('O nome deve ter no minimo 3 caracteres.')
+      setEditError('O nome deve ter no mínimo 3 caracteres.')
       return
     }
     setEditLoading(true)
@@ -149,11 +149,11 @@ export default function Salas() {
             <Alert>{createError}</Alert>
             <div className="space-y-4">
               <InputField
-                id="sala-name" name="name" label="Nome da sala" placeholder="Turma A - Logica"
+                id="sala-name" name="name" label="Nome da sala" placeholder="Turma A - Lógica"
                 value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
               />
               <InputField
-                id="sala-desc" name="description" label="Descricao (opcional)" placeholder="Sala sobre fundamentos de logica"
+                id="sala-desc" name="description" label="Descrição (opcional)" placeholder="Sala sobre fundamentos de lógica"
                 value={createForm.description} onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
               />
               <div className="pt-2 max-w-xs">
@@ -171,16 +171,16 @@ export default function Salas() {
             <Alert>{editError}</Alert>
             <div className="space-y-4">
               <InputField
-                id="sala-edit-name" name="name" label="Nome da sala" placeholder="Turma A - Logica"
+                id="sala-edit-name" name="name" label="Nome da sala" placeholder="Turma A - Lógica"
                 value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
               />
               <InputField
-                id="sala-edit-desc" name="description" label="Descricao (opcional)" placeholder="Sala sobre fundamentos de logica"
+                id="sala-edit-desc" name="description" label="Descrição (opcional)" placeholder="Sala sobre fundamentos de lógica"
                 value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
               />
               <div className="flex gap-3 pt-2">
                 <div className="max-w-xs">
-                  <Button loading={editLoading}>Salvar alteracoes</Button>
+                  <Button loading={editLoading}>Salvar alterações</Button>
                 </div>
                 <button
                   type="button"
@@ -203,7 +203,7 @@ export default function Salas() {
             <div className="flex flex-wrap items-end gap-3">
               <div className="flex-1 min-w-[200px]">
                 <InputField
-                  id="join-code" name="joinCode" label="Codigo da sala" placeholder="ABCD12"
+                  id="join-code" name="joinCode" label="Código da sala" placeholder="ABCD12"
                   value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                   error={joinError && !joinLoading ? joinError : undefined}
                 />
@@ -226,7 +226,7 @@ export default function Salas() {
         ) : salas.length === 0 ? (
           <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-8 text-center shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
             <p className="pixel-font text-[10px] text-slate-400 light:text-slate-600">
-              {isTeacher ? 'Voce ainda nao criou nenhuma sala.' : 'Voce ainda nao entrou em nenhuma sala.'}
+              {isTeacher ? 'Você ainda não criou nenhuma sala.' : 'Você ainda não entrou em nenhuma sala.'}
             </p>
           </div>
         ) : (
@@ -268,7 +268,7 @@ export default function Salas() {
                   </span>
                   {isTeacher && (
                     <span className="pixel-font border-2 border-neon-yellow/50 bg-panel-dark light:bg-slate-100 px-2 py-1 text-[8px] text-neon-yellow">
-                      Codigo: {sala.invite_code}
+                      Código: {sala.invite_code}
                     </span>
                   )}
                   {!isTeacher && (

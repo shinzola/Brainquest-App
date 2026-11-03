@@ -31,7 +31,7 @@ class UserAchievement(Base):
     __tablename__ = "usuario_conquistas"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("usuários.id"), nullable=False)
     achievement_id: Mapped[int] = mapped_column(ForeignKey("conquistas.id"), nullable=False)
     unlocked_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
     is_equipped: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)

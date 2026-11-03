@@ -9,6 +9,7 @@ from app.database import get_db
 from app.models.track import TrackProgress, Trilha
 from app.models.user import User
 from app.routers.auth import get_current_user
+from app.schemas.achievement import AchievementOut
 from app.schemas.track import (
     LessonCompleteOut,
     TrackContentOut,
@@ -61,7 +62,7 @@ def list_track_meta(db: Session) -> list[dict]:
 def _get_track(db: Session, slug: str) -> Trilha:
     t = db.scalar(select(Trilha).where(Trilha.slug == slug))
     if t is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trilha nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trilha não encontrada.")
     return t
 
 
@@ -204,12 +205,12 @@ def update_track(
     if t.is_default and current_user.role != "ADMIN":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Trilhas padrao so podem ser editadas pelo administrador.",
+            detail="Trilhas padrão só podem ser editadas pelo administrador.",
         )
     if not t.is_default and t.teacher_id != current_user.id and current_user.role != "ADMIN":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Voce nao tem permissao para editar esta trilha.",
+            detail="Você não tem permissão para editar esta trilha.",
         )
     if data.title is not None:
         t.title = data.title.strip()
@@ -240,12 +241,12 @@ def delete_track(
     if t.is_default and current_user.role != "ADMIN":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Trilhas padrao so podem ser excluidas pelo administrador.",
+            detail="Trilhas padrão só podem ser excluidas pelo administrador.",
         )
     if not t.is_default and t.teacher_id != current_user.id and current_user.role != "ADMIN":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Voce nao tem permissao para excluir esta trilha.",
+            detail="Você não tem permissão para excluir esta trilha.",
         )
     db.execute(delete(TrackProgress).where(TrackProgress.track_slug == t.slug))
     db.delete(t)
@@ -263,7 +264,7 @@ def complete_lesson(
     t = _get_track(db, track_slug)
     count = _lessons_count(t)
     if lesson_id < 1 or lesson_id > count:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Licao invalida.")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Lição inválida.")
     tracks = _get_track_list(db)
     if not _is_track_unlocked(current_user.id, t, tracks, db):
         raise HTTPException(
@@ -274,7 +275,7 @@ def complete_lesson(
     if lesson_id > 1 and (lesson_id - 1) not in completed:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Licao bloqueada. Conclua a licao anterior primeiro.",
+            detail="Lição bloqueada. Conclua a lição anterior primeiro.",
         )
     existing = db.scalar(
         select(TrackProgress.id).where(
@@ -291,6 +292,7 @@ def complete_lesson(
             completed=True,
             xp_earned=0,
             track_completed=_is_track_completed(current_user.id, t, db),
+            new_achievements=[],
         )
     progress = TrackProgress(
         user_id=current_user.id,
@@ -302,12 +304,19 @@ def complete_lesson(
     current_user.profile.total_xp += xp_per_lesson
     current_user.profile.current_xp += xp_per_lesson
     db.commit()
+
+    from app.core.achievements import check_and_unlock
+    new_achievements = check_and_unlock(current_user.id, db)
+
     return LessonCompleteOut(
         track_slug=track_slug,
         lesson_id=lesson_id,
         completed=True,
         xp_earned=xp_per_lesson,
         track_completed=_is_track_completed(current_user.id, t, db),
+        new_achievements=[
+            AchievementOut.model_validate(a) for a in new_achievements
+        ],
     )
 
 

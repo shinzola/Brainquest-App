@@ -14,11 +14,11 @@ const LANGUAGE_MAP = {
 }
 
 const EXERCISE = {
-  title: 'Soma de Dois Numeros',
+  title: 'Soma de Dois Números',
   difficulty: 'INICIANTE',
   diffColor: 'border-emerald-400 text-emerald-300',
   xp: 50,
-  description: 'Voce recebe dois numeros inteiros como entrada. Seu objetivo e escrever uma funcao que some esses dois numeros e retorne o resultado. A funcao deve ler os valores da entrada padrao e imprimir o resultado na saida padrao.',
+  description: 'Você recebe dois números inteiros como entrada. Seu objetivo e escrever uma funcao que some esses dois números e retorne o resultado. A funcao deve ler os valores da entrada padrao e imprimir o resultado na saída padrao.',
   examples: [
     { input: '3 5', output: '8', explanation: '3 + 5 = 8' },
     { input: '10 -2', output: '8', explanation: '10 + (-2) = 8' },
@@ -26,7 +26,7 @@ const EXERCISE = {
   ],
   constraints: [
     '-10^9 <= A, B <= 10^9',
-    'O resultado deve ser um numero inteiro',
+    'O resultado deve ser um número inteiro',
   ],
   starterCode: {
     Python: 'def main():\n    a, b = map(int, input().split())\n    print(a + b)\n\nif __name__ == "__main__":\n    main()\n',
@@ -64,8 +64,8 @@ export default function Exercise() {
         input: '3 5',
       })
       const combined = data.error
-        ? `${data.output}\nERRO:\n${data.error}\n\nProcesso finalizado com codigo ${data.exit_code}.`
-        : `${data.output}\nProcesso finalizado com codigo ${data.exit_code}.`
+        ? `${data.output}\nERRO:\n${data.error}\n\nProcesso finalizado com código ${data.exit_code}.`
+        : `${data.output}\nProcesso finalizado com código ${data.exit_code}.`
       setOutput(`Entrada: 3 5\n${combined}`)
 
       const expected = '8'
@@ -73,7 +73,7 @@ export default function Exercise() {
       const passed = received === expected && data.exit_code === 0
       setTestResults({
         passed,
-        message: passed ? 'Todos os testes passaram! +50 XP' : 'Saida incorreta. Verifique sua logica.',
+        message: passed ? 'Todos os testes passaram! +50 XP' : 'Saída incorreta. Verifique sua lógica.',
         tests: [
           { name: 'Teste 1', input: '3 5', expected: '8', received, passed: received === '8' },
           { name: 'Teste 2', input: '10 -2', expected: '8', received, passed: received === '8' },
@@ -136,7 +136,7 @@ export default function Exercise() {
                         <pre className="mt-1 text-xs text-neon-cyan">{ex.input}</pre>
                       </div>
                       <div>
-                        <span className="text-[9px] font-bold uppercase text-slate-500 light:text-slate-500">Saida</span>
+                        <span className="text-[9px] font-bold uppercase text-slate-500 light:text-slate-500">Saída</span>
                         <pre className="mt-1 text-xs text-neon-green">{ex.output}</pre>
                       </div>
                       <div>

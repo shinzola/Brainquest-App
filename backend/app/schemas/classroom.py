@@ -3,6 +3,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.achievement import AchievementOut
+
 
 class ClassroomCreate(BaseModel):
     name: str = Field(min_length=3, max_length=100)
@@ -109,5 +111,27 @@ class ClassroomRankingEntry(BaseModel):
     avatar_seed: str
     preferred_language: str | None
     total_xp: int
+    classroom_xp: int = 0
     level: int
     title: str | None = None
+
+
+class SubmissionResultOut(SubmissionOut):
+    new_achievements: list[AchievementOut] = []
+
+
+class ClassroomProgressExercise(BaseModel):
+    exercise_id: int
+    exercise_title: str
+    best_status: str
+    attempts: int
+    xp_earned: int
+    last_attempt_at: datetime | None
+
+
+class ClassroomProgressOut(BaseModel):
+    user_id: int
+    username: str
+    avatar_seed: str
+    preferred_language: str | None
+    exercises: list[ClassroomProgressExercise]

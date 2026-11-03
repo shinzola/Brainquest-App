@@ -52,7 +52,7 @@ def my_stats(
     categories = [
         CategoryStat(name="Blocos", value=by_type["block"]),
         CategoryStat(name="Quiz", value=by_type["quiz"]),
-        CategoryStat(name="Codigo", value=by_type["code"]),
+        CategoryStat(name="Código", value=by_type["code"]),
     ]
     statuses = [
         StatusStat(name="Corretos", value=status_counts["CORRECT"]),

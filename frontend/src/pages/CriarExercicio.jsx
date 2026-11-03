@@ -9,7 +9,7 @@ import api from '../api/client.js'
 
 const EXERCISE_TYPES = [
   { value: 'quiz', label: 'Quiz', desc: 'Multipla escolha', color: 'neon-yellow' },
-  { value: 'code', label: 'Codigo', desc: 'Com compilador', color: 'neon-cyan' },
+  { value: 'code', label: 'Código', desc: 'Com compilador', color: 'neon-cyan' },
   { value: 'block', label: 'Blocos', desc: 'Arrastar blocos', color: 'neon-green' },
 ]
 
@@ -17,9 +17,9 @@ const LANGUAGES = ['Python', 'Java', 'JavaScript', 'C']
 
 const ALL_BLOCKS = [
   { id: 'PRINT', label: 'Imprimir' },
-  { id: 'VAR', label: 'Variavel' },
+  { id: 'VAR', label: 'Variável' },
   { id: 'SE', label: 'Condicional' },
-  { id: 'LOOP', label: 'Repeticao' },
+  { id: 'LOOP', label: 'Repetição' },
   { id: 'LER', label: 'Ler entrada' },
 ]
 
@@ -59,9 +59,9 @@ export default function CriarExercicio() {
   const [type, setType] = useState('quiz')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [language, setLanguage] = useState('Python')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [xp, setXp] = useState(50)
 
   const [questions, setQuestions] = useState([
     { question: '', options: ['', '', '', ''], correctIndex: 0 },
@@ -69,9 +69,8 @@ export default function CriarExercicio() {
 
   const [codeContent, setCodeContent] = useState({
     statement: '',
-    expected_output: '',
-    starter_code: '',
-    test_input: '',
+    test_cases: [{ input: '', expected_output: '' }],
+    languages: [...LANGUAGES],
   })
 
   const [blockContent, setBlockContent] = useState({
@@ -111,6 +110,38 @@ export default function CriarExercicio() {
     })
   }
 
+  const addTestCase = () => {
+    setCodeContent({
+      ...codeContent,
+      test_cases: [...codeContent.test_cases, { input: '', expected_output: '' }],
+    })
+  }
+
+  const removeTestCase = (idx) => {
+    if (codeContent.test_cases.length === 1) return
+    setCodeContent({
+      ...codeContent,
+      test_cases: codeContent.test_cases.filter((_, i) => i !== idx),
+    })
+  }
+
+  const updateTestCase = (idx, field, value) => {
+    setCodeContent({
+      ...codeContent,
+      test_cases: codeContent.test_cases.map((tc, i) => (i === idx ? { ...tc, [field]: value } : tc)),
+    })
+  }
+
+  const toggleLanguage = (lang) => {
+    const current = codeContent.languages
+    setCodeContent({
+      ...codeContent,
+      languages: current.includes(lang)
+        ? current.filter((l) => l !== lang)
+        : [...current, lang],
+    })
+  }
+
   useEffect(() => {
     if (!editingId) return
     let cancelled = false
@@ -121,8 +152,8 @@ export default function CriarExercicio() {
         setTitle(data.title)
         setDescription(data.description || '')
         setType(data.type)
-        if (data.language) setLanguage(data.language)
         const c = data.content || {}
+        if (typeof c.xp === 'number') setXp(c.xp)
         if (data.type === 'quiz') {
           setQuestions(
             (c.questions || []).map((q) => ({
@@ -132,11 +163,18 @@ export default function CriarExercicio() {
             }))
           )
         } else if (data.type === 'code') {
+          const oldTestCases = Array.isArray(c.test_cases) && c.test_cases.length
+            ? c.test_cases
+            : [{ input: c.test_input || '', expected_output: c.expected_output || '' }]
           setCodeContent({
             statement: c.statement || '',
-            expected_output: c.expected_output || '',
-            starter_code: c.starter_code || '',
-            test_input: c.test_input || '',
+            test_cases: oldTestCases.map((tc) => ({
+              input: tc.input ?? '',
+              expected_output: tc.expected_output ?? '',
+            })),
+            languages: Array.isArray(c.languages) && c.languages.length
+              ? c.languages
+              : [data.language || 'Python'],
           })
         } else if (data.type === 'block') {
           setBlockContent({
@@ -160,40 +198,50 @@ export default function CriarExercicio() {
           options: q.options.map((o) => o.trim()),
           correct_index: q.correctIndex,
         })),
+        xp: Math.max(0, Number(xp) || 0),
       }
     }
     if (type === 'code') {
       return {
         statement: codeContent.statement.trim(),
-        expected_output: codeContent.expected_output.trim(),
-        starter_code: codeContent.starter_code,
-        test_input: codeContent.test_input,
+        test_cases: codeContent.test_cases.map((tc) => ({
+          input: tc.input ?? '',
+          expected_output: tc.expected_output ?? '',
+        })),
+        languages: codeContent.languages,
+        xp: Math.max(0, Number(xp) || 0),
       }
     }
     return {
       statement: blockContent.statement.trim(),
       expected_output: blockContent.expected_output.trim(),
       available_blocks: blockContent.available_blocks,
+      xp: Math.max(0, Number(xp) || 0),
     }
   }
 
   const validate = () => {
-    if (title.trim().length < 3) return 'O titulo deve ter no minimo 3 caracteres.'
+    if (title.trim().length < 3) return 'O título deve ter no mínimo 3 caracteres.'
     if (type === 'quiz') {
       for (const q of questions) {
         if (!q.question.trim()) return 'Preencha o enunciado de todas as perguntas.'
-        if (q.options.some((o) => !o.trim())) return 'Preencha todas as opcoes de resposta.'
+        if (q.options.some((o) => !o.trim())) return 'Preencha todas as opções de resposta.'
       }
     }
     if (type === 'code') {
-      if (!codeContent.statement.trim()) return 'Preencha o enunciado do exercicio.'
-      if (!codeContent.expected_output.trim()) return 'Preencha a saida esperada.'
+      if (!codeContent.statement.trim()) return 'Preencha o enunciado do exercício.'
+      if (codeContent.languages.length === 0) return 'Selecione pelo menos uma linguagem.'
+      if (!codeContent.test_cases.length) return 'Adicione pelo menos um caso de teste.'
+      for (const tc of codeContent.test_cases) {
+        if (!tc.expected_output.trim()) return 'Preencha a saída esperada de todos os casos de teste.'
+      }
     }
     if (type === 'block') {
-      if (!blockContent.statement.trim()) return 'Preencha o enunciado do exercicio.'
-      if (!blockContent.expected_output.trim()) return 'Preencha a saida esperada.'
+      if (!blockContent.statement.trim()) return 'Preencha o enunciado do exercício.'
+      if (!blockContent.expected_output.trim()) return 'Preencha a saída esperada.'
       if (blockContent.available_blocks.length === 0) return 'Selecione pelo menos um tipo de bloco.'
     }
+    if (Number(xp) < 0 || Number.isNaN(Number(xp))) return 'A quantidade de XP deve ser um número maior ou igual a 0.'
     return null
   }
 
@@ -212,7 +260,7 @@ export default function CriarExercicio() {
           title: title.trim(),
           description: description.trim() || null,
           content: buildContent(),
-          language: type === 'code' ? language : null,
+          language: null,
         })
       } else {
         await api.post(`/classrooms/${salaId}/exercises`, {
@@ -220,7 +268,7 @@ export default function CriarExercicio() {
           title: title.trim(),
           description: description.trim() || null,
           content: buildContent(),
-          language: type === 'code' ? language : null,
+          language: null,
         })
       }
       navigate(`/salas/${salaId}`, { replace: true })
@@ -254,7 +302,7 @@ export default function CriarExercicio() {
           {editingId && (
             <div className="border-4 border-neon-yellow/60 bg-neon-yellow/10 p-4 shadow-[4px_4px_0_0_rgba(0,0,0,0.6)]">
               <p className="pixel-font text-[9px] text-neon-yellow">
-                EDITANDO EXERCICIO — as alteracoes serao salvas ao final.
+                EDITANDO EXERCICIO — as alterações serao salvas ao final.
               </p>
             </div>
           )}
@@ -291,12 +339,16 @@ export default function CriarExercicio() {
             </h3>
             <div className="space-y-4">
               <InputField
-                id="ex-title" name="title" label="Titulo" placeholder="Imprimir Hello World"
+                id="ex-title" name="title" label="Título" placeholder="Imprimir Hello World"
                 value={title} onChange={(e) => setTitle(e.target.value)}
               />
               <InputField
-                id="ex-desc" name="description" label="Descricao (opcional)" placeholder="Breve descricao do exercicio"
+                id="ex-desc" name="description" label="Descrição (opcional)" placeholder="Breve descrição do exercício"
                 value={description} onChange={(e) => setDescription(e.target.value)}
+              />
+              <InputField
+                id="ex-xp" name="xp" label="XP ao passar" placeholder="50"
+                type="number" min="0" value={xp} onChange={(e) => setXp(e.target.value)}
               />
             </div>
           </div>
@@ -307,16 +359,24 @@ export default function CriarExercicio() {
                 CONFIGURACAO DO CODIGO
               </h3>
               <div className="space-y-4">
+                <TextArea
+                  label="Enunciado" value={codeContent.statement}
+                  onChange={(e) => setCodeContent({ ...codeContent, statement: e.target.value })}
+                  placeholder="Escreva um programa que imprima 'Hello World' na tela."
+                  rows={3}
+                />
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">Linguagem</label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">
+                    Linguagens disponíveis (o aluno escolhe ao resolver)
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {LANGUAGES.map((lang) => {
-                      const active = language === lang
+                      const active = codeContent.languages.includes(lang)
                       return (
                         <button
                           key={lang}
                           type="button"
-                          onClick={() => setLanguage(lang)}
+                          onClick={() => toggleLanguage(lang)}
                           className={`pixel-font border-4 px-2 py-2 text-[9px] transition active:translate-y-[2px] ${
                             active
                               ? 'border-neon-cyan bg-slate-800 light:bg-slate-200 text-neon-cyan shadow-[3px_3px_0_0_#22d3ee]'
@@ -329,30 +389,52 @@ export default function CriarExercicio() {
                     })}
                   </div>
                 </div>
-                <TextArea
-                  label="Enunciado" value={codeContent.statement}
-                  onChange={(e) => setCodeContent({ ...codeContent, statement: e.target.value })}
-                  placeholder="Escreva um programa que imprima 'Hello World' na tela."
-                  rows={3}
-                />
-                <TextArea
-                  label="Saida esperada" value={codeContent.expected_output}
-                  onChange={(e) => setCodeContent({ ...codeContent, expected_output: e.target.value })}
-                  placeholder="Hello World"
-                  rows={2}
-                />
-                <TextArea
-                  label="Codigo inicial (opcional)" value={codeContent.starter_code}
-                  onChange={(e) => setCodeContent({ ...codeContent, starter_code: e.target.value })}
-                  placeholder="# Escreva seu codigo aqui"
-                  rows={4}
-                />
-                <TextArea
-                  label="Entrada de teste (opcional)" value={codeContent.test_input}
-                  onChange={(e) => setCodeContent({ ...codeContent, test_input: e.target.value })}
-                  placeholder="Dados de entrada para o programa"
-                  rows={2}
-                />
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <label className="text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">
+                      Casos de teste (o código do aluno é validado por eles)
+                    </label>
+                  </div>
+                  <div className="space-y-4">
+                    {codeContent.test_cases.map((tc, tcIdx) => (
+                      <div key={tcIdx} className="border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-4">
+                        <div className="mb-3 flex items-center justify-between">
+                          <span className="pixel-font text-[9px] text-neon-cyan">Teste {tcIdx + 1}</span>
+                          {codeContent.test_cases.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeTestCase(tcIdx)}
+                              className="pixel-font border-2 border-rose-500/50 px-2 py-1 text-[7px] text-rose-400 light:text-rose-600 transition hover:border-rose-500 hover:bg-rose-500/10"
+                            >
+                              Remover
+                            </button>
+                          )}
+                        </div>
+                        <div className="space-y-3">
+                          <TextArea
+                            label="Entrada do teste" value={tc.input}
+                            onChange={(e) => updateTestCase(tcIdx, 'input', e.target.value)}
+                            placeholder="Dados de entrada (vazio se o programa não ler nada)"
+                            rows={2}
+                          />
+                          <TextArea
+                            label="Saída esperada" value={tc.expected_output}
+                            onChange={(e) => updateTestCase(tcIdx, 'expected_output', e.target.value)}
+                            placeholder="Saída que o programa deve produzir"
+                            rows={2}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={addTestCase}
+                      className="pixel-font w-full border-4 border-dashed border-slate-600 light:border-slate-300 py-3 text-[9px] text-slate-400 light:text-slate-600 transition hover:border-neon-cyan/60 hover:text-neon-cyan"
+                    >
+                      + Adicionar caso de teste
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -370,7 +452,7 @@ export default function CriarExercicio() {
                   rows={3}
                 />
                 <TextArea
-                  label="Saida esperada" value={blockContent.expected_output}
+                  label="Saída esperada" value={blockContent.expected_output}
                   onChange={(e) => setBlockContent({ ...blockContent, expected_output: e.target.value })}
                   placeholder="Hello World"
                   rows={2}
@@ -432,7 +514,7 @@ export default function CriarExercicio() {
                       />
                       <div>
                         <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">
-                          Opcoes (selecione a correta)
+                          Opções (selecione a correta)
                         </label>
                         <div className="space-y-2">
                           {q.options.map((opt, optIdx) => {
@@ -453,7 +535,7 @@ export default function CriarExercicio() {
                                 <input
                                   value={opt}
                                   onChange={(e) => updateOption(qIdx, optIdx, e.target.value)}
-                                  placeholder={`Opcao ${String.fromCharCode(65 + optIdx)}`}
+                                  placeholder={`Opção ${String.fromCharCode(65 + optIdx)}`}
                                   className="flex-1 border-4 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 px-3 py-2 text-sm text-slate-100 light:text-slate-900 placeholder-slate-500 light:placeholder-slate-400 outline-none transition focus:border-neon-cyan"
                                 />
                               </div>
@@ -476,7 +558,7 @@ export default function CriarExercicio() {
           )}
 
           <div className="pt-2">
-            <Button loading={loading}>{editingId ? 'Salvar alteracoes' : 'Criar exercicio'}</Button>
+            <Button loading={loading}>{editingId ? 'Salvar alterações' : 'Criar exercício'}</Button>
           </div>
         </form>
       </div>

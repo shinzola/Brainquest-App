@@ -10,7 +10,7 @@ ACHIEVEMENTS_SEED = [
     {
         "code": "first_solve",
         "title": "Primeiros Passos",
-        "description": "Resolva seu primeiro exercicio.",
+        "description": "Resolva seu primeiro exercício.",
         "icon": "trophy_bronze",
         "category": "exercises",
         "requirement_type": "exercises_solved",
@@ -20,7 +20,7 @@ ACHIEVEMENTS_SEED = [
     {
         "code": "five_solves",
         "title": "Aquecendo os Motores",
-        "description": "Resolva 5 exercicios diferentes.",
+        "description": "Resolva 5 exercícios diferentes.",
         "icon": "trophy_silver",
         "category": "exercises",
         "requirement_type": "exercises_solved",
@@ -30,7 +30,7 @@ ACHIEVEMENTS_SEED = [
     {
         "code": "fifteen_solves",
         "title": "Maratonista",
-        "description": "Resolva 15 exercicios diferentes.",
+        "description": "Resolva 15 exercícios diferentes.",
         "icon": "trophy_gold",
         "category": "exercises",
         "requirement_type": "exercises_solved",
@@ -39,13 +39,13 @@ ACHIEVEMENTS_SEED = [
     },
     {
         "code": "thirty_solves",
-        "title": "Mestre do Codigo",
-        "description": "Resolva 30 exercicios diferentes.",
+        "title": "Mestre do Código",
+        "description": "Resolva 30 exercícios diferentes.",
         "icon": "crown",
         "category": "exercises",
         "requirement_type": "exercises_solved",
         "requirement_value": 30,
-        "title_name": "Mestre do Codigo",
+        "title_name": "Mestre do Código",
     },
     {
         "code": "xp_100",
@@ -79,7 +79,7 @@ ACHIEVEMENTS_SEED = [
     },
     {
         "code": "streak_3",
-        "title": "Sequencia Iniciante",
+        "title": "Sequência Iniciante",
         "description": "Mantenha um streak de 3 dias.",
         "icon": "streak_bronze",
         "category": "streak",
@@ -120,7 +120,7 @@ ACHIEVEMENTS_SEED = [
     {
         "code": "ten_submissions",
         "title": "Persistente",
-        "description": "Faca 10 submissoes no total.",
+        "description": "Faça 10 submissões no total.",
         "icon": "effort",
         "category": "special",
         "requirement_type": "total_submissions",
@@ -130,7 +130,7 @@ ACHIEVEMENTS_SEED = [
     {
         "code": "fifty_submissions",
         "title": "Esforcado",
-        "description": "Faca 50 submissoes no total.",
+        "description": "Faça 50 submissões no total.",
         "icon": "effort",
         "category": "special",
         "requirement_type": "total_submissions",
@@ -140,7 +140,7 @@ ACHIEVEMENTS_SEED = [
     {
         "code": "hundred_submissions",
         "title": "Insuperavel",
-        "description": "Faca 100 submissoes no total.",
+        "description": "Faça 100 submissões no total.",
         "icon": "effort",
         "category": "special",
         "requirement_type": "total_submissions",
@@ -150,7 +150,7 @@ ACHIEVEMENTS_SEED = [
     {
         "code": "fifty_solves",
         "title": "Veterano",
-        "description": "Resolva 50 exercicios diferentes.",
+        "description": "Resolva 50 exercícios diferentes.",
         "icon": "trophy_gold",
         "category": "exercises",
         "requirement_type": "exercises_solved",
@@ -160,7 +160,7 @@ ACHIEVEMENTS_SEED = [
     {
         "code": "hundred_solves",
         "title": "Lendario",
-        "description": "Resolva 100 exercicios diferentes.",
+        "description": "Resolva 100 exercícios diferentes.",
         "icon": "crown",
         "category": "exercises",
         "requirement_type": "exercises_solved",
@@ -179,13 +179,13 @@ ACHIEVEMENTS_SEED = [
     },
     {
         "code": "xp_5000",
-        "title": "Deus do Codigo",
+        "title": "Deus do Código",
         "description": "Acumule 5000 XP no total.",
         "icon": "inferno",
         "category": "xp",
         "requirement_type": "total_xp",
         "requirement_value": 5000,
-        "title_name": "Deus do Codigo",
+        "title_name": "Deus do Código",
     },
     {
         "code": "streak_30",
@@ -230,7 +230,7 @@ ACHIEVEMENTS_SEED = [
     {
         "code": "first_try_five",
         "title": "Precisao",
-        "description": "Resolva 5 exercicios corretos de primeira.",
+        "description": "Resolva 5 exercícios corretos de primeira.",
         "icon": "spark",
         "category": "special",
         "requirement_type": "first_try_correct",
@@ -240,7 +240,7 @@ ACHIEVEMENTS_SEED = [
     {
         "code": "quiz_ten",
         "title": "Quizmaster",
-        "description": "Resolva 10 exercicios de quiz.",
+        "description": "Resolva 10 exercícios de quiz.",
         "icon": "spark",
         "category": "special",
         "requirement_type": "quiz_solved",
@@ -250,7 +250,7 @@ ACHIEVEMENTS_SEED = [
     {
         "code": "code_ten",
         "title": "Desenvolvedor",
-        "description": "Resolva 10 exercicios de codigo.",
+        "description": "Resolva 10 exercícios de código.",
         "icon": "flame",
         "category": "special",
         "requirement_type": "code_solved",

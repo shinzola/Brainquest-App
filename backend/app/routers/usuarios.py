@@ -7,7 +7,7 @@ from app.database import get_db
 from app.models.user import User
 from app.schemas.user import UserCreate, UserResponse, UserUpdate
 
-router = APIRouter(prefix="/usuarios", tags=["Usuários"])
+router = APIRouter(prefix="/usuários", tags=["Usuários"])
 
 
 @router.get("", response_model=list[UserResponse])
@@ -28,7 +28,7 @@ def create_usuario(data: UserCreate, db: Session = Depends(get_db)):
     if data.role == "ADMIN":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Conta de administrador nao pode ser criada por este canal.",
+            detail="Conta de administrador não pode ser criada por este canal.",
         )
     email = data.email.lower()
     if db.scalar(select(User.id).where(User.email == email)) is not None:

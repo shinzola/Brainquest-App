@@ -153,7 +153,7 @@ export default function PerfilPublico() {
               </h2>
               {achievements.length === 0 ? (
                 <p className="text-xs text-slate-500 light:text-slate-500">
-                  Ainda nao desbloqueou nenhuma conquista.
+                  Ainda não desbloqueou nenhuma conquista.
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

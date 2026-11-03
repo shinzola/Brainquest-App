@@ -17,6 +17,8 @@ from app.schemas.classroom import (
     ClassroomJoinIn,
     ClassroomMemberOut,
     ClassroomOut,
+    ClassroomProgressExercise,
+    ClassroomProgressOut,
     ClassroomRankingEntry,
     ClassroomUpdate,
     ExerciseCreate,
@@ -24,8 +26,10 @@ from app.schemas.classroom import (
     ExerciseUpdate,
     SubmissionCreate,
     SubmissionOut,
+    SubmissionResultOut,
     SubmissionSummary,
 )
+from app.schemas.achievement import AchievementOut
 
 router = APIRouter(prefix="/classrooms", tags=["Salas"])
 
@@ -71,7 +75,7 @@ def classroom_to_out(classroom: Classroom, db: Session) -> ClassroomOut:
 def get_classroom_with_access(classroom_id: int, user: User, db: Session) -> Classroom:
     classroom = db.scalar(select(Classroom).where(Classroom.id == classroom_id))
     if not classroom:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala não encontrada.")
     if classroom.teacher_id != user.id:
         is_member = (
             db.scalar(
@@ -85,7 +89,7 @@ def get_classroom_with_access(classroom_id: int, user: User, db: Session) -> Cla
         if not is_member:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Voce nao tem acesso a esta sala.",
+                detail="Você não tem acesso a esta sala.",
             )
     return classroom
 
@@ -143,7 +147,7 @@ def get_classroom(
         .where(Classroom.id == classroom_id)
     )
     if not classroom:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala não encontrada.")
     if classroom.teacher_id != user.id:
         is_member = (
             db.scalar(
@@ -157,7 +161,7 @@ def get_classroom(
         if not is_member:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Voce nao tem acesso a esta sala.",
+                detail="Você não tem acesso a esta sala.",
             )
     return classroom_to_out(classroom, db)
 
@@ -175,11 +179,11 @@ def join_classroom(
         .where(Classroom.invite_code == code)
     )
     if not classroom:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Codigo de sala invalido.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Código de sala inválido.")
     if classroom.teacher_id == user.id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Voce e o professor desta sala.",
+            detail="Você e o professor desta sala.",
         )
     existing = db.scalar(
         select(ClassroomMember.id).where(
@@ -190,7 +194,7 @@ def join_classroom(
     if existing:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Voce ja esta nesta sala.",
+            detail="Você já esta nesta sala.",
         )
     db.add(ClassroomMember(classroom_id=classroom.id, user_id=user.id))
     db.commit()
@@ -234,6 +238,12 @@ def classroom_ranking(
         .options(joinedload(ClassroomMember.user).joinedload(User.profile))
         .where(ClassroomMember.classroom_id == classroom.id)
     ).all()
+    xp_rows = db.execute(
+        select(Submission.user_id, func.coalesce(func.sum(Submission.xp_earned), 0))
+        .where(Submission.classroom_id == classroom.id)
+        .group_by(Submission.user_id)
+    ).all()
+    xp_map = {uid: int(xp) for uid, xp in xp_rows}
     rows = []
     for m in members:
         p = m.user.profile if m.user and m.user.profile else None
@@ -246,11 +256,12 @@ def classroom_ranking(
                 "avatar_seed": p.avatar_seed,
                 "preferred_language": p.preferred_language,
                 "total_xp": p.total_xp,
+                "classroom_xp": xp_map.get(m.user_id, 0),
                 "level": compute_level(p.total_xp),
                 "title": get_equipped_title(m.user_id, db),
             }
         )
-    rows.sort(key=lambda r: r["total_xp"], reverse=True)
+    rows.sort(key=lambda r: r["classroom_xp"], reverse=True)
     return [
         ClassroomRankingEntry(position=idx + 1, **row)
         for idx, row in enumerate(rows)
@@ -265,11 +276,11 @@ def delete_classroom(
 ):
     classroom = db.scalar(select(Classroom).where(Classroom.id == classroom_id))
     if not classroom:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala não encontrada.")
     if classroom.teacher_id != user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Voce nao e o professor desta sala.",
+            detail="Você não é o professor desta sala.",
         )
     db.delete(classroom)
     db.commit()
@@ -285,11 +296,11 @@ def create_exercise(
 ):
     classroom = db.scalar(select(Classroom).where(Classroom.id == classroom_id))
     if not classroom:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala não encontrada.")
     if classroom.teacher_id != user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Voce nao e o professor desta sala.",
+            detail="Você não é o professor desta sala.",
         )
     exercise = Exercise(
         classroom_id=classroom_id,
@@ -335,7 +346,7 @@ def get_exercise(
         )
     )
     if not exercise:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exercicio nao encontrado.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exercício não encontrado.")
     return exercise
 
 
@@ -353,11 +364,11 @@ def delete_exercise(
         )
     )
     if not exercise:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exercicio nao encontrado.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exercício não encontrado.")
     if exercise.teacher_id != user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Voce nao e o professor deste exercicio.",
+            detail="Você não é o professor deste exercício.",
         )
     db.delete(exercise)
     db.commit()
@@ -373,11 +384,11 @@ def update_classroom(
 ):
     classroom = db.scalar(select(Classroom).where(Classroom.id == classroom_id))
     if not classroom:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala não encontrada.")
     if classroom.teacher_id != user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Voce nao e o professor desta sala.",
+            detail="Você não é o professor desta sala.",
         )
     if data.name is not None:
         classroom.name = data.name
@@ -397,11 +408,11 @@ def remove_member(
 ):
     classroom = db.scalar(select(Classroom).where(Classroom.id == classroom_id))
     if not classroom:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala não encontrada.")
     if classroom.teacher_id != user.id and user.id != user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Voce so pode remover a si mesmo ou ser o professor da sala.",
+            detail="Você só pode remover a si mesmo ou ser o professor da sala.",
         )
     member = db.scalar(
         select(ClassroomMember).where(
@@ -410,7 +421,7 @@ def remove_member(
         )
     )
     if not member:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Membro nao encontrado nesta sala.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Membro não encontrado nesta sala.")
     db.delete(member)
     db.commit()
     return None
@@ -431,11 +442,11 @@ def update_exercise(
         )
     )
     if not exercise:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exercicio nao encontrado.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exercício não encontrado.")
     if exercise.teacher_id != user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Voce nao e o professor deste exercicio.",
+            detail="Você não é o professor deste exercício.",
         )
     if data.title is not None:
         exercise.title = data.title
@@ -469,7 +480,7 @@ def evaluate_submission(exercise: Exercise, answer: dict, language: str | None) 
             return "INCORRECT", "Nenhum caso de teste definido.", ""
         runner = RUN_MAP.get(lang)
         if not runner:
-            return "INCORRECT", f"Linguagem nao suportada: {lang}", ""
+            return "INCORRECT", f"Linguagem não suportada: {lang}", ""
         results = []
         output_parts = []
         for i, tc in enumerate(test_cases):
@@ -494,7 +505,7 @@ def evaluate_submission(exercise: Exercise, answer: dict, language: str | None) 
             return "INCORRECT", "Nenhuma pergunta definida.", ""
         correct_count = sum(
             1 for i, q in enumerate(questions)
-            if i < len(answers) and answers[i] == q.get("correct")
+            if i < len(answers) and answers[i] == q.get("correct_index", q.get("correct"))
         )
         total = len(questions)
         output_text = f"{correct_count} de {total} respostas corretas."
@@ -514,15 +525,15 @@ def evaluate_submission(exercise: Exercise, answer: dict, language: str | None) 
             if missing:
                 return "INCORRECT", f"Blocos obrigatorios faltando: {', '.join(missing)}.", f"Esperado: {expected}\nRecebido: {received}"
         if expected and received == expected:
-            return "CORRECT", "Saida correta.", received
-        return "INCORRECT", "Saida incorreta.", f"Esperado: {expected}\nRecebido: {received}"
+            return "CORRECT", "Saída correta.", received
+        return "INCORRECT", "Saída incorreta.", f"Esperado: {expected}\nRecebido: {received}"
 
-    return "INCORRECT", "Tipo de exercicio nao suportado.", ""
+    return "INCORRECT", "Tipo de exercício não suportado.", ""
 
 
 @router.post(
     "/{classroom_id}/exercises/{exercise_id}/submit",
-    response_model=SubmissionOut,
+    response_model=SubmissionResultOut,
     status_code=status.HTTP_201_CREATED,
 )
 def submit_exercise(
@@ -540,11 +551,11 @@ def submit_exercise(
         )
     )
     if not exercise:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exercicio nao encontrado.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exercício não encontrado.")
     if exercise.teacher_id == user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Professores nao podem submeter exercicios proprios.",
+            detail="Professores não podem submeter exercícios próprios.",
         )
 
     status_val, _message, output_text = evaluate_submission(exercise, data.answer, data.language)
@@ -561,6 +572,7 @@ def submit_exercise(
         xp_earned = (exercise.content or {}).get("xp", 50)
 
         user.profile.total_xp += xp_earned
+        user.profile.current_xp += xp_earned
 
     submission = Submission(
         exercise_id=exercise_id,
@@ -576,9 +588,22 @@ def submit_exercise(
     db.refresh(submission)
 
     from app.core.achievements import check_and_unlock
-    check_and_unlock(user.id, db)
+    new_achievements = check_and_unlock(user.id, db)
 
-    return submission
+    return SubmissionResultOut(
+        id=submission.id,
+        exercise_id=submission.exercise_id,
+        user_id=submission.user_id,
+        classroom_id=submission.classroom_id,
+        status=submission.status,
+        answer=submission.answer,
+        output=submission.output,
+        xp_earned=submission.xp_earned,
+        created_at=submission.created_at,
+        new_achievements=[
+            AchievementOut.model_validate(a) for a in new_achievements
+        ],
+    )
 
 
 @router.get("/{classroom_id}/exercises/{exercise_id}/submissions", response_model=list[SubmissionOut])
@@ -590,11 +615,11 @@ def list_exercise_submissions(
 ):
     classroom = db.scalar(select(Classroom).where(Classroom.id == classroom_id))
     if not classroom:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala não encontrada.")
     if classroom.teacher_id != user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Apenas o professor pode ver todas as submissoes.",
+            detail="Apenas o professor pode ver todas as submissões.",
         )
     return db.scalars(
         select(Submission)
@@ -629,11 +654,11 @@ def list_classroom_submissions(
 ):
     classroom = db.scalar(select(Classroom).where(Classroom.id == classroom_id))
     if not classroom:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala não encontrada.")
     if classroom.teacher_id != user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Apenas o professor pode ver todas as submissoes.",
+            detail="Apenas o professor pode ver todas as submissões.",
         )
     rows = db.scalars(
         select(Submission)
@@ -657,3 +682,74 @@ def list_classroom_submissions(
         )
         for s in rows
     ]
+
+
+@router.get("/{classroom_id}/progress", response_model=list[ClassroomProgressOut])
+def classroom_progress(
+    classroom_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_teacher),
+):
+    """Matriz de acertos/erros por aluno e exercício (apenas professor)."""
+    classroom = db.scalar(select(Classroom).where(Classroom.id == classroom_id))
+    if not classroom:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala não encontrada.")
+    if classroom.teacher_id != user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Apenas o professor pode ver o progresso dos alunos.",
+        )
+
+    exercises = db.scalars(
+        select(Exercise)
+        .where(Exercise.classroom_id == classroom_id)
+        .order_by(Exercise.created_at)
+    ).all()
+    members = db.scalars(
+        select(ClassroomMember)
+        .options(joinedload(ClassroomMember.user).joinedload(User.profile))
+        .where(ClassroomMember.classroom_id == classroom_id)
+    ).all()
+    submissions = db.scalars(
+        select(Submission)
+        .where(Submission.classroom_id == classroom_id)
+    ).all()
+
+    STATUS_RANK = {"CORRECT": 2, "PARTIAL": 1, "INCORRECT": 0}
+    per_user: dict[int, dict[int, dict]] = {}
+    for s in submissions:
+        u = per_user.setdefault(s.user_id, {})
+        agg = u.setdefault(
+            s.exercise_id,
+            {"best_status": "INCORRECT", "attempts": 0, "xp_earned": 0, "last_attempt_at": None},
+        )
+        agg["attempts"] += 1
+        agg["xp_earned"] += s.xp_earned or 0
+        if agg["last_attempt_at"] is None or s.created_at > agg["last_attempt_at"]:
+            agg["last_attempt_at"] = s.created_at
+        if STATUS_RANK.get(s.status, 0) > STATUS_RANK.get(agg["best_status"], 0):
+            agg["best_status"] = s.status
+
+    result = []
+    for m in members:
+        p = m.user.profile if m.user and m.user.profile else None
+        if p is None:
+            continue
+        user_agg = per_user.get(m.user_id, {})
+        result.append(
+            ClassroomProgressOut(
+                user_id=m.user_id,
+                username=p.username,
+                avatar_seed=p.avatar_seed,
+                preferred_language=p.preferred_language,
+                exercises=[
+                    ClassroomProgressExercise(
+                        exercise_id=e.id,
+                        exercise_title=e.title,
+                        **user_agg.get(e.id, {"best_status": "-", "attempts": 0, "xp_earned": 0, "last_attempt_at": None}),
+                    )
+                    for e in exercises
+                ],
+            )
+        )
+    return result

@@ -3,16 +3,17 @@ import { Link, useParams, useNavigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import { TRACKS_DATA } from '../data/tracksContent.js'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useToast } from '../context/ToastContext.jsx'
 import { CODE_EXAMPLES, getLangKey, getLangLabel } from '../data/codeExamples.js'
 import api from '../api/client.js'
 import { getErrorMessage } from '../api/client.js'
 
 const BLOCK_TYPES = {
-  print: { label: 'PRINT', color: 'border-neon-cyan/70 bg-neon-cyan/15 text-neon-cyan', params: [{ name: 'value', label: 'Texto', placeholder: 'Ex: Ola, {nome}!', type: 'text', default: '' }], help: 'Mostra um texto na tela. Use {nome_variavel} para inserir o valor de uma variavel.' },
-  variable: { label: 'VAR', color: 'border-neon-purple/70 bg-neon-purple/15 text-neon-purple', params: [{ name: 'name', label: 'Nome', placeholder: 'Ex: idade', type: 'text', default: '' }, { name: 'value', label: 'Valor', placeholder: 'Ex: 10', type: 'text', default: '' }], help: 'Cria uma variavel com um nome e um valor (texto ou numero).' },
-  if: { label: 'SE', color: 'border-neon-yellow/70 bg-neon-yellow/15 text-neon-yellow', params: [{ name: 'variable', label: 'Variavel', placeholder: 'Ex: senha', type: 'text', default: '' }, { name: 'operator', label: 'Operador', type: 'operator', default: '==' }, { name: 'compareValue', label: 'Comparar com', placeholder: 'Ex: ABRIR', type: 'text', default: '' }], help: 'Testa uma condicao. Se verdadeira, executa o PROXIMO bloco. Se falsa, pula.' },
+  print: { label: 'PRINT', color: 'border-neon-cyan/70 bg-neon-cyan/15 text-neon-cyan', params: [{ name: 'value', label: 'Texto', placeholder: 'Ex: Ola, {nome}!', type: 'text', default: '' }], help: 'Mostra um texto na tela. Use {nome_variavel} para inserir o valor de uma variável.' },
+  variable: { label: 'VAR', color: 'border-neon-purple/70 bg-neon-purple/15 text-neon-purple', params: [{ name: 'name', label: 'Nome', placeholder: 'Ex: idade', type: 'text', default: '' }, { name: 'value', label: 'Valor', placeholder: 'Ex: 10', type: 'text', default: '' }], help: 'Cria uma variável com um nome e um valor (texto ou número).' },
+  if: { label: 'SE', color: 'border-neon-yellow/70 bg-neon-yellow/15 text-neon-yellow', params: [{ name: 'variable', label: 'Variável', placeholder: 'Ex: senha', type: 'text', default: '' }, { name: 'operator', label: 'Operador', type: 'operator', default: '==' }, { name: 'compareValue', label: 'Comparar com', placeholder: 'Ex: ABRIR', type: 'text', default: '' }], help: 'Testa uma condicao. Se verdadeira, executa o PROXIMO bloco. Se falsa, pula.' },
   loop: { label: 'LOOP', color: 'border-neon-pink/70 bg-neon-pink/15 text-neon-pink', params: [{ name: 'count', label: 'Vezes', placeholder: 'Ex: 5', type: 'text', default: '' }], help: 'Repete o PROXIMO bloco N vezes. O bloco abaixo sera executado repetidamente.' },
-  input: { label: 'LER', color: 'border-emerald-400/70 bg-emerald-400/15 text-emerald-300', params: [{ name: 'var', label: 'Nome', placeholder: 'Ex: nome', type: 'text', default: '' }], help: 'Le uma linha da entrada de teste e guarda em uma variavel.' },
+  input: { label: 'LER', color: 'border-emerald-400/70 bg-emerald-400/15 text-emerald-300', params: [{ name: 'var', label: 'Nome', placeholder: 'Ex: nome', type: 'text', default: '' }], help: 'Le uma linha da entrada de teste e guarda em uma variável.' },
 }
 
 const OPERATORS = [
@@ -128,7 +129,7 @@ function validateRequiredBlocks(workspace, requiredBlocks) {
   const missing = requiredBlocks.filter((t) => !usedTypes.includes(t))
   if (missing.length > 0) {
     const labels = missing.map((t) => BLOCK_TYPES[t]?.label || t).join(', ')
-    return { valid: false, message: `Blocos obrigatorios faltando: ${labels}. Voce deve usar TODOS os blocos exigidos.` }
+    return { valid: false, message: `Blocos obrigatorios faltando: ${labels}. Você deve usar TODOS os blocos exigidos.` }
   }
   let expectedIdx = 0
   for (const type of usedTypes) {
@@ -138,7 +139,7 @@ function validateRequiredBlocks(workspace, requiredBlocks) {
   }
   if (expectedIdx < requiredBlocks.length) {
     const labels = requiredBlocks.map((t) => BLOCK_TYPES[t]?.label || t).join(' -> ')
-    return { valid: false, message: `Ordem incorreta. Siga a sequencia: ${labels}` }
+    return { valid: false, message: `Ordem incorreta. Siga a sequência: ${labels}` }
   }
   return { valid: true }
 }
@@ -157,6 +158,7 @@ function createBlock(typeId) {
 export default function TrackDetail() {
   const { trackId } = useParams()
   const navigate = useNavigate()
+  const { push: pushToast } = useToast()
   const builtinTrack = TRACKS_DATA[trackId]
   const [dynamicTrack, setDynamicTrack] = useState(null)
   const track = builtinTrack ?? dynamicTrack
@@ -224,7 +226,7 @@ export default function TrackDetail() {
             setCurrentLesson(p.data.current_lesson - 1)
           }
         } catch {
-          /* progress indisponivel */
+          /* progress indisponível */
         }
         setLoading(false)
       } catch (err) {
@@ -242,8 +244,17 @@ export default function TrackDetail() {
   const completeLesson = async (lessonId) => {
     if (completedLessons.has(lessonId)) return
     try {
-      await api.post(`/tracks/${trackId}/lessons/${lessonId}/complete`)
+      const { data } = await api.post(`/tracks/${trackId}/lessons/${lessonId}/complete`)
       setCompletedLessons(new Set([...completedLessons, lessonId]))
+      if (Array.isArray(data.new_achievements)) {
+        for (const ach of data.new_achievements) {
+          pushToast({
+            type: 'achievement',
+            title: `Conquista desbloqueada: ${ach.title}`,
+            description: ach.description,
+          })
+        }
+      }
     } catch (err) {
       setError(getErrorMessage(err))
     }
@@ -314,7 +325,7 @@ export default function TrackDetail() {
         <Header />
         <div className="relative z-10 flex min-h-[60vh] items-center justify-center">
           <div className="text-center">
-            <p className="pixel-font text-sm text-neon-pink">Trilha nao encontrada</p>
+            <p className="pixel-font text-sm text-neon-pink">Trilha não encontrada</p>
             <Link to="/trilhas" className="pixel-font mt-4 inline-block border-4 border-neon-cyan/60 px-4 py-2 text-[8px] text-neon-cyan">
               VOLTAR
             </Link>
@@ -366,15 +377,15 @@ export default function TrackDetail() {
       const requiredBlocks = lesson.challenge.expectedBlocks || []
       const validation = validateRequiredBlocks(workspace, requiredBlocks)
       if (!validation.valid) {
-        setBlockOutput('Validacao falhou')
+        setBlockOutput('Validação falhou')
         setBlockResult({ passed: false, message: validation.message, expected: lesson.challenge.expectedOutput, received: '' })
         setBlockRunning(false)
         return
       }
       const result = executeBlocks(workspace, lesson.challenge.testInput)
-      setBlockOutput(result || 'Sem saida')
+      setBlockOutput(result || 'Sem saída')
       const passed = result.trim() === lesson.challenge.expectedOutput.trim()
-      setBlockResult({ passed, message: passed ? 'Sucesso! Os blocos estao corretos.' : 'Saida incorreta. Tente novamente.', expected: lesson.challenge.expectedOutput, received: result })
+      setBlockResult({ passed, message: passed ? 'Sucesso! Os blocos estao corretos.' : 'Saída incorreta. Tente novamente.', expected: lesson.challenge.expectedOutput, received: result })
       setBlockRunning(false)
     }, 600)
   }
@@ -382,8 +393,8 @@ export default function TrackDetail() {
   const handleNext = () => {
     if (!canCompleteLesson(lesson)) {
       setNotice(lesson.type === 'quiz'
-        ? 'Responda todas as perguntas corretamente antes de avancar.'
-        : 'Execute os blocos e acerte a saida esperada antes de avancar.')
+        ? 'Responda todas as perguntas corretamente antes de avançar.'
+        : 'Execute os blocos e acerte a saída esperada antes de avançar.')
       return
     }
     setNotice('')
@@ -442,7 +453,7 @@ export default function TrackDetail() {
           <div className="h-3 border-2 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100">
             <div className="h-full bg-neon-cyan transition-all duration-300" style={{ width: `${progress}%` }} />
           </div>
-          <div className="mt-2 text-[10px] text-slate-500 light:text-slate-500">Licao {currentLesson + 1} de {totalLessons}</div>
+          <div className="mt-2 text-[10px] text-slate-500 light:text-slate-500">Lição {currentLesson + 1} de {totalLessons}</div>
         </div>
 
         <div className="mb-6 flex flex-wrap gap-2">
@@ -540,7 +551,7 @@ export default function TrackDetail() {
                 {lesson.challenge.testInput && (
                   <p className="mt-2 text-xs text-slate-500 light:text-slate-500">Entrada de teste: <span className="text-neon-cyan">{lesson.challenge.testInput}</span></p>
                 )}
-                <p className="mt-1 text-xs text-slate-500 light:text-slate-500">Saida esperada: <span className="text-neon-green">{lesson.challenge.expectedOutput}</span></p>
+                <p className="mt-1 text-xs text-slate-500 light:text-slate-500">Saída esperada: <span className="text-neon-green">{lesson.challenge.expectedOutput}</span></p>
                 {lesson.challenge.expectedBlocks && (
                   <div className="mt-3 border-2 border-neon-pink/40 bg-neon-pink/5 p-2">
                     <span className="text-[8px] font-bold uppercase text-neon-pink">Blocos obrigatorios</span>
@@ -552,7 +563,7 @@ export default function TrackDetail() {
                       ))}
                     </div>
                     <p className="mt-2 text-[9px] text-slate-500 light:text-slate-500">
-                      Use todos os blocos acima na ordem correta. Nao basta apenas imprimir o resultado.
+                      Use todos os blocos acima na ordem correta. Não basta apenas imprimir o resultado.
                     </p>
                   </div>
                 )}
@@ -571,8 +582,8 @@ export default function TrackDetail() {
                 <div className="mt-3 border-2 border-neon-cyan/30 bg-panel light:bg-slate-200 p-2">
                   <span className="pixel-font text-[7px] text-neon-cyan">COMO USAR VARIAVEIS</span>
                   <p className="mt-1 text-[10px] leading-relaxed text-slate-300 light:text-slate-700">
-                    No bloco PRINT, clique no nome da variavel abaixo do bloco para inseri-la automaticamente no texto.
-                    Voce tambem pode digitar <span className="text-neon-green">{'{nome}'}</span> manualmente.
+                    No bloco PRINT, clique no nome da variável abaixo do bloco para inseri-la automaticamente no texto.
+                    Você também pode digitar <span className="text-neon-green">{'{nome}'}</span> manualmente.
                   </p>
                 </div>
               </div>
@@ -627,7 +638,7 @@ export default function TrackDetail() {
                                   <span className="pixel-font text-[7px] opacity-60">{String(index + 1).padStart(2, '0')}</span>
                                   <span className="pixel-font text-[8px]">{type.label}</span>
                                   {isControlBlock && hasNext && (
-                                    <span className="text-[6px] opacity-50">{block.typeId === 'if' ? 'controla proximo' : 'repete proximo'}</span>
+                                    <span className="text-[6px] opacity-50">{block.typeId === 'if' ? 'controla próximo' : 'repete próximo'}</span>
                                   )}
                                 </div>
                                 <div className="flex gap-1">
@@ -693,7 +704,7 @@ export default function TrackDetail() {
 
                   {blockOutput && (
                     <div className="mt-4 border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3">
-                      <span className="text-[8px] font-bold uppercase text-slate-500 light:text-slate-500">Saida</span>
+                      <span className="text-[8px] font-bold uppercase text-slate-500 light:text-slate-500">Saída</span>
                       <pre className="mt-1 text-xs text-slate-300 light:text-slate-700 whitespace-pre-wrap">{blockOutput}</pre>
                     </div>
                   )}
@@ -765,7 +776,7 @@ export default function TrackDetail() {
                     <span className={`h-4 w-4 ${allCorrect ? 'bg-neon-green' : 'bg-rose-500'}`} />
                     <span className={`pixel-font text-[10px] ${allCorrect ? 'text-neon-green' : 'text-rose-400 light:text-rose-600'}`}>{allCorrect ? 'TODAS CORRETAS' : `${quizScore} DE ${lesson.questions.length}`}</span>
                   </div>
-                  <p className="mt-2 text-xs text-slate-300 light:text-slate-700">{allCorrect ? 'Voce dominou este topico!' : 'Revise e tente novamente.'}</p>
+                  <p className="mt-2 text-xs text-slate-300 light:text-slate-700">{allCorrect ? 'Você dominou este topico!' : 'Revise e tente novamente.'}</p>
                   {!allCorrect && (
                     <button type="button" onClick={() => { setQuizSubmitted(false); setQuizAnswers({}) }}
                       className="pixel-font mt-3 border-2 border-neon-yellow/60 px-3 py-1.5 text-[8px] text-neon-yellow hover:bg-neon-yellow hover:text-slate-950 active:translate-y-[1px]">
@@ -799,7 +810,7 @@ export default function TrackDetail() {
               </div>
               {!practiceAttempted && (
                 <p className="pixel-font text-[7px] text-slate-500 light:text-slate-600">
-                  Abra pelo menos um dos exercicios acima antes de concluir a missao.
+                  Abra pelo menos um dos exercícios acima antes de concluir a missao.
                 </p>
               )}
             </div>
@@ -810,12 +821,12 @@ export default function TrackDetail() {
           <div className="mt-4 border-4 border-rose-500/60 bg-rose-500/10 p-3 shadow-[0_4px_0_0_rgba(0,0,0,0.6)]">
             <p className="pixel-font text-[8px] leading-relaxed text-rose-400 light:text-rose-600">
               {lesson.type === 'quiz'
-                ? 'LEIA ATENTAMENTE: voce ainda nao acertou todas as perguntas do quiz. Corrija as respostas e clique em VERIFICAR antes de avancar.'
+                ? 'LEIA ATENTAMENTE: você ainda não acertou todas as perguntas do quiz. Corrija as respostas e clique em VERIFICAR antes de avançar.'
                 : lesson.type === 'interactive'
-                ? 'LEIA ATENTAMENTE: voce ainda nao acertou o desafio de blocos. Monte os blocos, clique em EXECUTAR e acerte a saida esperada antes de avancar.'
+                ? 'LEIA ATENTAMENTE: você ainda não acertou o desafio de blocos. Monte os blocos, clique em EXECUTAR e acerte a saída esperada antes de avançar.'
                 : lesson.type === 'practice'
-                ? 'LEIA ATENTAMENTE: abra pelo menos um dos exercicios da missao (codigo ou blocos) antes de concluir.'
-                : 'Conclua a atividade para avancar.'}
+                ? 'LEIA ATENTAMENTE: abra pelo menos um dos exercícios da missao (código ou blocos) antes de concluir.'
+                : 'Conclua a atividade para avançar.'}
             </p>
           </div>
         )}
@@ -828,7 +839,7 @@ export default function TrackDetail() {
           <span className="pixel-font text-[8px] text-slate-500 light:text-slate-500">{currentLesson + 1} / {totalLessons}</span>
           {currentLesson < totalLessons - 1 ? (
             <button type="button" onClick={handleNext} disabled={!canCompleteLesson(lesson)}
-              title={canCompleteLesson(lesson) ? '' : 'Conclua a atividade corretamente para avancar'}
+              title={canCompleteLesson(lesson) ? '' : 'Conclua a atividade corretamente para avançar'}
               className="pixel-font border-4 border-neon-purple/70 bg-neon-purple px-4 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] hover:brightness-110 active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100 disabled:active:translate-y-0">
               PROXIMO
             </button>

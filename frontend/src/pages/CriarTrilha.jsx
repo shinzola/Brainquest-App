@@ -9,7 +9,7 @@ const LESSON_TYPES = [
   { value: 'story', label: 'Historia' },
   { value: 'quiz', label: 'Quiz' },
   { value: 'interactive', label: 'Blocos' },
-  { value: 'code', label: 'Codigo' },
+  { value: 'code', label: 'Código' },
 ]
 
 function LessonCard({ index, lesson, onChange, onRemove }) {
@@ -42,7 +42,7 @@ function LessonCard({ index, lesson, onChange, onRemove }) {
           </select>
         </label>
         <label className="flex flex-col gap-1 text-[10px] text-slate-300 light:text-slate-700">
-          Titulo
+          Título
           <input
             value={lesson.title || ''}
             onChange={(e) => update({ title: e.target.value })}
@@ -73,11 +73,11 @@ function LessonCard({ index, lesson, onChange, onRemove }) {
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1 text-[10px] text-slate-300 light:text-slate-700">
-              Conceito (titulo)
+              Conceito (título)
               <input
                 value={lesson.concept?.title || ''}
                 onChange={(e) => update({ concept: { ...(lesson.concept || {}), title: e.target.value } })}
-                placeholder="Ex: O que e uma variavel?"
+                placeholder="Ex: O que e uma variável?"
                 className="border-2 border-slate-600 light:border-slate-300 bg-slate-900 light:bg-white px-2 py-1.5 text-[11px] text-slate-200 light:text-slate-900 placeholder-slate-500"
               />
             </label>
@@ -86,7 +86,7 @@ function LessonCard({ index, lesson, onChange, onRemove }) {
               <input
                 value={lesson.concept?.text || ''}
                 onChange={(e) => update({ concept: { ...(lesson.concept || {}), text: e.target.value } })}
-                placeholder="Ex: Uma variavel guarda um valor..."
+                placeholder="Ex: Uma variável guarda um valor..."
                 className="border-2 border-slate-600 light:border-slate-300 bg-slate-900 light:bg-white px-2 py-1.5 text-[11px] text-slate-200 light:text-slate-900 placeholder-slate-500"
               />
             </label>
@@ -97,7 +97,7 @@ function LessonCard({ index, lesson, onChange, onRemove }) {
       {lesson.type === 'interactive' && (
         <div className="space-y-3">
           <label className="flex flex-col gap-1 text-[10px] text-slate-300 light:text-slate-700">
-            Descricao do desafio de blocos
+            Descrição do desafio de blocos
             <textarea
               value={lesson.challenge?.description || ''}
               onChange={(e) => update({ challenge: { ...(lesson.challenge || {}), description: e.target.value } })}
@@ -108,7 +108,7 @@ function LessonCard({ index, lesson, onChange, onRemove }) {
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1 text-[10px] text-slate-300 light:text-slate-700">
-              Saida esperada
+              Saída esperada
               <input
                 value={lesson.challenge?.expectedOutput || ''}
                 onChange={(e) => update({ challenge: { ...(lesson.challenge || {}), expectedOutput: e.target.value } })}
@@ -325,11 +325,11 @@ export default function CriarTrilha() {
     setError('')
     setSuccess('')
     if (title.trim().length < 3) {
-      setError('Informe um titulo com pelo menos 3 letras.')
+      setError('Informe um título com pelo menos 3 letras.')
       return
     }
     if (lessons.length === 0) {
-      setError('Adicione pelo menos uma licao.')
+      setError('Adicione pelo menos uma lição.')
       return
     }
     try {
@@ -363,18 +363,18 @@ export default function CriarTrilha() {
             CRIAR TRILHA
           </h1>
           <p className="mt-2 text-xs text-slate-400 light:text-slate-600">
-            Monte uma trilha de aprendizado personalizada com historias, quizzes, desafios de blocos e codigo.
+            Monte uma trilha de aprendizado personalizada com historias, quizzes, desafios de blocos e código.
           </p>
         </div>
 
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="sm:col-span-1 flex flex-col gap-1 text-[10px] text-slate-300 light:text-slate-700">
-              Titulo
+              Título
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ex: Logica Avancada"
+                placeholder="Ex: Lógica Avancada"
                 className="border-2 border-slate-600 light:border-slate-300 bg-slate-900 light:bg-white px-2 py-1.5 text-[11px] text-slate-200 light:text-slate-900 placeholder-slate-500"
               />
             </label>
@@ -427,7 +427,7 @@ export default function CriarTrilha() {
           ))}
           {lessons.length === 0 && (
             <div className="border-4 border-dashed border-slate-600 light:border-slate-300 p-8 text-center">
-              <p className="pixel-font text-[9px] text-slate-500">Nenhuma licao ainda. Clique em + ADD LICAO.</p>
+              <p className="pixel-font text-[9px] text-slate-500">Nenhuma lição ainda. Clique em + ADD LICAO.</p>
             </div>
           )}
         </div>

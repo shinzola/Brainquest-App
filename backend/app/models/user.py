@@ -7,7 +7,7 @@ from app.database import Base
 
 
 class User(Base):
-    __tablename__ = "usuarios"
+    __tablename__ = "usuários"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
@@ -44,7 +44,7 @@ class Profile(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(
-        ForeignKey("usuarios.id"), unique=True, nullable=False
+        ForeignKey("usuários.id"), unique=True, nullable=False
     )
     username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     full_name: Mapped[str | None] = mapped_column(String(150), nullable=True)

@@ -9,7 +9,9 @@ from pathlib import Path
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-router = APIRouter(prefix="/code", tags=["Codigo"])
+from app.core.templates import CODE_TEMPLATES, SUPPORTED_LANGUAGES
+
+router = APIRouter(prefix="/code", tags=["Código"])
 
 LANG_CONFIG = {
     "Python": {"ext": ".py", "cmd": ["python3"]},
@@ -38,6 +40,13 @@ class CodeRunOut(BaseModel):
     output: str
     error: str
     exit_code: int
+
+
+@router.get("/templates")
+def code_templates() -> dict:
+    """Código padrão automático de cada linguagem para exercícios de código."""
+    return {lang: CODE_TEMPLATES.get(lang, "") for lang in SUPPORTED_LANGUAGES}
+
 
 
 def _runner_preexec() -> None:
@@ -178,6 +187,6 @@ def run_code(data: CodeRunIn):
             return run_c(data.code, data.input, tmpdir)
         if data.language == "Java":
             return run_java(data.code, data.input, tmpdir)
-        return CodeRunOut(output="", error=f"Linguagem nao suportada: {data.language}", exit_code=1)
+        return CodeRunOut(output="", error=f"Linguagem não suportada: {data.language}", exit_code=1)
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)

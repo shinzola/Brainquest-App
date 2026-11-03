@@ -72,7 +72,7 @@ export default function Ranking() {
             RANKING
           </h1>
           <p className="mt-3 text-xs text-slate-400 light:text-slate-600">
-            Os melhores programadores de Byteburg ordenados por experiencia total acumulada
+            Os melhores programadores de Byteburg ordenados por experiência total acumulada
           </p>
         </div>
 
@@ -179,7 +179,7 @@ export default function Ranking() {
             {myEntry && myEntry.position > 3 && (
               <div className="mt-4 border-4 border-neon-green/40 bg-neon-green/5 p-3 text-center">
                 <span className="pixel-font text-[9px] text-neon-green">
-                  Sua posicao: {myEntry.position} | {myEntry.total_xp} XP | Nivel {myEntry.level}
+                  Sua posição: {myEntry.position} | {myEntry.total_xp} XP | Nivel {myEntry.level}
                 </span>
               </div>
             )}

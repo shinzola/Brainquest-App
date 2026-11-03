@@ -78,7 +78,7 @@ const mountains = [
 ]
 
 const navLinks = [
-  { href: '#inicio', label: 'Início' },
+  { href: '#início', label: 'Início' },
   { href: '#catalogo', label: 'Trilhas' },
   { href: '#como-funciona', label: 'Como funciona' },
 ]
@@ -120,7 +120,7 @@ export default function Home() {
       <div className="relative z-10">
         <Header />
 
-        <section id="inicio" className="mx-auto max-w-3xl px-6 pb-16 pt-16 text-center sm:pt-20">
+        <section id="início" className="mx-auto max-w-3xl px-6 pb-16 pt-16 text-center sm:pt-20">
           <div className="pointer-events-none absolute left-4 top-12 h-6 w-6 animate-float bg-neon-cyan/40" />
           <div className="pointer-events-none absolute right-8 top-24 h-3 w-3 animate-float bg-neon-pink/50" style={{ animationDelay: '1s' }} />
           <div className="pointer-events-none absolute bottom-20 left-8 h-3 w-3 animate-float bg-neon-purple/50" style={{ animationDelay: '2s' }} />

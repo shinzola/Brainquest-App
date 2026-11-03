@@ -9,7 +9,7 @@ import api from '../api/client.js'
 const TYPE_LABELS = {
   block: { label: 'Blocos', color: 'border-neon-green/60 text-neon-green' },
   quiz: { label: 'Quiz', color: 'border-neon-yellow/60 text-neon-yellow' },
-  code: { label: 'Codigo', color: 'border-neon-cyan/60 text-neon-cyan' },
+  code: { label: 'Código', color: 'border-neon-cyan/60 text-neon-cyan' },
 }
 
 export default function SalaDetail() {
@@ -22,6 +22,7 @@ export default function SalaDetail() {
   const [members, setMembers] = useState([])
   const [exercises, setExercises] = useState([])
   const [ranking, setRanking] = useState([])
+  const [progress, setProgress] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -29,29 +30,32 @@ export default function SalaDetail() {
     setLoading(true)
     setError('')
     try {
-      const [salaRes, membersRes, exercisesRes, rankingRes] = await Promise.all([
+      const reqs = [
         api.get(`/classrooms/${salaId}`),
         api.get(`/classrooms/${salaId}/members`),
         api.get(`/classrooms/${salaId}/exercises`),
         api.get(`/classrooms/${salaId}/ranking`),
-      ])
+      ]
+      if (isTeacher) reqs.push(api.get(`/classrooms/${salaId}/progress`))
+      const [salaRes, membersRes, exercisesRes, rankingRes, progressRes] = await Promise.all(reqs)
       setSala(salaRes.data)
       setMembers(membersRes.data)
       setExercises(exercisesRes.data)
       setRanking(rankingRes.data)
+      if (progressRes) setProgress(progressRes.data)
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
       setLoading(false)
     }
-  }, [salaId])
+  }, [salaId, isTeacher])
 
   useEffect(() => {
     fetchAll()
   }, [fetchAll])
 
   const handleDeleteExercise = async (exerciseId) => {
-    if (!confirm('Tem certeza que deseja excluir este exercicio?')) return
+    if (!confirm('Tem certeza que deseja excluir este exercício?')) return
     try {
       await api.delete(`/classrooms/${salaId}/exercises/${exerciseId}`)
       await fetchAll()
@@ -119,7 +123,7 @@ export default function SalaDetail() {
                   </span>
                   {isTeacher && (
                     <span className="pixel-font border-2 border-neon-yellow/50 bg-panel-dark light:bg-slate-100 px-2 py-1 text-[8px] text-neon-yellow">
-                      Codigo: {sala.invite_code}
+                      Código: {sala.invite_code}
                     </span>
                   )}
                 </div>
@@ -137,10 +141,10 @@ export default function SalaDetail() {
               {isTeacher && (
                 <button
                   type="button"
-                  onClick={() => navigate(`/salas/${salaId}/criar-exercicio`)}
+                  onClick={() => navigate(`/salas/${salaId}/criar-exercício`)}
                   className="pixel-font border-4 border-neon-green/70 bg-neon-green px-3 py-2 text-[9px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
                 >
-                  + Criar Exercicio
+                  + Criar Exercício
                 </button>
               )}
             </div>
@@ -150,7 +154,7 @@ export default function SalaDetail() {
             {exercises.length === 0 ? (
               <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 text-center shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
                 <p className="pixel-font text-[10px] text-slate-400 light:text-slate-600">
-                  {isTeacher ? 'Nenhum exercicio criado ainda.' : 'Nenhum exercicio disponivel.'}
+                  {isTeacher ? 'Nenhum exercício criado ainda.' : 'Nenhum exercício disponível.'}
                 </p>
               </div>
             ) : (
@@ -182,7 +186,7 @@ export default function SalaDetail() {
                         {isTeacher && (
                           <button
                             type="button"
-                            onClick={() => navigate(`/salas/${salaId}/criar-exercicio?editar=${ex.id}`)}
+                            onClick={() => navigate(`/salas/${salaId}/criar-exercício?editar=${ex.id}`)}
                             className="pixel-font border-2 border-neon-cyan/50 px-2 py-1 text-[8px] text-neon-cyan transition hover:border-neon-cyan hover:bg-neon-cyan/10"
                           >
                             Editar
@@ -199,7 +203,7 @@ export default function SalaDetail() {
                         )}
                         <button
                           type="button"
-                          onClick={() => navigate(`/salas/${salaId}/exercicio/${ex.id}`)}
+                          onClick={() => navigate(`/salas/${salaId}/exercício/${ex.id}`)}
                           className="pixel-font border-2 border-neon-cyan/60 px-3 py-1 text-[8px] text-neon-cyan transition hover:border-neon-cyan hover:bg-neon-cyan/10"
                         >
                           {isTeacher ? 'Ver' : 'Resolver'}
@@ -286,7 +290,7 @@ export default function SalaDetail() {
                       </div>
                       <div className="shrink-0 text-right">
                         <div className="pixel-font text-[9px] text-neon-cyan">LV.{r.level}</div>
-                        <div className="text-[8px] text-slate-400 light:text-slate-600">{r.total_xp} XP</div>
+                        <div className="text-[8px] text-slate-400 light:text-slate-600">XP na sala: {r.classroom_xp}</div>
                       </div>
                     </div>
                   ))}
@@ -295,6 +299,72 @@ export default function SalaDetail() {
             </div>
           </div>
         </div>
+
+        {isTeacher && (
+          <div className="mt-8">
+            <h2 className="pixel-font mb-4 text-[11px] text-neon-yellow [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+              ACERTOS E ERROS POR ALUNO
+            </h2>
+            <div className="overflow-x-auto border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-4 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
+              {progress.length === 0 ? (
+                <p className="pixel-font text-[9px] text-slate-400 light:text-slate-600">
+                  Nenhuma submissão ainda.
+                </p>
+              ) : (
+                <table className="w-full min-w-[640px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b-4 border-slate-600 light:border-slate-300">
+                      <th className="pixel-font px-2 py-2 text-[8px] text-neon-cyan">ALUNO</th>
+                      {exercises.map((ex) => (
+                        <th
+                          key={ex.id}
+                          title={ex.title}
+                          className="pixel-font px-2 py-2 text-center text-[8px] text-neon-purple"
+                        >
+                          {ex.title.length > 14 ? `${ex.title.slice(0, 14)}...` : ex.title}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {progress.map((row) => (
+                      <tr key={row.user_id} className="border-b-2 border-slate-700 light:border-slate-300 last:border-b-0">
+                        <td className="pixel-font px-2 py-2 text-[8px] text-white light:text-slate-900">{row.username}</td>
+                        {row.exercises.map((exRow) => {
+                          const cls =
+                            exRow.best_status === 'CORRECT'
+                              ? 'text-neon-green'
+                              : exRow.best_status === 'PARTIAL'
+                                ? 'text-neon-yellow'
+                                : exRow.best_status === '-'
+                                  ? 'text-slate-600'
+                                  : 'text-rose-400 light:text-rose-600'
+                          const label =
+                            exRow.best_status === 'CORRECT'
+                              ? 'ACERTOU'
+                              : exRow.best_status === 'PARTIAL'
+                                ? 'PARCIAL'
+                                : exRow.best_status === '-'
+                                  ? '—'
+                                  : 'ERROU'
+                          return (
+                            <td
+                              key={exRow.exercise_id}
+                              title={exRow.best_status === '-' ? 'Sem tentativa' : `${exRow.attempts} tentativa(s)`}
+                              className={`pixel-font px-2 py-2 text-center text-[8px] ${cls}`}
+                            >
+                              {label}
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

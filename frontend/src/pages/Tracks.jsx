@@ -74,7 +74,7 @@ export default function Tracks() {
                 TRILHAS DE APRENDIZADO
               </h1>
               <p className="text-sm text-slate-400 light:text-slate-600">
-                Siga o caminho da logica de programacao do zero ao avancado, no seu ritmo.
+                Siga o caminho da lógica de programacao do zero ao avancado, no seu ritmo.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -148,7 +148,7 @@ export default function Tracks() {
                           <p className={`mt-2 text-xs ${isLocked ? 'text-slate-600 light:text-slate-400' : 'text-slate-400 light:text-slate-600'}`}>
                             {isLocked
                               ? 'Conclua a trilha anterior para desbloquear.'
-                              : `${track.lessons_count} licoes disponiveis.`}
+                              : `${track.lessons_count} lições disponiveis.`}
                           </p>
                         </div>
                         <span className={`pixel-font shrink-0 border-2 px-2 py-1 text-[7px] ${DIFF_COLORS[track.difficulty] || track.difficulty}`}>
@@ -157,7 +157,7 @@ export default function Tracks() {
                       </div>
 
                       <div className="mt-4 flex items-center gap-4 text-[10px] text-slate-500 light:text-slate-500">
-                        <span>{track.lessons_count} licoes</span>
+                        <span>{track.lessons_count} lições</span>
                         <span>{track.completed_count}/{track.lessons_count} concluidas</span>
                         <span className="font-bold text-neon-cyan">{progress}%</span>
                       </div>
@@ -228,28 +228,28 @@ export default function Tracks() {
 
                 <div>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-400 light:text-slate-600">Sequencia</span>
+                    <span className="text-slate-400 light:text-slate-600">Sequência</span>
                     <span className="font-bold text-neon-pink">{streak} dias</span>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-400 light:text-slate-600">Licoes concluidas</span>
+                    <span className="text-slate-400 light:text-slate-600">Lições concluidas</span>
                     <span className="font-bold text-white light:text-slate-900">{completedModules}/{totalModules}</span>
                   </div>
                   <div className="mt-2 h-2 border border-slate-600 light:border-slate-300 bg-slate-900 light:bg-slate-300">
                     <div className="h-full bg-neon-purple" style={{ width: `${overallProgress}%` }} />
                   </div>
                   <div className="mt-1 text-right text-[9px] text-slate-500 light:text-slate-500">
-                    {overallProgress}% concluido
+                    {overallProgress}% concluído
                   </div>
                 </div>
 
                 <div className="border-t-2 border-slate-700 light:border-slate-300 pt-4">
                   <div className="text-xs text-slate-400 light:text-slate-600">Linguagem</div>
                   <div className="mt-1 pixel-font text-[10px] text-white light:text-slate-900">
-                    {user?.preferred_language ?? 'Nao definida'}
+                    {user?.preferred_language ?? 'Não definida'}
                   </div>
                 </div>
               </div>
@@ -266,11 +266,11 @@ export default function Tracks() {
                 </div>
                 <div className={`flex items-center gap-3 border-2 px-3 py-2 ${streak >= 3 ? 'border-neon-pink/40 bg-slate-800 light:bg-slate-200' : 'border-slate-700 light:border-slate-300 bg-slate-900/50 light:bg-slate-200/50'}`}>
                   <span className={`pixel-font text-[9px] ${streak >= 3 ? 'text-neon-pink' : 'text-slate-600 light:text-slate-400'}`}>STREAK</span>
-                  <span className={`text-[10px] ${streak >= 3 ? 'text-slate-300 light:text-slate-700' : 'text-slate-600 light:text-slate-400'}`}>3 dias de sequencia</span>
+                  <span className={`text-[10px] ${streak >= 3 ? 'text-slate-300 light:text-slate-700' : 'text-slate-600 light:text-slate-400'}`}>3 dias de sequência</span>
                 </div>
                 <div className={`flex items-center gap-3 border-2 px-3 py-2 ${completedModules >= 5 ? 'border-neon-purple/40 bg-slate-800 light:bg-slate-200' : 'border-slate-700 light:border-slate-300 bg-slate-900/50 light:bg-slate-200/50'}`}>
                   <span className={`pixel-font text-[9px] ${completedModules >= 5 ? 'text-neon-purple' : 'text-slate-600 light:text-slate-400'}`}>EXPLORER</span>
-                  <span className={`text-[10px] ${completedModules >= 5 ? 'text-slate-300 light:text-slate-700' : 'text-slate-600 light:text-slate-400'}`}>5 licoes concluidas</span>
+                  <span className={`text-[10px] ${completedModules >= 5 ? 'text-slate-300 light:text-slate-700' : 'text-slate-600 light:text-slate-400'}`}>5 lições concluidas</span>
                 </div>
               </div>
             </div>

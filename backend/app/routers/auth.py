@@ -77,7 +77,7 @@ def register(data: UserRegister, response: Response, db: Session = Depends(get_d
     if data.role == "ADMIN":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Conta de administrador nao pode ser criada publicamente.",
+            detail="Conta de administrador não pode ser criada publicamente.",
         )
     email = data.email.lower()
     if db.scalar(select(User.id).where(User.email == email)) is not None:
@@ -136,7 +136,7 @@ def refresh_token(
     if not refresh:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Refresh token nao encontrado.",
+            detail="Refresh token não encontrado.",
         )
     try:
         payload = decode_refresh_token(refresh)
@@ -144,13 +144,13 @@ def refresh_token(
     except (jwt.PyJWTError, TypeError, ValueError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Refresh token invalido ou expirado.",
+            detail="Refresh token inválido ou expirado.",
         )
     user = db.scalar(select(User).options(joinedload(User.profile)).where(User.id == user_id))
     if user is None or not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Usuario invalido.",
+            detail="Usuário inválido.",
         )
     revoke_token(payload.get("jti", ""), payload.get("exp"))
     new_access = create_access_token(user.id)
@@ -234,7 +234,7 @@ def profile_update(
             select(Profile.id).where(Profile.username == data.username, Profile.user_id != current_user.id)
         )
         if existing is not None:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Nome de usuario ja esta em uso.")
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Nome de usuário já esta em uso.")
         current_user.profile.username = data.username
 
     if data.email is not None:
@@ -242,7 +242,7 @@ def profile_update(
             select(User.id).where(User.email == data.email.lower(), User.id != current_user.id)
         )
         if existing is not None:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="E-mail ja esta em uso.")
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="E-mail já esta em uso.")
         current_user.email = data.email.lower()
 
     if data.password is not None:

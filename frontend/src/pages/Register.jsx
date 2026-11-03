@@ -24,7 +24,7 @@ function passwordHint(v) {
   if (!PASSWORD_RULES.length(v)) missing.push('8+ caracteres')
   if (!PASSWORD_RULES.upper(v)) missing.push('maiuscula')
   if (!PASSWORD_RULES.lower(v)) missing.push('minuscula')
-  if (!PASSWORD_RULES.number(v)) missing.push('numero')
+  if (!PASSWORD_RULES.number(v)) missing.push('número')
   if (!PASSWORD_RULES.symbol(v)) missing.push('simbolo')
   return missing.length ? `Falta: ${missing.join(', ')}` : 'Senha valida!'
 }
@@ -33,18 +33,18 @@ function validatePassword(v) {
   if (!PASSWORD_RULES.length(v)) return 'A senha deve ter pelo menos 8 caracteres.'
   if (!PASSWORD_RULES.upper(v)) return 'Inclua pelo menos 1 letra maiuscula.'
   if (!PASSWORD_RULES.lower(v)) return 'Inclua pelo menos 1 letra minuscula.'
-  if (!PASSWORD_RULES.number(v)) return 'Inclua pelo menos 1 numero.'
+  if (!PASSWORD_RULES.number(v)) return 'Inclua pelo menos 1 número.'
   if (!PASSWORD_RULES.symbol(v)) return 'Inclua pelo menos 1 simbolo.'
   return undefined
 }
 
 function validate({ username, email, password, confirmPassword }) {
   const errors = {}
-  if (!USERNAME_RE.test(username)) errors.username = 'Use 3 a 50 caracteres: letras, numeros, "_", "." ou "-".'
+  if (!USERNAME_RE.test(username)) errors.username = 'Use 3 a 50 caracteres: letras, números, "_", "." ou "-".'
   if (!EMAIL_RE.test(email)) errors.email = 'Informe um e-mail valido.'
   const pwErr = validatePassword(password)
   if (pwErr) errors.password = pwErr
-  if (confirmPassword !== password) errors.confirmPassword = 'As senhas nao coincidem.'
+  if (confirmPassword !== password) errors.confirmPassword = 'As senhas não coincidem.'
   return errors
 }
 
@@ -97,7 +97,7 @@ export default function Register() {
           error={fieldErrors.email} icon={<MailIcon />}
         />
         <InputField
-          id="password" name="password" type="password" label="Senha" placeholder="Minimo 8 caracteres"
+          id="password" name="password" type="password" label="Senha" placeholder="Mínimo 8 caracteres"
           autoComplete="new-password" value={form.password} onChange={handleChange}
           error={fieldErrors.password} icon={<LockIcon />}
         />
@@ -119,8 +119,8 @@ export default function Register() {
           </label>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { value: 'STUDENT', label: 'Aluno', desc: 'Entrar em salas e resolver exercicios' },
-              { value: 'TEACHER', label: 'Professor', desc: 'Criar salas e exercicios' },
+              { value: 'STUDENT', label: 'Aluno', desc: 'Entrar em salas e resolver exercícios' },
+              { value: 'TEACHER', label: 'Professor', desc: 'Criar salas e exercícios' },
             ].map((opt) => {
               const active = form.role === opt.value
               return (

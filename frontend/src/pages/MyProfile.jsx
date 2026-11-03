@@ -64,7 +64,7 @@ const LANGUAGES = ['Python', 'Java', 'JavaScript', 'C']
 const CATEGORY_COLORS = {
   Blocos: '#22d3ee',
   Quiz: '#a78bfa',
-  Codigo: '#ec4899',
+  Código: '#ec4899',
 }
 
 const STATUS_COLORS = {
@@ -87,7 +87,7 @@ function passwordHint(v) {
   if (!PASSWORD_RULES.length(v)) missing.push('8+ caracteres')
   if (!PASSWORD_RULES.upper(v)) missing.push('maiuscula')
   if (!PASSWORD_RULES.lower(v)) missing.push('minuscula')
-  if (!PASSWORD_RULES.number(v)) missing.push('numero')
+  if (!PASSWORD_RULES.number(v)) missing.push('número')
   if (!PASSWORD_RULES.symbol(v)) missing.push('simbolo')
   return missing.length ? `Falta: ${missing.join(', ')}` : 'Senha valida!'
 }
@@ -96,7 +96,7 @@ function validatePassword(v) {
   if (!PASSWORD_RULES.length(v)) return 'A senha deve ter pelo menos 8 caracteres.'
   if (!PASSWORD_RULES.upper(v)) return 'Inclua pelo menos 1 letra maiuscula.'
   if (!PASSWORD_RULES.lower(v)) return 'Inclua pelo menos 1 letra minuscula.'
-  if (!PASSWORD_RULES.number(v)) return 'Inclua pelo menos 1 numero.'
+  if (!PASSWORD_RULES.number(v)) return 'Inclua pelo menos 1 número.'
   if (!PASSWORD_RULES.symbol(v)) return 'Inclua pelo menos 1 simbolo.'
   return undefined
 }
@@ -144,7 +144,7 @@ export default function MyProfile() {
   const statCards = [
     { label: 'Nivel', value: user?.level ?? 1 },
     { label: 'XP', value: user?.xp ?? 0 },
-    { label: 'Sequencia', value: `${user?.streak_days ?? 0} dias` },
+    { label: 'Sequência', value: `${user?.streak_days ?? 0} dias` },
   ]
 
   const handleChange = (e) => {
@@ -157,12 +157,12 @@ export default function MyProfile() {
     setError('')
     setSuccess('')
     const errors = {}
-    if (!form.username || form.username.trim().length < 3) errors.username = 'Usuario deve ter no minimo 3 caracteres.'
+    if (!form.username || form.username.trim().length < 3) errors.username = 'Usuário deve ter no mínimo 3 caracteres.'
     if (!form.email) errors.email = 'Informe um e-mail.'
     if (form.password) {
       const pwErr = validatePassword(form.password)
       if (pwErr) errors.password = pwErr
-      if (form.confirmPassword !== form.password) errors.confirmPassword = 'As senhas nao coincidem.'
+      if (form.confirmPassword !== form.password) errors.confirmPassword = 'As senhas não coincidem.'
     }
     setFieldErrors(errors)
     if (Object.keys(errors).length) return
@@ -204,7 +204,7 @@ export default function MyProfile() {
                 />
               )}
               <div>
-                <div className="pixel-font text-[10px] text-neon-cyan">{user?.username ?? 'Usuario'}</div>
+                <div className="pixel-font text-[10px] text-neon-cyan">{user?.username ?? 'Usuário'}</div>
                 <div className="mt-1 text-[9px] text-slate-500 light:text-slate-500">Nivel {user?.level ?? 1}</div>
               </div>
             </div>
@@ -265,7 +265,7 @@ export default function MyProfile() {
                     />
                   )}
                   <div className="text-left">
-                    <div className="pixel-font text-xs text-neon-cyan">{user?.username ?? 'Usuario'}</div>
+                    <div className="pixel-font text-xs text-neon-cyan">{user?.username ?? 'Usuário'}</div>
                     {user?.title && (
                       <div className="pixel-font mt-1 inline-block border-2 border-neon-green/60 bg-neon-green/10 px-2 py-0.5 text-[7px] text-neon-green">
                         {user.title}
@@ -373,7 +373,7 @@ export default function MyProfile() {
                       <XAxis dataKey="title" stroke="#64748b" fontSize={10} interval={0} angle={-12} textAnchor="end" height={60} />
                       <YAxis stroke="#64748b" fontSize={11} allowDecimals={false} domain={[0, 7]} />
                       <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '4px solid #475569', fontSize: 12 }} labelStyle={{ color: '#ec4899' }} />
-                      <Bar dataKey="concluidas" name="licoes" fill="#ec4899" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="concluidas" name="lições" fill="#ec4899" radius={[4, 4, 0, 0]} />
                       <Bar dataKey="total" name="total" fill="#475569" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -402,7 +402,7 @@ export default function MyProfile() {
                   </h3>
                   <div className="space-y-4">
                     <InputField
-                      id="username" name="username" label="Nome de usuario" placeholder="seu_usuario"
+                      id="username" name="username" label="Nome de usuário" placeholder="seu_usuario"
                       value={form.username} onChange={handleChange}
                       error={fieldErrors.username}
                     />
@@ -493,7 +493,7 @@ export default function MyProfile() {
                 </div>
 
                 <div className="pt-2">
-                  <Button loading={loading}>Salvar alteracoes</Button>
+                  <Button loading={loading}>Salvar alterações</Button>
                 </div>
               </form>
             </div>
@@ -510,7 +510,7 @@ export default function MyProfile() {
               </h2>
               <p className="mt-2 text-[10px] text-slate-400 light:text-slate-600">
                 BrainQuest | Jogador: <span className="font-bold text-white light:text-slate-900">{user?.username ?? '—'}</span>
-                {user?.title ? ` | Titulo: ${user.title}` : ''}
+                {user?.title ? ` | Título: ${user.title}` : ''}
               </p>
               <p className="mt-1 text-[10px] text-slate-400 light:text-slate-600">
                 Gerado em: {new Date().toLocaleDateString('pt-BR')}
@@ -536,7 +536,7 @@ export default function MyProfile() {
                 <h3 className="pixel-font mb-2 text-[9px] text-neon-cyan">SUBMISSOES</h3>
                 <div className="space-y-1">
                   {[
-                    { label: 'Total de submissoes', value: stats?.total_submissions ?? 0 },
+                    { label: 'Total de submissões', value: stats?.total_submissions ?? 0 },
                     { label: 'Corretas', value: stats?.total_correct ?? 0 },
                     { label: 'Parciais', value: stats?.total_partial ?? 0 },
                     { label: 'Incorretas', value: stats?.total_incorrect ?? 0 },

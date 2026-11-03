@@ -10,22 +10,22 @@ import { useAuth } from '../context/AuthContext.jsx'
 const MANAGER_ROLES = ['TEACHER', 'ADMIN', 'CONTENT_MANAGER']
 
 const CATEGORY_OPTIONS = [
-  { value: 'exercises', label: 'Exercicios' },
-  { value: 'xp', label: 'Experiencia' },
-  { value: 'streak', label: 'Sequencia' },
+  { value: 'exercises', label: 'Exercícios' },
+  { value: 'xp', label: 'Experiência' },
+  { value: 'streak', label: 'Sequência' },
   { value: 'social', label: 'Social' },
   { value: 'special', label: 'Especial' },
 ]
 
 const REQ_TYPE_OPTIONS = [
-  { value: 'exercises_solved', label: 'Exercicios resolvidos' },
+  { value: 'exercises_solved', label: 'Exercícios resolvidos' },
   { value: 'total_xp', label: 'XP total' },
-  { value: 'max_streak', label: 'Sequencia maxima (dias)' },
-  { value: 'total_submissions', label: 'Total de submissoes' },
+  { value: 'max_streak', label: 'Sequência máxima (dias)' },
+  { value: 'total_submissions', label: 'Total de submissões' },
   { value: 'classrooms_joined', label: 'Salas que entrou' },
   { value: 'classrooms_created', label: 'Salas criadas' },
   { value: 'quiz_solved', label: 'Quizzes resolvidos' },
-  { value: 'code_solved', label: 'Exercicios de codigo resolvidos' },
+  { value: 'code_solved', label: 'Exercícios de código resolvidos' },
   { value: 'first_try_correct', label: 'Acertos de primeira' },
   { value: 'tracks_completed', label: 'Trilhas concluidas' },
 ]
@@ -230,7 +230,7 @@ export default function Conquistas() {
     setFormError('')
     setActionMsg('')
     if (form.title.trim().length < 3) {
-      setFormError('O titulo deve ter no minimo 3 caracteres.')
+      setFormError('O título deve ter no mínimo 3 caracteres.')
       return
     }
     setFormLoading(true)
@@ -263,11 +263,11 @@ export default function Conquistas() {
   }
 
   const handleDeleteAchievement = async (ach) => {
-    if (!confirm(`Excluir a conquista "${ach.title}"? Ela sera removida de todos os usuarios.`)) return
+    if (!confirm(`Excluir a conquista "${ach.title}"? Ela sera removida de todos os usuários.`)) return
     setActionMsg('')
     try {
       await api.delete(`/achievements/${ach.id}`)
-      setActionMsg('Conquista excluida.')
+      setActionMsg('Conquista excluída.')
       await fetchData()
     } catch (err) {
       setError(getErrorMessage(err))
@@ -303,7 +303,7 @@ export default function Conquistas() {
           is_equipped: ua.achievement_id === achievementId,
         }))
       )
-      setActionMsg('Titulo equipado com sucesso!')
+      setActionMsg('Título equipado com sucesso!')
     } catch (err) {
       setError(getErrorMessage(err))
     }
@@ -316,7 +316,7 @@ export default function Conquistas() {
       setMyAchievements((prev) =>
         prev.map((ua) => ({ ...ua, is_equipped: false }))
       )
-      setActionMsg('Titulo removido.')
+      setActionMsg('Título removido.')
     } catch (err) {
       setError(getErrorMessage(err))
     }
@@ -399,22 +399,22 @@ export default function Conquistas() {
             <Alert>{formError}</Alert>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <InputField
-                id="ach-title" name="title" label="Titulo" placeholder="Ex: Maratonista"
+                id="ach-title" name="title" label="Título" placeholder="Ex: Maratonista"
                 value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}
               />
               <InputField
-                id="ach-title-name" name="titleName" label="Titulo equipavel" placeholder="Ex: Mestre (aparece no perfil)"
+                id="ach-title-name" name="titleName" label="Título equipavel" placeholder="Ex: Mestre (aparece no perfil)"
                 value={form.title_name} onChange={(e) => setForm({ ...form, title_name: e.target.value })}
               />
               <div className="sm:col-span-2">
                 <InputField
-                  id="ach-desc" name="description" label="Descricao" placeholder="Ex: Resolva 15 exercicios diferentes."
+                  id="ach-desc" name="description" label="Descrição" placeholder="Ex: Resolva 15 exercícios diferentes."
                   value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
                 />
               </div>
               {formMode === 'create' && (
                 <InputField
-                  id="ach-code" name="code" label="Codigo (opcional)" placeholder="Ex: fifteen_solves"
+                  id="ach-code" name="code" label="Código (opcional)" placeholder="Ex: fifteen_solves"
                   value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })}
                 />
               )}
@@ -466,7 +466,7 @@ export default function Conquistas() {
               </div>
             </div>
             <div className="mt-5 flex gap-3">
-              <Button loading={formLoading}>{formMode === 'create' ? 'Criar conquista' : 'Salvar alteracoes'}</Button>
+              <Button loading={formLoading}>{formMode === 'create' ? 'Criar conquista' : 'Salvar alterações'}</Button>
               <button
                 type="button"
                 onClick={() => { setShowForm(false); resetForm() }}

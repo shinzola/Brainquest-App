@@ -74,7 +74,7 @@ def decode_access_token(token: str) -> dict:
     )
     token_type = payload.get("type")
     if token_type != "access":
-        raise jwt.InvalidTokenError("Tipo de token invalido")
+        raise jwt.InvalidTokenError("Tipo de token inválido")
     jti = payload.get("jti")
     if jti and is_revoked(jti):
         raise jwt.InvalidTokenError("Token revogado")
@@ -93,7 +93,7 @@ def decode_refresh_token(token: str) -> dict:
     )
     token_type = payload.get("type")
     if token_type != "refresh":
-        raise jwt.InvalidTokenError("Tipo de token invalido")
+        raise jwt.InvalidTokenError("Tipo de token inválido")
     jti = payload.get("jti")
     if jti and is_revoked(jti):
         raise jwt.InvalidTokenError("Token revogado")

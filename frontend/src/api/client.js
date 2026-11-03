@@ -60,13 +60,13 @@ api.interceptors.response.use(
 )
 
 export function getErrorMessage(error, fallback = 'Algo deu errado. Tente novamente.') {
-  if (!error.response) return 'Nao foi possivel conectar ao servidor. Verifique se o backend esta rodando.'
+  if (!error.response) return 'Não foi possível conectar ao servidor. Verifique se o backend esta rodando.'
   const detail = error.response.data?.detail
   if (typeof detail === 'string') return detail
   if (Array.isArray(detail) && detail.length) {
     const field = detail[0].loc?.[detail[0].loc.length - 1]
-    const labels = { email: 'E-mail', password: 'Senha', username: 'Nome de usuario' }
-    return `${labels[field] || field || 'Campo'}: dados invalidos.`
+    const labels = { email: 'E-mail', password: 'Senha', username: 'Nome de usuário' }
+    return `${labels[field] || field || 'Campo'}: dados inválidos.`
   }
   return fallback
 }

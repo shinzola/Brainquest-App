@@ -8,24 +8,24 @@ const BLOCK_TYPES = {
     label: 'PRINT',
     color: 'border-neon-cyan/70 bg-neon-cyan/15 text-neon-cyan',
     params: [{ name: 'value', label: 'Texto para mostrar', placeholder: 'Ex: Ola, {nome}!', type: 'text', default: 'Ola Mundo' }],
-    help: 'Mostra um texto na tela. Use {nome_variavel} para inserir o valor de uma variavel.',
+    help: 'Mostra um texto na tela. Use {nome_variavel} para inserir o valor de uma variável.',
   },
   variable: {
     id: 'variable',
     label: 'VARIAVEL',
     color: 'border-neon-purple/70 bg-neon-purple/15 text-neon-purple',
     params: [
-      { name: 'name', label: 'Nome da variavel', placeholder: 'Ex: idade', type: 'text', default: 'x' },
+      { name: 'name', label: 'Nome da variável', placeholder: 'Ex: idade', type: 'text', default: 'x' },
       { name: 'value', label: 'Valor', placeholder: 'Ex: 10 ou texto', type: 'text', default: '10' },
     ],
-    help: 'Cria uma variavel com um nome e um valor. O valor pode ser texto ou numero.',
+    help: 'Cria uma variável com um nome e um valor. O valor pode ser texto ou número.',
   },
   if: {
     id: 'if',
     label: 'SE',
     color: 'border-neon-yellow/70 bg-neon-yellow/15 text-neon-yellow',
     params: [
-      { name: 'variable', label: 'Qual variavel?', placeholder: 'Ex: senha', type: 'text', default: '' },
+      { name: 'variable', label: 'Qual variável?', placeholder: 'Ex: senha', type: 'text', default: '' },
       { name: 'operator', label: 'Operador', type: 'operator', default: '==' },
       { name: 'compareValue', label: 'Comparar com', placeholder: 'Ex: ABRIR', type: 'text', default: '' },
     ],
@@ -44,8 +44,8 @@ const BLOCK_TYPES = {
     id: 'input',
     label: 'LER ENTRADA',
     color: 'border-emerald-400/70 bg-emerald-400/15 text-emerald-300',
-    params: [{ name: 'var', label: 'Nome da variavel', placeholder: 'Ex: nome', type: 'text', default: 'entrada' }],
-    help: 'Le uma linha da entrada de teste e guarda em uma variavel.',
+    params: [{ name: 'var', label: 'Nome da variável', placeholder: 'Ex: nome', type: 'text', default: 'entrada' }],
+    help: 'Le uma linha da entrada de teste e guarda em uma variável.',
   },
 }
 
@@ -63,7 +63,7 @@ const EXERCISE = {
   difficulty: 'INICIANTE',
   diffColor: 'border-emerald-400 text-emerald-300',
   xp: 40,
-  description: 'Use os blocos para criar um programa que le o nome do usuario e imprime uma saudacao personalizada. O programa deve ler a entrada, armazenar em uma variavel e imprimir "Ola, {nome}!" na saida.',
+  description: 'Use os blocos para criar um programa que le o nome do usuário e imprime uma saudacao personalizada. O programa deve ler a entrada, armazenar em uma variável e imprimir "Ola, {nome}!" na saída.',
   expectedOutput: 'Ola, Maria!',
   testInput: 'Maria',
   requiredBlocks: ['input', 'print'],
@@ -178,7 +178,7 @@ function validateRequiredBlocks(workspace, requiredBlocks) {
   const missing = requiredBlocks.filter((t) => !usedTypes.includes(t))
   if (missing.length > 0) {
     const labels = missing.map((t) => BLOCK_TYPES[t]?.label || t).join(', ')
-    return { valid: false, message: `Blocos obrigatorios faltando: ${labels}. Voce deve usar TODOS os blocos exigidos.` }
+    return { valid: false, message: `Blocos obrigatorios faltando: ${labels}. Você deve usar TODOS os blocos exigidos.` }
   }
   let expectedIdx = 0
   for (const type of usedTypes) {
@@ -265,7 +265,7 @@ export default function BlockExercise() {
     setTimeout(() => {
       const validation = validateRequiredBlocks(workspace, EXERCISE.requiredBlocks)
       if (!validation.valid) {
-        setOutput('Validacao falhou')
+        setOutput('Validação falhou')
         setTestResults({
           passed: false,
           message: validation.message,
@@ -276,13 +276,13 @@ export default function BlockExercise() {
         return
       }
       const result = executeBlocks(workspace, EXERCISE.testInput)
-      setOutput(result || 'Sem saida')
+      setOutput(result || 'Sem saída')
       const passed = result.trim() === EXERCISE.expectedOutput.trim()
       setTestResults({
         passed,
         message: passed
-          ? `Sucesso! Saida correta. +${EXERCISE.xp} XP`
-          : 'Saida incorreta. Revise seus blocos.',
+          ? `Sucesso! Saída correta. +${EXERCISE.xp} XP`
+          : 'Saída incorreta. Revise seus blocos.',
         expected: EXERCISE.expectedOutput,
         received: result,
       })
@@ -381,7 +381,7 @@ export default function BlockExercise() {
               <pre className="mt-1 text-xs text-neon-cyan">{EXERCISE.testInput}</pre>
             </div>
             <div className="border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3">
-              <span className="text-[9px] font-bold uppercase text-slate-500 light:text-slate-500">Saida esperada</span>
+              <span className="text-[9px] font-bold uppercase text-slate-500 light:text-slate-500">Saída esperada</span>
               <pre className="mt-1 text-xs text-neon-green">{EXERCISE.expectedOutput}</pre>
             </div>
           </div>
@@ -395,7 +395,7 @@ export default function BlockExercise() {
               ))}
             </div>
             <p className="mt-2 text-[10px] text-slate-500 light:text-slate-500">
-              Voce deve usar todos os blocos acima na ordem correta. Nao basta apenas imprimir o resultado.
+              Você deve usar todos os blocos acima na ordem correta. Não basta apenas imprimir o resultado.
             </p>
           </div>
           <button
@@ -454,7 +454,7 @@ export default function BlockExercise() {
                     ))}
                   </div>
                   <p className="mt-2 text-[9px] leading-tight text-slate-500 light:text-slate-500">
-                    Clique em uma variavel abaixo do bloco PRINT para inseri-la no texto.
+                    Clique em uma variável abaixo do bloco PRINT para inseri-la no texto.
                   </p>
                 </div>
               )}
@@ -511,7 +511,7 @@ export default function BlockExercise() {
                               <span className="pixel-font text-[9px]">{type.label}</span>
                               {isControlBlock && hasNext && (
                                 <span className="pixel-font text-[7px] opacity-50">
-                                  {block.typeId === 'if' ? 'controla o proximo' : 'repete o proximo'}
+                                  {block.typeId === 'if' ? 'controla o próximo' : 'repete o próximo'}
                                 </span>
                               )}
                             </div>
@@ -548,7 +548,7 @@ export default function BlockExercise() {
 
                           {block.typeId === 'print' && definedVars.length > 0 && (
                             <div className="mt-2 flex flex-wrap items-center gap-1">
-                              <span className="text-[8px] text-slate-500 light:text-slate-500">Inserir variavel:</span>
+                              <span className="text-[8px] text-slate-500 light:text-slate-500">Inserir variável:</span>
                               {definedVars.map((v) => (
                                 <button
                                   key={v}

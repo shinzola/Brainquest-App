@@ -4,6 +4,7 @@ import Header from '../components/Header.jsx'
 import Alert from '../components/Alert.jsx'
 import { getErrorMessage } from '../api/client.js'
 import api from '../api/client.js'
+import { useToast } from '../context/ToastContext.jsx'
 
 const BLOCK_DEFS = {
   PRINT: { label: 'IMPRIMIR', template: 'print("{val}")', hasInput: true },
@@ -28,18 +29,29 @@ function generateBlockCode(blocks) {
   return code
 }
 
+const STATUS_STYLES = {
+  CORRECT: 'border-neon-green bg-neon-green/10 text-neon-green',
+  PARTIAL: 'border-neon-yellow bg-neon-yellow/10 text-neon-yellow',
+  INCORRECT: 'border-rose-500 bg-rose-500/10 text-rose-400 light:text-rose-600',
+}
+
 export default function ResolverExercicio() {
   const { salaId, exerciseId } = useParams()
   const navigate = useNavigate()
+  const { push: pushToast } = useToast()
 
   const [exercise, setExercise] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  const [templates, setTemplates] = useState({})
+  const [language, setLanguage] = useState('Python')
   const [code, setCode] = useState('')
   const [runResult, setRunResult] = useState(null)
   const [runLoading, setRunLoading] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [solved, setSolved] = useState(false)
+  const [feedback, setFeedback] = useState(null)
 
   const [quizAnswers, setQuizAnswers] = useState({})
   const [quizResult, setQuizResult] = useState(null)
@@ -47,16 +59,29 @@ export default function ResolverExercicio() {
   const [workspace, setWorkspace] = useState([])
   const [blockInput, setBlockInput] = useState('')
 
+  const availableLanguages =
+    exercise?.type === 'code' && Array.isArray(exercise.content?.languages) && exercise.content.languages.length
+      ? exercise.content.languages
+      : [exercise?.language || 'Python']
+
   const fetchExercise = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
-      const { data } = await api.get(`/classrooms/${salaId}/exercises/${exerciseId}`)
+      const [{ data }, templRes] = await Promise.all([
+        api.get(`/classrooms/${salaId}/exercises/${exerciseId}`),
+        api.get('/code/templates').catch(() => ({ data: {} })),
+      ])
       setExercise(data)
-      if (data.type === 'code' && data.content?.starter_code) {
-        setCode(data.content.starter_code)
-      } else if (data.type === 'code') {
-        setCode('')
+      setTemplates(templRes.data || {})
+      if (data.type === 'code') {
+        const langs =
+          Array.isArray(data.content?.languages) && data.content.languages.length
+            ? data.content.languages
+            : [data.language || 'Python']
+        const first = langs[0]
+        setLanguage(first)
+        setCode((templRes.data && templRes.data[first]) || '')
       }
     } catch (err) {
       setError(getErrorMessage(err))
@@ -69,22 +94,46 @@ export default function ResolverExercicio() {
     fetchExercise()
   }, [fetchExercise])
 
+  const notifyAchievements = (list) => {
+    if (!Array.isArray(list)) return
+    for (const ach of list) {
+      pushToast({
+        type: 'achievement',
+        title: `Conquista desbloqueada: ${ach.title}`,
+        description: ach.description,
+      })
+    }
+  }
+
+  const notifyXp = (xpEarned) => {
+    if (xpEarned > 0) {
+      pushToast({
+        type: 'xp',
+        title: `+${xpEarned} XP`,
+        description: 'Exercício resolvido com sucesso!',
+      })
+    }
+  }
+
+  const changeLanguage = (lang) => {
+    setLanguage(lang)
+    setCode(templates[lang] || '')
+    setRunResult(null)
+    setFeedback(null)
+  }
+
   const handleRunCode = async () => {
     setRunLoading(true)
     setRunResult(null)
     setError('')
     try {
+      const firstCase = exercise.content?.test_cases?.[0]
       const { data } = await api.post('/code/run', {
-        language: exercise.language || 'Python',
+        language,
         code,
-        input: exercise.content?.test_input || '',
+        input: firstCase?.input || '',
       })
       setRunResult(data)
-      const expected = (exercise.content?.expected_output || '').trim()
-      const actual = (data.output || '').trim()
-      if (expected && actual === expected) {
-        setSolved(true)
-      }
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -92,14 +141,76 @@ export default function ResolverExercicio() {
     }
   }
 
-  const handleSubmitQuiz = () => {
-    const questions = exercise.content?.questions || []
-    let correct = 0
-    for (let i = 0; i < questions.length; i++) {
-      if (quizAnswers[i] === questions[i].correct_index) correct++
+  const handleSubmitCode = async () => {
+    setSubmitting(true)
+    setError('')
+    try {
+      const { data } = await api.post(`/classrooms/${salaId}/exercises/${exerciseId}/submit`, {
+        answer: { code },
+        language,
+      })
+      setFeedback(data)
+      if (data.status === 'CORRECT') setSolved(true)
+      notifyAchievements(data.new_achievements)
+      notifyXp(data.xp_earned)
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setSubmitting(false)
     }
-    setQuizResult({ correct, total: questions.length })
-    if (correct === questions.length) setSolved(true)
+  }
+
+  const handleSubmitQuiz = async () => {
+    const questions = exercise.content?.questions || []
+    if (Object.keys(quizAnswers).length < questions.length) return
+    setSubmitting(true)
+    setError('')
+    try {
+      const answers = questions.map((_, i) => quizAnswers[i])
+      const { data } = await api.post(`/classrooms/${salaId}/exercises/${exerciseId}/submit`, {
+        answer: { answers },
+        language: null,
+      })
+      let correct = 0
+      for (let i = 0; i < questions.length; i++) {
+        if (answers[i] === questions[i].correct_index) correct++
+      }
+      setQuizResult({ correct, total: questions.length })
+      setFeedback(data)
+      if (data.status === 'CORRECT') setSolved(true)
+      notifyAchievements(data.new_achievements)
+      notifyXp(data.xp_earned)
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleSubmitBlocks = async () => {
+    const generatedCode = generateBlockCode(workspace)
+    setSubmitting(true)
+    setError('')
+    try {
+      const { data: runData } = await api.post('/code/run', {
+        language: 'Python',
+        code: generatedCode,
+        input: '',
+      })
+      const { data } = await api.post(`/classrooms/${salaId}/exercises/${exerciseId}/submit`, {
+        answer: { output: runData.output, used_blocks: workspace.map((b) => b.type) },
+        language: 'Python',
+      })
+      setRunResult(runData)
+      setFeedback(data)
+      if (data.status === 'CORRECT') setSolved(true)
+      notifyAchievements(data.new_achievements)
+      notifyXp(data.xp_earned)
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const handleRunBlocks = async () => {
@@ -114,11 +225,6 @@ export default function ResolverExercicio() {
         input: '',
       })
       setRunResult(data)
-      const expected = (exercise.content?.expected_output || '').trim()
-      const actual = (data.output || '').trim()
-      if (expected && actual === expected) {
-        setSolved(true)
-      }
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -139,7 +245,7 @@ export default function ResolverExercicio() {
     return (
       <div className="bg-pixel-decor min-h-screen">
         <Header />
-        <div className="pixel-font p-12 text-center text-[10px] text-slate-400 light:text-slate-600">Carregando exercicio...</div>
+        <div className="pixel-font p-12 text-center text-[10px] text-slate-400 light:text-slate-600">Carregando exercício...</div>
       </div>
     )
   }
@@ -177,7 +283,7 @@ export default function ResolverExercicio() {
 
         {solved && (
           <div className="mb-6 border-4 border-neon-green bg-neon-green/10 px-4 py-3 text-xs font-bold uppercase tracking-wide text-neon-green shadow-[4px_4px_0_0_rgba(74,222,128,0.3)]">
-            Exercicio concluido! Voce acertou!
+            Exercício concluído! Você acertou!
           </div>
         )}
 
@@ -186,11 +292,11 @@ export default function ResolverExercicio() {
             <div className="mb-6 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
               <div className="mb-2 flex flex-wrap items-center gap-3">
                 <span className="pixel-font border-2 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 px-2 py-1 text-[8px] uppercase text-neon-cyan">
-                  {exercise.type === 'code' ? 'Codigo' : exercise.type === 'quiz' ? 'Quiz' : 'Blocos'}
+                  {exercise.type === 'code' ? 'Código' : exercise.type === 'quiz' ? 'Quiz' : 'Blocos'}
                 </span>
-                {exercise.language && (
-                  <span className="pixel-font border-2 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 px-2 py-1 text-[8px] text-slate-300 light:text-slate-700">
-                    {exercise.language}
+                {typeof exercise.content?.xp === 'number' && (
+                  <span className="pixel-font border-2 border-neon-green/50 bg-panel-dark light:bg-slate-100 px-2 py-1 text-[8px] text-neon-green">
+                    +{exercise.content.xp} XP ao passar
                   </span>
                 )}
               </div>
@@ -210,33 +316,69 @@ export default function ResolverExercicio() {
                   </h3>
                   <p className="text-sm text-slate-200 light:text-slate-800">{exercise.content?.statement}</p>
                   <div className="mt-4">
-                    <span className="pixel-font text-[8px] text-neon-yellow">SAIDA ESPERADA:</span>
-                    <pre className="mt-2 border-4 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3 text-sm text-neon-green overflow-x-auto">
-{exercise.content?.expected_output}
-                    </pre>
+                    <span className="pixel-font text-[8px] text-neon-yellow">CASOS DE TESTE:</span>
+                    <div className="mt-2 space-y-2">
+                      {(exercise.content?.test_cases || []).map((tc, idx) => (
+                        <div key={idx} className="border-4 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3">
+                          <div className="pixel-font mb-1 text-[7px] text-slate-500 light:text-slate-500">
+                            TESTE {idx + 1}
+                            {tc.input ? ` — ENTRADA: ${tc.input}` : ''}
+                          </div>
+                          <pre className="text-sm text-neon-green overflow-x-auto">{tc.expected_output}</pre>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
                 <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
                   <h3 className="pixel-font mb-3 text-[10px] text-neon-purple [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-                    SEU CODIGO ({exercise.language})
+                    SEU CODIGO
                   </h3>
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <span className="pixel-font text-[8px] text-slate-400 light:text-slate-600">LINGUAGEM:</span>
+                    {availableLanguages.map((lang) => {
+                      const active = language === lang
+                      return (
+                        <button
+                          key={lang}
+                          type="button"
+                          onClick={() => changeLanguage(lang)}
+                          className={`pixel-font border-4 px-2.5 py-1.5 text-[8px] transition active:translate-y-[2px] ${
+                            active
+                              ? 'border-neon-cyan bg-slate-800 light:bg-slate-200 text-neon-cyan shadow-[3px_3px_0_0_#22d3ee]'
+                              : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 text-white light:text-slate-900 hover:border-slate-400 light:hover:border-slate-500'
+                          }`}
+                        >
+                          {lang}
+                        </button>
+                      )
+                    })}
+                  </div>
                   <textarea
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     rows={12}
                     spellCheck={false}
                     className="w-full resize-none border-4 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3 font-mono text-sm text-slate-100 light:text-slate-900 outline-none transition focus:border-neon-cyan focus:shadow-[0_0_0_3px_rgba(34,211,238,0.15)]"
-                    placeholder="Escreva seu codigo aqui..."
+                    placeholder="Escreva seu código aqui..."
                   />
-                  <div className="mt-4">
+                  <div className="mt-4 flex flex-wrap gap-3">
                     <button
                       type="button"
                       onClick={handleRunCode}
                       disabled={runLoading}
-                      className="pixel-font border-4 border-neon-green/70 bg-neon-green px-6 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
+                      className="pixel-font border-4 border-neon-cyan/70 bg-neon-cyan px-6 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
                     >
                       {runLoading ? 'Executando...' : 'Executar'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSubmitCode}
+                      disabled={submitting}
+                      className="pixel-font border-4 border-neon-green/70 bg-neon-green px-6 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
+                    >
+                      {submitting ? 'Enviando...' : 'Enviar resposta'}
                     </button>
                   </div>
                 </div>
@@ -244,23 +386,23 @@ export default function ResolverExercicio() {
                 {runResult && (
                   <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
                     <h3 className="pixel-font mb-3 text-[10px] text-neon-cyan [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-                      RESULTADO
+                      EXECUCAO
                     </h3>
                     {runResult.error && (
-                      <div className="mb-3">
-                        <span className="pixel-font text-[8px] text-rose-400 light:text-rose-600">ERRO:</span>
-                        <pre className="mt-1 border-4 border-rose-500/30 bg-panel-dark light:bg-slate-100 p-3 text-xs text-rose-300 light:text-rose-600 overflow-x-auto">{runResult.error}</pre>
-                      </div>
+                      <pre className="mb-3 border-4 border-rose-500/30 bg-panel-dark light:bg-slate-100 p-3 text-xs text-rose-300 light:text-rose-600 overflow-x-auto">{runResult.error}</pre>
                     )}
-                    <div>
-                      <span className="pixel-font text-[8px] text-neon-green">SAIDA:</span>
-                      <pre className="mt-1 border-4 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3 text-sm text-neon-green overflow-x-auto">{runResult.output || '(sem saida)'}</pre>
-                    </div>
-                    {solved && (
-                      <p className="pixel-font mt-3 text-[9px] text-neon-green">Saida correta! Exercicio resolvido!</p>
-                    )}
-                    {!solved && runResult.output && (
-                      <p className="pixel-font mt-3 text-[9px] text-rose-400 light:text-rose-600">Saida incorreta. Tente novamente.</p>
+                    <pre className="border-4 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3 text-sm text-neon-green overflow-x-auto">{runResult.output || '(sem saída)'}</pre>
+                  </div>
+                )}
+
+                {feedback && (
+                  <div className={`border-4 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)] ${STATUS_STYLES[feedback.status] || STATUS_STYLES.INCORRECT}`}>
+                    <h3 className="pixel-font mb-3 text-[10px] [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+                      CORRECAO: {feedback.status === 'CORRECT' ? 'TODOS OS TESTES PASSARAM' : feedback.status === 'PARTIAL' ? 'TESTES PARCIAIS' : 'TESTES FALHARAM'}
+                    </h3>
+                    <pre className="text-xs overflow-x-auto whitespace-pre-wrap">{feedback.output || feedback.message}</pre>
+                    {feedback.xp_earned > 0 && (
+                      <p className="pixel-font mt-3 text-[9px] text-neon-green">+{feedback.xp_earned} XP ganhos!</p>
                     )}
                   </div>
                 )}
@@ -304,14 +446,14 @@ export default function ResolverExercicio() {
                 {quizResult ? (
                   <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 text-center shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
                     <p className="pixel-font text-[11px] text-neon-cyan">
-                      Voce acertou {quizResult.correct} de {quizResult.total}!
+                      Você acertou {quizResult.correct} de {quizResult.total}!
                     </p>
                     {quizResult.correct === quizResult.total ? (
                       <p className="pixel-font mt-2 text-[9px] text-neon-green">Resposta perfeita!</p>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => { setQuizAnswers({}); setQuizResult(null); setSolved(false) }}
+                        onClick={() => { setQuizAnswers({}); setQuizResult(null); setSolved(false); setFeedback(null) }}
                         className="pixel-font mt-4 border-4 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 px-4 py-2 text-[9px] text-neon-cyan transition hover:border-neon-cyan/60"
                       >
                         Tentar novamente
@@ -322,10 +464,10 @@ export default function ResolverExercicio() {
                   <button
                     type="button"
                     onClick={handleSubmitQuiz}
-                    disabled={Object.keys(quizAnswers).length < (exercise.content?.questions || []).length}
+                    disabled={submitting || Object.keys(quizAnswers).length < (exercise.content?.questions || []).length}
                     className="pixel-font w-full border-4 border-neon-purple/70 bg-neon-purple py-3 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] disabled:opacity-60"
                   >
-                    Enviar respostas
+                    {submitting ? 'Enviando...' : 'Enviar respostas'}
                   </button>
                 )}
               </div>
@@ -369,7 +511,7 @@ export default function ResolverExercicio() {
                   <input
                     value={blockInput}
                     onChange={(e) => setBlockInput(e.target.value)}
-                    placeholder="Valor para o proximo bloco (ex: Hello World)"
+                    placeholder="Valor para o próximo bloco (ex: Hello World)"
                     className="mb-4 w-full border-4 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 px-3 py-2 text-sm text-slate-100 light:text-slate-900 placeholder-slate-500 light:placeholder-slate-400 outline-none focus:border-neon-cyan"
                   />
 
@@ -377,7 +519,7 @@ export default function ResolverExercicio() {
                     MONTAGEM
                   </h3>
                   {workspace.length === 0 ? (
-                    <p className="pixel-font text-[9px] text-slate-400 light:text-slate-600">Selecione blocos acima para comecar.</p>
+                    <p className="pixel-font text-[9px] text-slate-400 light:text-slate-600">Selecione blocos acima para começar.</p>
                   ) : (
                     <div className="space-y-2">
                       {workspace.map((b, idx) => {
@@ -398,14 +540,22 @@ export default function ResolverExercicio() {
                       })}
                     </div>
                   )}
-                  <div className="mt-4">
+                  <div className="mt-4 flex flex-wrap gap-3">
                     <button
                       type="button"
                       onClick={handleRunBlocks}
                       disabled={runLoading || workspace.length === 0}
-                      className="pixel-font border-4 border-neon-green/70 bg-neon-green px-6 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] disabled:opacity-60"
+                      className="pixel-font border-4 border-neon-cyan/70 bg-neon-cyan px-6 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
                     >
                       {runLoading ? 'Executando...' : 'Executar blocos'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSubmitBlocks}
+                      disabled={submitting || workspace.length === 0}
+                      className="pixel-font border-4 border-neon-green/70 bg-neon-green px-6 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
+                    >
+                      {submitting ? 'Enviando...' : 'Enviar resposta'}
                     </button>
                   </div>
                 </div>
@@ -418,12 +568,18 @@ export default function ResolverExercicio() {
                     {runResult.error && (
                       <pre className="mb-3 border-4 border-rose-500/30 bg-panel-dark light:bg-slate-100 p-3 text-xs text-rose-300 light:text-rose-600 overflow-x-auto">{runResult.error}</pre>
                     )}
-                    <pre className="border-4 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3 text-sm text-neon-green overflow-x-auto">{runResult.output || '(sem saida)'}</pre>
-                    {solved && (
-                      <p className="pixel-font mt-3 text-[9px] text-neon-green">Saida correta! Exercicio resolvido!</p>
-                    )}
-                    {!solved && runResult.output && (
-                      <p className="pixel-font mt-3 text-[9px] text-rose-400 light:text-rose-600">Saida incorreta. Tente novamente.</p>
+                    <pre className="border-4 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3 text-sm text-neon-green overflow-x-auto">{runResult.output || '(sem saída)'}</pre>
+                  </div>
+                )}
+
+                {feedback && (
+                  <div className={`border-4 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)] ${STATUS_STYLES[feedback.status] || STATUS_STYLES.INCORRECT}`}>
+                    <h3 className="pixel-font mb-3 text-[10px] [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+                      CORRECAO: {feedback.status === 'CORRECT' ? 'CORRETA' : 'INCORRETA'}
+                    </h3>
+                    <pre className="text-xs overflow-x-auto whitespace-pre-wrap">{feedback.output || feedback.message}</pre>
+                    {feedback.xp_earned > 0 && (
+                      <p className="pixel-font mt-3 text-[9px] text-neon-green">+{feedback.xp_earned} XP ganhos!</p>
                     )}
                   </div>
                 )}

@@ -36,12 +36,17 @@ export default function Header({ showHome = true }) {
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const menuRef = useRef(null)
+  const mobileMenuRef = useRef(null)
 
   useEffect(() => {
     function handleClickOutside(e) {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setMenuOpen(false)
+      }
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(e.target)) {
+        setMobileMenuOpen(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -79,6 +84,36 @@ export default function Header({ showHome = true }) {
           </Link>
         ))}
       </nav>
+
+      <div ref={mobileMenuRef} className="relative sm:hidden">
+        <button
+          type="button"
+          aria-label="Abrir menu de navegação"
+          onClick={() => setMobileMenuOpen((v) => !v)}
+          className="flex flex-col items-center justify-center gap-[4px] border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-3 py-[9px] shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:border-neon-cyan/60 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
+        >
+          <span className="block h-[3px] w-5 bg-neon-cyan [image-rendering:pixelated]" />
+          <span className="block h-[3px] w-5 bg-neon-cyan [image-rendering:pixelated]" />
+          <span className="block h-[3px] w-5 bg-neon-cyan [image-rendering:pixelated]" />
+        </button>
+
+        {mobileMenuOpen && (
+          <div className="absolute right-0 top-full z-50 mt-2 w-56 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 shadow-[6px_6px_0_0_rgba(0,0,0,0.8)]">
+            {navPages.map((page, i) => (
+              <Link
+                key={page.to}
+                to={page.to}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`pixel-font block border-b-2 border-slate-700 light:border-slate-300 px-4 py-3 text-[10px] text-neon-cyan transition hover:bg-slate-800 light:hover:bg-slate-100 hover:text-white light:hover:text-slate-900 ${
+                  i === navPages.length - 1 ? 'border-b-0' : ''
+                }`}
+              >
+                {page.label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
         <button

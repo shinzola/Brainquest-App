@@ -40,7 +40,7 @@ def create_achievement(
     if existing:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Ja existe uma conquista com este codigo.",
+            detail="Já existe uma conquista com este código.",
         )
     ach = Achievement(
         code=code,
@@ -69,7 +69,7 @@ def update_achievement(
     if not ach:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Conquista nao encontrada.",
+            detail="Conquista não encontrada.",
         )
     for field, value in payload.model_dump(exclude_none=True).items():
         setattr(ach, field, value)
@@ -88,7 +88,7 @@ def delete_achievement(
     if not ach:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Conquista nao encontrada.",
+            detail="Conquista não encontrada.",
         )
     db.execute(
         delete(UserAchievement).where(UserAchievement.achievement_id == achievement_id)
@@ -173,7 +173,7 @@ def equip_title(
     if not target:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Voce nao desbloqueou esta conquista.",
+            detail="Você não desbloqueou esta conquista.",
         )
     db.query(UserAchievement).filter(
         UserAchievement.user_id == user.id,

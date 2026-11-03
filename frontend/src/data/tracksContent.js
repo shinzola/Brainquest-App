@@ -1,6 +1,6 @@
 export const TRACKS_DATA = {
-  'logica-basica': {
-    title: 'Logica Basica',
+  'lógica-basica': {
+    title: 'Lógica Basica',
     difficulty: 'INICIANTE',
     diffColor: 'border-emerald-400 text-emerald-300',
     xp: 400,
@@ -11,20 +11,20 @@ export const TRACKS_DATA = {
         type: 'story',
         title: 'A Vila de Byteburg',
         narrative: [
-          { speaker: 'narrator', text: 'Na pacata vila de Byteburg, os habitantes viviam em harmonia processando dados dia apos dia. Tudo funcionava em sequencia: acordar, processar, responder, dormir.' },
-          { speaker: 'elder', text: 'Jovem aprendiz, voce foi escolhido para dominar a Logica Antiga. Sem ela, nossa vila nao conseguira tomar nenhuma decisao. Veja aquele cao robtico parado na encruzilhada...' },
-          { speaker: 'narrator', text: 'O cao robtico precisa decidir: se a bateria esta acima de 50%, ele anda. Se nao, ele dorme. Isso e uma condicao logica.' },
+          { speaker: 'narrator', text: 'Na pacata vila de Byteburg, os habitantes viviam em harmonia processando dados dia após dia. Tudo funcionava em sequência: acordar, processar, responder, dormir.' },
+          { speaker: 'elder', text: 'Jovem aprendiz, você foi escolhido para dominar a Lógica Antiga. Sem ela, nossa vila não conseguira tomar nenhuma decisao. Veja aquele cao robtico parado na encruzilhada...' },
+          { speaker: 'narrator', text: 'O cao robtico precisa decidir: se a bateria esta acima de 50%, ele anda. Se não, ele dorme. Isso e uma condicao lógica.' },
         ],
         concept: {
-          title: 'O que e Logica?',
-          text: 'Logica de programacao e a arte de organizar pensamentos em instrucoes claras que um computador executa. Todo programa tem 3 pilares: Entrada, Processamento e Saida.',
+          title: 'O que e Lógica?',
+          text: 'Lógica de programacao e a arte de organizar pensamentos em instrucoes claras que um computador executa. Todo programa tem 3 pilares: Entrada, Processamento e Saída.',
         },
         codeStructure: {
           title: 'Anatomia de um Programa',
           lines: [
-            { code: 'nome = input("Digite seu nome: ")', label: 'ENTRADA', explain: 'input() le dados do teclado e guarda na variavel nome. A variavel e como uma caixa com etiqueta.' },
-            { code: 'saudacao = "Ola, " + nome', label: 'PROCESSAMENTO', explain: 'O operador + junta dois textos. O resultado e guardado na variavel saudacao.' },
-            { code: 'print(saudacao)', label: 'SAIDA', explain: 'print() mostra o resultado na tela. Toda saida precisa de um comando explicito.' },
+            { code: 'nome = input("Digite seu nome: ")', label: 'ENTRADA', explain: 'input() le dados do teclado e guarda na variável nome. A variável e como uma caixa com etiqueta.' },
+            { code: 'saudacao = "Ola, " + nome', label: 'PROCESSAMENTO', explain: 'O operador + junta dois textos. O resultado e guardado na variável saudacao.' },
+            { code: 'print(saudacao)', label: 'SAIDA', explain: 'print() mostra o resultado na tela. Toda saída precisa de um comando explicito.' },
           ],
         },
       },
@@ -33,7 +33,7 @@ export const TRACKS_DATA = {
         type: 'interactive',
         title: 'O Portao de Byteburg',
         narrative: [
-          { speaker: 'elder', text: 'Para entrar na vila, voce precisa ativar o portao. Ele so abre se a senha estiver correta. Arraste os blocos na ordem certa para criar a logica do portao!' },
+          { speaker: 'elder', text: 'Para entrar na vila, você precisa ativar o portao. Ele só abre se a senha estiver correta. Arraste os blocos na ordem certa para criar a lógica do portao!' },
         ],
         challenge: {
           description: 'Organize os blocos para: ler a senha, verificar se e igual a "ABRIR", e imprimir "Portao aberto" se for correta.',
@@ -52,18 +52,18 @@ export const TRACKS_DATA = {
         type: 'quiz',
         title: 'O Conselho dos Ancios',
         narrative: [
-          { speaker: 'narrator', text: 'O Conselho dos Ancios convoca voce para testar seu conhecimento. Cada resposta correta aproxima voce de dominar a Logica Antiga.' },
+          { speaker: 'narrator', text: 'O Conselho dos Ancios convoca você para testar seu conhecimento. Cada resposta correta aproxima você de dominar a Lógica Antiga.' },
         ],
         questions: [
           {
             question: 'O cao robtico anda se a bateria > 50. Isso e um exemplo de:',
-            options: ['Loop', 'Condicao logica', 'Variavel', 'Funcao'],
+            options: ['Loop', 'Condicao lógica', 'Variável', 'Funcao'],
             correct: 1,
             feedback: 'Exato! O cao avalia uma condicao para decidir o que fazer.',
           },
           {
-            question: 'Quais sao os 3 pilares de qualquer programa?',
-            options: ['Loop, condicao, funcao', 'Entrada, processamento, saida', 'Codigo, memoria, processador', 'Variavel, constante, array'],
+            question: 'Quais são os 3 pilares de qualquer programa?',
+            options: ['Loop, condicao, funcao', 'Entrada, processamento, saída', 'Código, memoria, processador', 'Variável, constante, array'],
             correct: 1,
             feedback: 'Correto! Todo programa recebe dados, processa e devolve um resultado.',
           },
@@ -80,20 +80,20 @@ export const TRACKS_DATA = {
         type: 'story',
         title: 'A Biblioteca dos Booleanos',
         narrative: [
-          { speaker: 'narrator', text: 'Voce chega a Biblioteca dos Booleanos. O guardiao, um antigo computador de cristal, bloqueia a entrada.' },
-          { speaker: 'guardian', text: 'Para passar, voce deve compreender os valores da verdade: True e False. Sao apenas dois, mas governam todo o universo digital.' },
+          { speaker: 'narrator', text: 'Você chega a Biblioteca dos Booleanos. O guardiao, um antigo computador de cristal, bloqueia a entrada.' },
+          { speaker: 'guardian', text: 'Para passar, você deve compreender os valores da verdade: True e False. São apenas dois, mas governam todo o universo digital.' },
           { speaker: 'guardian', text: 'Comparacoes geram booleanos. 5 > 3 gera True. 10 == 5 gera False. 7 != 7 gera False. Domine essas comparacoes e o caminho se abrira.' },
         ],
         concept: {
           title: 'Valores Booleanos',
-          text: 'True (verdadeiro) e False (falso) sao a base de toda decisao. Operadores: == (igual), != (diferente), > (maior), < (menor), >= (maior ou igual), <= (menor ou igual).',
+          text: 'True (verdadeiro) e False (falso) são a base de toda decisao. Operadores: == (igual), != (diferente), > (maior), < (menor), >= (maior ou igual), <= (menor ou igual).',
         },
         codeStructure: {
           title: 'Comparacoes e Booleanos',
           lines: [
-            { code: 'resultado = (5 > 3)', label: 'COMPARACAO', explain: '5 > 3 avalia para True. O resultado True e guardado na variavel resultado.' },
-            { code: 'resultado = (10 == 5)', label: 'IGUALDADE', explain: '== verifica se dois valores sao iguais. 10 nao e 5, entao resulta em False.' },
-            { code: 'resultado = (7 != 7)', label: 'DIFERENCA', explain: '!= verifica se sao diferentes. 7 e igual a 7, entao resulta em False.' },
+            { code: 'resultado = (5 > 3)', label: 'COMPARACAO', explain: '5 > 3 avalia para True. O resultado True e guardado na variável resultado.' },
+            { code: 'resultado = (10 == 5)', label: 'IGUALDADE', explain: '== verifica se dois valores são iguais. 10 não e 5, entao resulta em False.' },
+            { code: 'resultado = (7 != 7)', label: 'DIFERENCA', explain: '!= verifica se são diferentes. 7 e igual a 7, entao resulta em False.' },
             { code: 'print(resultado)', label: 'SAIDA', explain: 'Mostra o valor booleano guardado: True ou False.' },
           ],
         },
@@ -103,10 +103,10 @@ export const TRACKS_DATA = {
         type: 'interactive',
         title: 'O Cristal da Verdade',
         narrative: [
-          { speaker: 'guardian', text: 'Diante de voce ha um cristal que so brilha se suas variaveis forem verdadeiras. Crie uma variavel com valor 10, depois verifique se ela e maior que 5.' },
+          { speaker: 'guardian', text: 'Diante de você ha um cristal que só brilha se suas variaveis forem verdadeiras. Crie uma variável com valor 10, depois verifique se ela e maior que 5.' },
         ],
         challenge: {
-          description: 'Organize os blocos: crie uma variavel "energia" com valor 10, verifique se energia > 5, e imprima "Cristal ativado".',
+          description: 'Organize os blocos: crie uma variável "energia" com valor 10, verifique se energia > 5, e imprima "Cristal ativado".',
           expectedBlocks: ['variable', 'if', 'print'],
           expectedParams: {
             variable: { name: 'energia', value: '10' },
@@ -129,7 +129,7 @@ export const TRACKS_DATA = {
             question: 'O guardiao diz: "True AND False". Qual o resultado?',
             options: ['True', 'False', 'Erro', 'Depende'],
             correct: 1,
-            feedback: 'Correto! AND so e True se AMBAS forem verdadeiras.',
+            feedback: 'Correto! AND só e True se AMBAS forem verdadeiras.',
           },
           {
             question: 'O guardiao diz: "NOT True". Qual o resultado?',
@@ -150,11 +150,11 @@ export const TRACKS_DATA = {
         type: 'practice',
         title: 'A Missao Final',
         narrative: [
-          { speaker: 'elder', text: 'Voce esta pronto, aprendiz. Volte a vila e crie um programa que le o nome de um viajante e o sauda com "Ola, [nome]!". Use tudo que aprendeu!' },
+          { speaker: 'elder', text: 'Você esta pronto, aprendiz. Volte a vila e crie um programa que le o nome de um viajante e o sauda com "Ola, [nome]!". Use tudo que aprendeu!' },
         ],
-        description: 'Escreva um programa que le o nome do usuario e imprime uma saudacao personalizada.',
-        exerciseRoute: '/exercicio',
-        blockRoute: '/exercicio-blocos',
+        description: 'Escreva um programa que le o nome do usuário e imprime uma saudacao personalizada.',
+        exerciseRoute: '/exercício',
+        blockRoute: '/exercício-blocos',
       },
     ],
   },
@@ -171,7 +171,7 @@ export const TRACKS_DATA = {
         type: 'story',
         title: 'A Bifurcacao',
         narrative: [
-          { speaker: 'narrator', text: 'Apos deixar Byteburg, voce chega a uma bifurcacao na estrada. Um sinal diz: "Se voce tem mapa, va pela direita. Se nao, va pela esquerda."' },
+          { speaker: 'narrator', text: 'Após deixar Byteburg, você chega a uma bifurcacao na estrada. Um sinal diz: "Se você tem mapa, va pela direita. Se não, va pela esquerda."' },
           { speaker: 'elder', text: 'Isso e uma condicional, aprendiz. O programa avalia uma condicao e segue por um de dois caminhos: if (se) ou else (caso contrario).' },
           { speaker: 'narrator', text: 'If significa "se". Else significa "senao". Juntos, eles formam uma bifurcacao no fluxo do seu programa.' },
         ],
@@ -182,11 +182,11 @@ export const TRACKS_DATA = {
         codeStructure: {
           title: 'Anatomia do if/else',
           lines: [
-            { code: 'tem_mapa = True', label: 'VARIAVEL', explain: 'Guarda True ou False. Essa variavel sera testada pelo if.' },
+            { code: 'tem_mapa = True', label: 'VARIAVEL', explain: 'Guarda True ou False. Essa variável sera testada pelo if.' },
             { code: 'if tem_mapa:', label: 'CONDICAO if', explain: 'if significa "se". Se tem_mapa for True, o bloco indentado abaixo executa.' },
-            { code: '    print("Va pela direita")', label: 'BLOCO if', explain: 'A indentacao (4 espacos) define o que esta dentro do if. So executa se a condicao for True.' },
+            { code: '    print("Va pela direita")', label: 'BLOCO if', explain: 'A indentacao (4 espacos) define o que esta dentro do if. Só executa se a condicao for True.' },
             { code: 'else:', label: 'ALTERNATIVA', explain: 'else significa "senao". Executa apenas quando o if foi False.' },
-            { code: '    print("Va pela esquerda")', label: 'BLOCO else', explain: 'Bloco indentado sob o else. So roda quando a condicao do if era falsa.' },
+            { code: '    print("Va pela esquerda")', label: 'BLOCO else', explain: 'Bloco indentado sob o else. Só roda quando a condicao do if era falsa.' },
           ],
         },
       },
@@ -195,7 +195,7 @@ export const TRACKS_DATA = {
         type: 'interactive',
         title: 'O Guarda da Ponte',
         narrative: [
-          { speaker: 'guard', text: 'Pare! Esta ponte so pode ser cruzada por quem tem mais de 18 anos. Prove sua idade digitando-a.' },
+          { speaker: 'guard', text: 'Pare! Esta ponte só pode ser cruzada por quem tem mais de 18 anos. Prove sua idade digitando-a.' },
         ],
         challenge: {
           description: 'Organize os blocos: le a idade, verifique se idade >= 18, imprima "Pode passar" se verdadeiro.',
@@ -214,7 +214,7 @@ export const TRACKS_DATA = {
         type: 'story',
         title: 'As Tres Portas',
         narrative: [
-          { speaker: 'narrator', text: 'Mais adiante, voce encontra tres portas: ouro, prata e bronze. Cada uma exige uma nota diferente para abrir.' },
+          { speaker: 'narrator', text: 'Mais adiante, você encontra tres portas: ouro, prata e bronze. Cada uma exige uma nota diferente para abrir.' },
           { speaker: 'elder', text: 'Quando ha mais de dois caminhos, usamos else if (ou elif). O programa testa cada condicao em ordem e para na primeira que for verdadeira.' },
           { speaker: 'narrator', text: 'Nota >= 9: Porta de Ouro. Nota >= 7: Porta de Prata. Nota >= 5: Porta de Bronze. Senao: Nenhuma porta abre.' },
         ],
@@ -227,11 +227,11 @@ export const TRACKS_DATA = {
           lines: [
             { code: 'nota = 8', label: 'VARIAVEL', explain: 'Guarda o valor que sera testado em cada condicao.' },
             { code: 'if nota >= 9:', label: 'CONDICAO 1', explain: 'Se nota for 9 ou mais, executa o bloco abaixo e IGNORA o resto.' },
-            { code: '    print("Porta de Ouro")', label: 'BLOCO 1', explain: 'So executa se nota >= 9 for True.' },
-            { code: 'elif nota >= 7:', label: 'CONDICAO 2', explain: 'elif = else if. So e testado se a condicao anterior foi False. 8 >= 7 e True.' },
-            { code: '    print("Porta de Prata")', label: 'BLOCO 2', explain: 'Executa porque nota=8 satisfaz >= 7. As condicoes abaixo sao puladas.' },
-            { code: 'elif nota >= 5:', label: 'CONDICAO 3', explain: 'Nunca e avaliada porque uma condicao anterior ja foi True.' },
-            { code: 'else:', label: 'PADRAO', explain: 'So executa se TODAS as condicoes acima forem False.' },
+            { code: '    print("Porta de Ouro")', label: 'BLOCO 1', explain: 'Só executa se nota >= 9 for True.' },
+            { code: 'elif nota >= 7:', label: 'CONDICAO 2', explain: 'elif = else if. Só e testado se a condicao anterior foi False. 8 >= 7 e True.' },
+            { code: '    print("Porta de Prata")', label: 'BLOCO 2', explain: 'Executa porque nota=8 satisfaz >= 7. As condicoes abaixo são puladas.' },
+            { code: 'elif nota >= 5:', label: 'CONDICAO 3', explain: 'Nunca e avaliada porque uma condicao anterior já foi True.' },
+            { code: 'else:', label: 'PADRAO', explain: 'Só executa se TODAS as condicoes acima forem False.' },
           ],
         },
       },
@@ -247,19 +247,19 @@ export const TRACKS_DATA = {
             question: 'O bloco else e executado quando a condicao do if e:',
             options: ['Verdadeira', 'Falsa', 'Sempre', 'Nunca'],
             correct: 1,
-            feedback: 'Isso! Else so roda quando if nao acontece.',
+            feedback: 'Isso! Else só roda quando if não acontece.',
           },
           {
-            question: 'Em if/else if/else, quantos blocos executam no maximo?',
+            question: 'Em if/else if/else, quantos blocos executam no máximo?',
             options: ['Todos', 'Apenas 1', '2', 'Depende da linguagem'],
             correct: 1,
             feedback: 'Exato! Apenas o primeiro que for verdadeiro executa.',
           },
           {
-            question: 'Se nota=8 e as condicoes sao: >=9, >=7, >=5. Qual porta abre?',
+            question: 'Se nota=8 e as condicoes são: >=9, >=7, >=5. Qual porta abre?',
             options: ['Ouro (>=9)', 'Prata (>=7)', 'Bronze (>=5)', 'Nenhuma'],
             correct: 1,
-            feedback: 'Correto! 8 nao e >=9, mas e >=7, entao a Porta de Prata abre.',
+            feedback: 'Correto! 8 não e >=9, mas e >=7, entao a Porta de Prata abre.',
           },
         ],
       },
@@ -268,7 +268,7 @@ export const TRACKS_DATA = {
         type: 'interactive',
         title: 'O Mercador de Switch',
         narrative: [
-          { speaker: 'merchant', text: 'Ola viajante! Compre uma pocao: 1 para vida, 2 para mana, 3 para forca. Digite o numero da pocao desejada.' },
+          { speaker: 'merchant', text: 'Ola viajante! Compre uma pocao: 1 para vida, 2 para mana, 3 para forca. Digite o número da pocao desejada.' },
         ],
         challenge: {
           description: 'Organize os blocos: le a escolha, verifique se escolha == 1, e imprima "Pocao de Vida".',
@@ -287,29 +287,29 @@ export const TRACKS_DATA = {
         type: 'practice',
         title: 'O Julgamento Final',
         narrative: [
-          { speaker: 'elder', text: 'Voce chegou ao fim da encruzilhada. Agora crie um programa completo que le a idade e diz se a pessoa e crianca, adolescente, adulto ou idoso.' },
+          { speaker: 'elder', text: 'Você chegou ao fim da encruzilhada. Agora crie um programa completo que le a idade e diz se a pessoa e crianca, adolescente, adulto ou idoso.' },
         ],
         description: 'Escreva um programa que le a idade e classifica: 0-12 crianca, 13-17 adolescente, 18-59 adulto, 60+ idoso.',
-        exerciseRoute: '/exercicio',
-        blockRoute: '/exercicio-blocos',
+        exerciseRoute: '/exercício',
+        blockRoute: '/exercício-blocos',
       },
       {
         id: 7,
         type: 'quiz',
         title: 'O Teste do Conselho',
         narrative: [
-          { speaker: 'narrator', text: 'O Conselho faz um ultimo teste antes de liberar sua passagem para o proximo capitulo.' },
+          { speaker: 'narrator', text: 'O Conselho faz um ultimo teste antes de liberar sua passagem para o próximo capitulo.' },
         ],
         questions: [
           {
             question: 'Switch case serve para:',
-            options: ['Criar loops', 'Comparar uma variavel com varios valores fixos', 'Definir funcoes', 'Somar numeros'],
+            options: ['Criar loops', 'Comparar uma variável com vários valores fixos', 'Definir funcoes', 'Somar números'],
             correct: 1,
             feedback: 'Correto! Switch e uma alternativa ao if/else if para valores fixos.',
           },
           {
             question: 'O comando break em um switch:',
-            options: ['Pula para o proximo case', 'Sai do switch', 'Reinicia', 'Nao faz nada'],
+            options: ['Pula para o próximo case', 'Sai do switch', 'Reinicia', 'Não faz nada'],
             correct: 1,
             feedback: 'Isso! Break impede que a execucao continue nos proximos cases.',
           },
@@ -318,8 +318,8 @@ export const TRACKS_DATA = {
     ],
   },
 
-  'lacos-repeticao': {
-    title: 'Lacos de Repeticao',
+  'lacos-repetição': {
+    title: 'Lacos de Repetição',
     difficulty: 'INTERMEDIARIO',
     diffColor: 'border-amber-400 text-amber-300',
     xp: 500,
@@ -330,20 +330,20 @@ export const TRACKS_DATA = {
         type: 'story',
         title: 'A Torre Sem Fim',
         narrative: [
-          { speaker: 'narrator', text: 'Voce encontra uma torre que parece nao ter fim. Cada andar tem um cristal que precisa ser coletado. Sao 10 andares.' },
-          { speaker: 'guide', text: 'Nao escreva "colete cristal" 10 vezes! Use um laco while: ele repete enquanto a condicao for verdadeira.' },
-          { speaker: 'guide', text: 'while (andar <= 10) { colete_cristal(); andar++; }. A condicao e verificada ANTES de cada repeticao.' },
+          { speaker: 'narrator', text: 'Você encontra uma torre que parece não ter fim. Cada andar tem um cristal que precisa ser coletado. São 10 andares.' },
+          { speaker: 'guide', text: 'Não escreva "colete cristal" 10 vezes! Use um laco while: ele repete enquanto a condicao for verdadeira.' },
+          { speaker: 'guide', text: 'while (andar <= 10) { colete_cristal(); andar++; }. A condicao e verificada ANTES de cada repetição.' },
         ],
         concept: {
           title: 'Laco While',
-          text: 'while (condicao) { bloco }. Repete enquanto a condicao for True. Se for False desde o inicio, o bloco nunca executa. Cuidado com loops infinitos!',
+          text: 'while (condicao) { bloco }. Repete enquanto a condicao for True. Se for False desde o início, o bloco nunca executa. Cuidado com loops infinitos!',
         },
         codeStructure: {
           title: 'Anatomia do while',
           lines: [
-            { code: 'andar = 1', label: 'INICIALIZACAO', explain: 'Cria um contador comecando em 1. Essa variavel controla quantas vezes o laco repete.' },
+            { code: 'andar = 1', label: 'INICIALIZACAO', explain: 'Cria um contador comecando em 1. Essa variável controla quantas vezes o laco repete.' },
             { code: 'while andar <= 10:', label: 'CONDICAO', explain: 'while significa "enquanto". O bloco repete ENQUANTO andar <= 10 for True.' },
-            { code: '    print("Andar", andar)', label: 'CORPO DO LACO', explain: 'Indentado sob o while. Executa a cada repeticao.' },
+            { code: '    print("Andar", andar)', label: 'CORPO DO LACO', explain: 'Indentado sob o while. Executa a cada repetição.' },
             { code: '    andar = andar + 1', label: 'INCREMENTO', explain: 'CRITICAL: aumenta andar em 1 a cada volta. Sem isso, andar nunca muda e o laco seria infinito!' },
           ],
         },
@@ -356,7 +356,7 @@ export const TRACKS_DATA = {
           { speaker: 'guide', text: 'A torre tem 5 cristais. Use um laco para repetir a coleta 5 vezes e imprimir "Cristal coletado" a cada iteracao.' },
         ],
         challenge: {
-          description: 'Organize os blocos: use um loop com count 5 e um print "Cristal coletado" dentro da logica.',
+          description: 'Organize os blocos: use um loop com count 5 e um print "Cristal coletado" dentro da lógica.',
           expectedBlocks: ['loop', 'print'],
           expectedParams: {
             loop: { count: '5' },
@@ -371,21 +371,21 @@ export const TRACKS_DATA = {
         type: 'story',
         title: 'O Relogio do Tempo',
         narrative: [
-          { speaker: 'narrator', text: 'No topo da torre, um relogio magico conta de 0 a 9. Cada numero aparece em um display de cristal.' },
-          { speaker: 'guide', text: 'Quando sabemos exatamente quantas vezes repetir, usamos o for. Ele tem 3 partes: inicio, condicao e incremento.' },
-          { speaker: 'guide', text: 'for (int i = 0; i < 10; i++) { print(i); }. Inicia em 0, repete enquanto i < 10, incrementa i apos cada volta.' },
+          { speaker: 'narrator', text: 'No topo da torre, um relogio magico conta de 0 a 9. Cada número aparece em um display de cristal.' },
+          { speaker: 'guide', text: 'Quando sabemos exatamente quantas vezes repetir, usamos o for. Ele tem 3 partes: início, condicao e incremento.' },
+          { speaker: 'guide', text: 'for (int i = 0; i < 10; i++) { print(i); }. Inicia em 0, repete enquanto i < 10, incrementa i após cada volta.' },
         ],
         concept: {
           title: 'Laco For',
-          text: 'for (inicializacao; condicao; incremento) { bloco }. Ideal quando sabemos o numero exato de repeticoes.',
+          text: 'for (inicialização; condicao; incremento) { bloco }. Ideal quando sabemos o número exato de repeticoes.',
         },
         codeStructure: {
           title: 'Anatomia do for',
           lines: [
-            { code: 'for i in range(10):', label: 'CABECA DO FOR', explain: 'range(10) gera os numeros 0 a 9. A variavel i recebe cada valor, um por vez.' },
+            { code: 'for i in range(10):', label: 'CABECA DO FOR', explain: 'range(10) gera os números 0 a 9. A variável i recebe cada valor, um por vez.' },
             { code: '    print(i)', label: 'CORPO DO LACO', explain: 'Indentado sob o for. Executa uma vez para cada valor de i (0, 1, 2, ..., 9).' },
             { code: '', label: '', explain: 'Equivalente em C/Java: for (int i = 0; i < 10; i++) { print(i); }' },
-            { code: '', label: '3 PARTES DO FOR EM C:', explain: '1) int i = 0 (inicio) 2) i < 10 (condicao) 3) i++ (incremento)' },
+            { code: '', label: '3 PARTES DO FOR EM C:', explain: '1) int i = 0 (início) 2) i < 10 (condicao) 3) i++ (incremento)' },
           ],
         },
       },
@@ -394,24 +394,24 @@ export const TRACKS_DATA = {
         type: 'quiz',
         title: 'O Enigma do Relogio',
         narrative: [
-          { speaker: 'guide', text: 'O relogio so desbloqueia se voce provar que entende os lacos.' },
+          { speaker: 'guide', text: 'O relogio só desbloqueia se você provar que entende os lacos.' },
         ],
         questions: [
           {
             question: 'O laco while verifica a condicao:',
             options: ['Depois de executar', 'Antes de executar', 'Nunca', 'A cada 2 voltas'],
             correct: 1,
-            feedback: 'Correto! While testa antes. Se for False, o bloco nao roda nenhuma vez.',
+            feedback: 'Correto! While testa antes. Se for False, o bloco não roda nenhuma vez.',
           },
           {
             question: 'for(int i=0; i<5; i++) quantas vezes repete?',
             options: ['4', '5', '6', 'Infinito'],
             correct: 1,
-            feedback: 'Exato! i comeca em 0 e vai ate 4 (0,1,2,3,4) = 5 vezes.',
+            feedback: 'Exato! i comeca em 0 e vai até 4 (0,1,2,3,4) = 5 vezes.',
           },
           {
             question: 'O que causa um loop infinito?',
-            options: ['Condicao nunca fica falsa', 'Falta de print', 'Excesso de memoria', 'Falta de variavel'],
+            options: ['Condicao nunca fica falsa', 'Falta de print', 'Excesso de memoria', 'Falta de variável'],
             correct: 0,
             feedback: 'Isso! Se a condicao sempre e True, o laco nunca para.',
           },
@@ -422,21 +422,21 @@ export const TRACKS_DATA = {
         type: 'story',
         title: 'A Armadilha',
         narrative: [
-          { speaker: 'narrator', text: 'De repente, voce pisa em uma armadilha! Espinhos surgem do chao. Voce precisa parar o laco imediatamente.' },
-          { speaker: 'guide', text: 'break! Ele interrompe o laco na hora, nao importa a condicao. Ja o continue pula apenas a iteracao atual e vai para a proxima.' },
+          { speaker: 'narrator', text: 'De repente, você pisa em uma armadilha! Espinhos surgem do chao. Você precisa parar o laco imediatamente.' },
+          { speaker: 'guide', text: 'break! Ele interrompe o laco na hora, não importa a condicao. Já o continue pula apenas a iteracao atual e vai para a próxima.' },
         ],
         concept: {
           title: 'Break e Continue',
-          text: 'break: sai do laco imediatamente. continue: pula a iteracao atual e continua na proxima.',
+          text: 'break: sai do laco imediatamente. continue: pula a iteracao atual e continua na próxima.',
         },
         codeStructure: {
           title: 'Anatomia do break e continue',
           lines: [
             { code: 'for i in range(10):', label: 'LACO', explain: 'Repete 10 vezes (i de 0 a 9).' },
             { code: '    if i == 5:', label: 'CONDICAO DE PARADA', explain: 'Verifica se i chegou a 5.' },
-            { code: '        break', label: 'BREAK', explain: 'Interrompe o laco IMEDIATAMENTE. Nao executa mais nenhuma iteracao, mesmo faltando 5.' },
+            { code: '        break', label: 'BREAK', explain: 'Interrompe o laco IMEDIATAMENTE. Não executa mais nenhuma iteracao, mesmo faltando 5.' },
             { code: '    if i == 2:', label: 'CONDICAO DE PULO', explain: 'Verifica se i e 2.' },
-            { code: '        continue', label: 'CONTINUE', explain: 'Pula apenas ESTA iteracao. O laco continua com i=3. O print abaixo nao executa para i=2.' },
+            { code: '        continue', label: 'CONTINUE', explain: 'Pula apenas ESTA iteracao. O laco continua com i=3. O print abaixo não executa para i=2.' },
             { code: '    print(i)', label: 'CORPO', explain: 'Mostra i. Sera pulado quando continue age. Sera parado quando break age.' },
           ],
         },
@@ -446,16 +446,16 @@ export const TRACKS_DATA = {
         type: 'interactive',
         title: 'A Fuga da Armadilha',
         narrative: [
-          { speaker: 'guide', text: 'Voce precisa repetir 10 vezes, mas parar quando encontrar "fuga". Crie um laco de 3 e imprima "Procurando saida".' },
+          { speaker: 'guide', text: 'Você precisa repetir 10 vezes, mas parar quando encontrar "fuga". Crie um laco de 3 e imprima "Procurando saída".' },
         ],
         challenge: {
-          description: 'Organize os blocos: use um loop com count 3 e imprima "Procurando saida".',
+          description: 'Organize os blocos: use um loop com count 3 e imprima "Procurando saída".',
           expectedBlocks: ['loop', 'print'],
           expectedParams: {
             loop: { count: '3' },
-            print: { value: 'Procurando saida' },
+            print: { value: 'Procurando saída' },
           },
-          expectedOutput: 'Procurando saida\nProcurando saida\nProcurando saida',
+          expectedOutput: 'Procurando saída\nProcurando saída\nProcurando saída',
           testInput: '',
         },
       },
@@ -464,11 +464,11 @@ export const TRACKS_DATA = {
         type: 'practice',
         title: 'A Escalada Final',
         narrative: [
-          { speaker: 'guide', text: 'Voce alcancou o topo da torre! Agora crie um programa que le 5 numeros e imprime a soma de todos.' },
+          { speaker: 'guide', text: 'Você alcancou o topo da torre! Agora crie um programa que le 5 números e imprime a soma de todos.' },
         ],
-        description: 'Escreva um programa que le 5 numeros e imprime a soma total.',
-        exerciseRoute: '/exercicio',
-        blockRoute: '/exercicio-blocos',
+        description: 'Escreva um programa que le 5 números e imprime a soma total.',
+        exerciseRoute: '/exercício',
+        blockRoute: '/exercício-blocos',
       },
     ],
   },
@@ -486,18 +486,18 @@ export const TRACKS_DATA = {
         title: 'A Oficina',
         narrative: [
           { speaker: 'narrator', text: 'Na cidade de Codenvale, existe a Guilda dos Artesaos. Cada artesao domina uma tecnica: forjar espadas, criar pocoes, consertar armaduras.' },
-          { speaker: 'master', text: 'Cada tecnica que dominamos e como uma funcao: um bloco de codigo reutilizavel que faz uma tarefa especifica. Em vez de repetir os mesmos passos, chamamos a funcao.' },
+          { speaker: 'master', text: 'Cada tecnica que dominamos e como uma funcao: um bloco de código reutilizavel que faz uma tarefa especifica. Em vez de repetir os mesmos passos, chamamos a funcao.' },
           { speaker: 'master', text: 'Por exemplo, forjarEspada(material, temperatura) retorna uma espada. Os parenteses recebem parametros (entradas) e o return devolve o resultado.' },
         ],
         concept: {
-          title: 'O que sao Funcoes?',
-          text: 'Funcoes sao blocos reutilizaveis. Recebem parametros (entradas), processam e retornam um resultado com a palavra return.',
+          title: 'O que são Funcoes?',
+          text: 'Funcoes são blocos reutilizaveis. Recebem parametros (entradas), processam e retornam um resultado com a palavra return.',
         },
         codeStructure: {
           title: 'Anatomia de uma Funcao',
           lines: [
             { code: 'def forjar_espada(material, temperatura):', label: 'CABECA DA FUNCAO', explain: 'def cria a funcao. O nome e forjar_espada. Entre parenteses estao os PARAMETROS (entradas).' },
-            { code: '    if temperatura > 1000:', label: 'CORPO', explain: 'Indentado sob o def. Tudo aqui e o codigo que a funcao executa quando chamada.' },
+            { code: '    if temperatura > 1000:', label: 'CORPO', explain: 'Indentado sob o def. Tudo aqui e o código que a funcao executa quando chamada.' },
             { code: '        return material + " forjada"', label: 'RETORNO', explain: 'return devolve o resultado e encerra a funcao. Quem chamou recebe esse valor.' },
             { code: '    return "falhou"', label: 'RETORNO ALTERNATIVO', explain: 'Se a temperatura for baixa, retorna "falhou".' },
             { code: 'espada = forjar_espada("ferro", 1200)', label: 'CHAMADA', explain: 'Chama a funcao passando "ferro" e 1200. O resultado e guardado em espada.' },
@@ -509,10 +509,10 @@ export const TRACKS_DATA = {
         type: 'interactive',
         title: 'A Forja',
         narrative: [
-          { speaker: 'master', text: 'Va ate a forja! Crie uma variavel "metal" com valor "ferro", e imprima "Forjando: {metal}" para ver a magia acontecer.' },
+          { speaker: 'master', text: 'Va até a forja! Crie uma variável "metal" com valor "ferro", e imprima "Forjando: {metal}" para ver a magia acontecer.' },
         ],
         challenge: {
-          description: 'Organize os blocos: crie variavel "metal" com valor "ferro", imprima "Forjando: {metal}".',
+          description: 'Organize os blocos: crie variável "metal" com valor "ferro", imprima "Forjando: {metal}".',
           expectedBlocks: ['variable', 'print'],
           expectedParams: {
             variable: { name: 'metal', value: 'ferro' },
@@ -528,20 +528,20 @@ export const TRACKS_DATA = {
         title: 'Parametros: Os Ingredientes',
         narrative: [
           { speaker: 'narrator', text: 'O mestre artesao mostra como criar pocoes. Cada pocao precisa de ingredientes diferentes, mas o processo e o mesmo.' },
-          { speaker: 'master', text: 'Os parametros sao como ingredientes da receita. criarPocao(agua, erva) mistura os dois. O return entrega a pocao pronta.' },
-          { speaker: 'master', text: 'Sem return, a funcao faz algo mas nao devolve nada. Como um artesao que forja mas nao entrega a espada.' },
+          { speaker: 'master', text: 'Os parametros são como ingredientes da receita. criarPocao(agua, erva) mistura os dois. O return entrega a pocao pronta.' },
+          { speaker: 'master', text: 'Sem return, a funcao faz algo mas não devolve nada. Como um artesao que forja mas não entrega a espada.' },
         ],
         concept: {
           title: 'Parametros e Retorno',
-          text: 'Parametros: entradas da funcao. return: o valor que a funcao devolve apos processar.',
+          text: 'Parametros: entradas da funcao. return: o valor que a funcao devolve após processar.',
         },
         codeStructure: {
           title: 'Parametros x Argumentos x Retorno',
           lines: [
-            { code: 'def criar_pocao(agua, erva):', label: 'PARAMETROS', explain: 'agua e erva sao PARAMETROS: espacos reservados para valores que serao passados.' },
+            { code: 'def criar_pocao(agua, erva):', label: 'PARAMETROS', explain: 'agua e erva são PARAMETROS: espacos reservados para valores que serao passados.' },
             { code: '    mistura = agua + " + " + erva', label: 'PROCESSAMENTO', explain: 'Usa os parametros como variaveis dentro da funcao.' },
-            { code: '    return mistura', label: 'RETORNO', explain: 'Devolve o resultado. Sem return, a funcao executa mas nao entrega nada.' },
-            { code: 'pocao = criar_pocao("agua pura", "erva magica")', label: 'ARGUMENTOS', explain: '"agua pura" e "erva magica" sao ARGUMENTOS: os valores reais passados aos parametros.' },
+            { code: '    return mistura', label: 'RETORNO', explain: 'Devolve o resultado. Sem return, a funcao executa mas não entrega nada.' },
+            { code: 'pocao = criar_pocao("agua pura", "erva magica")', label: 'ARGUMENTOS', explain: '"agua pura" e "erva magica" são ARGUMENTOS: os valores reais passados aos parametros.' },
             { code: 'print(pocao)', label: 'USO DO RETORNO', explain: 'Mostra o valor que a funcao retornou: "agua pura + erva magica".' },
           ],
         },
@@ -555,10 +555,10 @@ export const TRACKS_DATA = {
         ],
         questions: [
           {
-            question: 'O que sao parametros de uma funcao?',
+            question: 'O que são parametros de uma funcao?',
             options: ['O retorno', 'As entradas que a funcao recebe', 'O nome da funcao', 'Variaveis globais'],
             correct: 1,
-            feedback: 'Correto! Parametros sao as entradas, como ingredientes de uma receita.',
+            feedback: 'Correto! Parametros são as entradas, como ingredientes de uma receita.',
           },
           {
             question: 'A palavra return serve para:',
@@ -568,9 +568,9 @@ export const TRACKS_DATA = {
           },
           {
             question: 'Por que usamos funcoes?',
-            options: ['Para complicar o codigo', 'Para reutilizar codigo e dividir problemas', 'Para usar mais memoria', 'Nenhuma alternativa'],
+            options: ['Para complicar o código', 'Para reutilizar código e dividir problemas', 'Para usar mais memoria', 'Nenhuma alternativa'],
             correct: 1,
-            feedback: 'Exato! Funcoes evitam repeticao e organizam o codigo.',
+            feedback: 'Exato! Funcoes evitam repetição e organizam o código.',
           },
         ],
       },
@@ -579,9 +579,9 @@ export const TRACKS_DATA = {
         type: 'story',
         title: 'Escopo: A Sala Secreta',
         narrative: [
-          { speaker: 'narrator', text: 'O mestre mostra uma sala secreta dentro da oficina. "Tudo o que esta dentro desta sala so existe aqui dentro", diz ele.' },
-          { speaker: 'master', text: 'Variaveis criadas dentro de uma funcao sao locais: so existem dentro dela. Variaveis fora sao globais: todos podem acessar.' },
-          { speaker: 'master', text: 'Mas cuidado! Variaveis globais em excesso sao como ferramentas espalhadas pela oficina toda. Facil de perder, dificil de organizar.' },
+          { speaker: 'narrator', text: 'O mestre mostra uma sala secreta dentro da oficina. "Tudo o que esta dentro desta sala só existe aqui dentro", diz ele.' },
+          { speaker: 'master', text: 'Variaveis criadas dentro de uma funcao são locais: só existem dentro dela. Variaveis fora são globais: todos podem acessar.' },
+          { speaker: 'master', text: 'Mas cuidado! Variaveis globais em excesso são como ferramentas espalhadas pela oficina toda. Fácil de perder, dificil de organizar.' },
         ],
         concept: {
           title: 'Escopo de Variaveis',
@@ -592,10 +592,10 @@ export const TRACKS_DATA = {
           lines: [
             { code: 'ferramenta_global = "martelo"', label: 'VARIAVEL GLOBAL', explain: 'Criada FORA de qualquer funcao. Todas as funcoes podem acessa-la.' },
             { code: 'def consertar():', label: 'DEFINICAO', explain: 'Cria a funcao consertar sem parametros.' },
-            { code: '    ferramenta_local = "chave de fenda"', label: 'VARIAVEL LOCAL', explain: 'Criada DENTRO da funcao. So existe aqui. Fora da funcao, nao existe.' },
-            { code: '    print(ferramenta_global)', label: 'ACESSO GLOBAL', explain: 'A funcao consegue ler a variavel global.' },
-            { code: '    print(ferramenta_local)', label: 'ACESSO LOCAL', explain: 'A funcao le sua propria variavel local.' },
-            { code: 'print(ferramenta_local)', label: 'ERRO!', explain: 'Tentar acessar ferramenta_local fora da funcao causa erro: ela nao existe aqui.' },
+            { code: '    ferramenta_local = "chave de fenda"', label: 'VARIAVEL LOCAL', explain: 'Criada DENTRO da funcao. Só existe aqui. Fora da funcao, não existe.' },
+            { code: '    print(ferramenta_global)', label: 'ACESSO GLOBAL', explain: 'A funcao consegue ler a variável global.' },
+            { code: '    print(ferramenta_local)', label: 'ACESSO LOCAL', explain: 'A funcao le sua propria variável local.' },
+            { code: 'print(ferramenta_local)', label: 'ERRO!', explain: 'Tentar acessar ferramenta_local fora da funcao causa erro: ela não existe aqui.' },
           ],
         },
       },
@@ -604,10 +604,10 @@ export const TRACKS_DATA = {
         type: 'interactive',
         title: 'A Pocao Perfeita',
         narrative: [
-          { speaker: 'master', text: 'Crie uma variavel "ingrediente" com valor "erva-magica" e imprima "Pocao criada com: {ingrediente}".' },
+          { speaker: 'master', text: 'Crie uma variável "ingrediente" com valor "erva-magica" e imprima "Pocao criada com: {ingrediente}".' },
         ],
         challenge: {
-          description: 'Organize os blocos: crie variavel "ingrediente" com valor "erva-magica", imprima "Pocao criada com: {ingrediente}".',
+          description: 'Organize os blocos: crie variável "ingrediente" com valor "erva-magica", imprima "Pocao criada com: {ingrediente}".',
           expectedBlocks: ['variable', 'print'],
           expectedParams: {
             variable: { name: 'ingrediente', value: 'erva-magica' },
@@ -622,11 +622,11 @@ export const TRACKS_DATA = {
         type: 'practice',
         title: 'A Obra-Prima',
         narrative: [
-          { speaker: 'master', text: 'Voce esta pronto para criar sua obra-prima! Escreva uma funcao que recebe um numero e retorna True se for par, False se for impar.' },
+          { speaker: 'master', text: 'Você esta pronto para criar sua obra-prima! Escreva uma funcao que recebe um número e retorna True se for par, False se for impar.' },
         ],
-        description: 'Escreva uma funcao que recebe um numero e retorna True se par, False se impar.',
-        exerciseRoute: '/exercicio',
-        blockRoute: '/exercicio-blocos',
+        description: 'Escreva uma funcao que recebe um número e retorna True se par, False se impar.',
+        exerciseRoute: '/exercício',
+        blockRoute: '/exercício-blocos',
       },
     ],
   },
@@ -643,22 +643,22 @@ export const TRACKS_DATA = {
         type: 'story',
         title: 'A Caverna do Dragao',
         narrative: [
-          { speaker: 'narrator', text: 'Apos dias de jornada, voce encontra a caverna do dragao Pixelion. Dentro, ha pilhas e pilhas de tesouros organizados em sequencia.' },
-          { speaker: 'dragon', text: 'Cada tesouro esta em uma posicao. O primeiro esta na posicao 0, o segundo na 1, o terceiro na 2... Isso e um array!' },
-          { speaker: 'dragon', text: 'Um array armazena varios valores em uma unica variavel. O indice comeca em ZERO, nao em um. Lembre-se disso!' },
+          { speaker: 'narrator', text: 'Após dias de jornada, você encontra a caverna do dragao Pixelion. Dentro, ha pilhas e pilhas de tesouros organizados em sequência.' },
+          { speaker: 'dragon', text: 'Cada tesouro esta em uma posição. O primeiro esta na posição 0, o segundo na 1, o terceiro na 2... Isso e um array!' },
+          { speaker: 'dragon', text: 'Um array armazena vários valores em uma unica variável. O indice comeca em ZERO, não em um. Lembre-se disso!' },
         ],
         concept: {
-          title: 'O que sao Arrays?',
-          text: 'Arrays armazenam multiplos valores em uma variavel. Acesso por indice que comeca em 0. Ex: tesouros[0] e o primeiro item.',
+          title: 'O que são Arrays?',
+          text: 'Arrays armazenam multiplos valores em uma variável. Acesso por indice que comeca em 0. Ex: tesouros[0] e o primeiro item.',
         },
         codeStructure: {
           title: 'Anatomia de um Array',
           lines: [
-            { code: 'tesouros = ["Ouro", "Prata", "Bronze"]', label: 'CRIACAO', explain: 'Colchetes [] criam um array com 3 valores. Cada valor tem uma posicao chamada indice.' },
+            { code: 'tesouros = ["Ouro", "Prata", "Bronze"]', label: 'CRIACAO', explain: 'Colchetes [] criam um array com 3 valores. Cada valor tem uma posição chamada indice.' },
             { code: 'print(tesouros[0])', label: 'ACESSO INDICE 0', explain: 'O INDICE 0 e sempre o PRIMEIRO elemento. Mostra "Ouro".' },
             { code: 'print(tesouros[1])', label: 'ACESSO INDICE 1', explain: 'Indice 1 e o SEGUNDO elemento. Mostra "Prata".' },
             { code: 'print(tesouros[2])', label: 'ACESSO INDICE 2', explain: 'Indice 2 e o TERCEIRO elemento. Mostra "Bronze". O ultimo indice e sempre tamanho-1.' },
-            { code: 'print(len(tesouros))', label: 'TAMANHO', explain: 'len() retorna 3, o numero de elementos. Indices validos: 0, 1, 2.' },
+            { code: 'print(len(tesouros))', label: 'TAMANHO', explain: 'len() retorna 3, o número de elementos. Indices validos: 0, 1, 2.' },
           ],
         },
       },
@@ -667,10 +667,10 @@ export const TRACKS_DATA = {
         type: 'interactive',
         title: 'O Primeiro Tesouro',
         narrative: [
-          { speaker: 'dragon', text: 'O tesouro mais valioso esta na posicao 0. Crie uma variavel "tesouro" com valor "Ouro" e imprima "Encontrei: {tesouro}".' },
+          { speaker: 'dragon', text: 'O tesouro mais valioso esta na posição 0. Crie uma variável "tesouro" com valor "Ouro" e imprima "Encontrei: {tesouro}".' },
         ],
         challenge: {
-          description: 'Organize os blocos: crie variavel "tesouro" com valor "Ouro", imprima "Encontrei: {tesouro}".',
+          description: 'Organize os blocos: crie variável "tesouro" com valor "Ouro", imprima "Encontrei: {tesouro}".',
           expectedBlocks: ['variable', 'print'],
           expectedParams: {
             variable: { name: 'tesouro', value: 'Ouro' },
@@ -686,18 +686,18 @@ export const TRACKS_DATA = {
         title: 'A Sala dos Espelhos',
         narrative: [
           { speaker: 'narrator', text: 'Dentro da caverna ha uma sala com 100 espelhos. Cada um reflete um tesouro diferente.' },
-          { speaker: 'dragon', text: 'Para ver todos, voce nao olha um por um manualmente. Usa um laco para percorrer o array! for (item in espelhos) { print(item) }.' },
-          { speaker: 'dragon', text: 'O laco passa por cada elemento automaticamente. O indice vai de 0 ate tamanho-1.' },
+          { speaker: 'dragon', text: 'Para ver todos, você não olha um por um manualmente. Usa um laco para percorrer o array! for (item in espelhos) { print(item) }.' },
+          { speaker: 'dragon', text: 'O laco passa por cada elemento automaticamente. O indice vai de 0 até tamanho-1.' },
         ],
         concept: {
           title: 'Percorrendo Arrays',
-          text: 'Use um laco for para visitar cada elemento. O indice vai de 0 ate tamanho-1.',
+          text: 'Use um laco for para visitar cada elemento. O indice vai de 0 até tamanho-1.',
         },
         codeStructure: {
           title: 'Percorrendo Arrays com for',
           lines: [
             { code: 'espelhos = ["ruby", "safira", "esmeralda", "topazio"]', label: 'ARRAY', explain: 'Um array com 4 elementos. Indices de 0 a 3.' },
-            { code: 'for item in espelhos:', label: 'FOR-EACH', explain: 'Percorre cada elemento automaticamente. A variavel item recebe cada valor do array.' },
+            { code: 'for item in espelhos:', label: 'FOR-EACH', explain: 'Percorre cada elemento automaticamente. A variável item recebe cada valor do array.' },
             { code: '    print(item)', label: 'CORPO', explain: 'Mostra cada item: ruby, depois safira, depois esmeralda, depois topazio.' },
             { code: '', label: 'ALTERNATIVA COM INDICE:', explain: 'for i in range(len(espelhos)): print(espelhos[i])' },
           ],
@@ -737,7 +737,7 @@ export const TRACKS_DATA = {
         title: 'A Transformacao',
         narrative: [
           { speaker: 'narrator', text: 'O dragao mostra como ele reorganiza seus tesouros: adiciona novos no final, remove os ultimos, e ordena por valor.' },
-          { speaker: 'dragon', text: 'append/push adiciona no final. pop remove o ultimo. sort ordena. len/length diz o tamanho. Sao as operacoes basicas de um array.' },
+          { speaker: 'dragon', text: 'append/push adiciona no final. pop remove o ultimo. sort ordena. len/length diz o tamanho. São as operacoes basicas de um array.' },
         ],
         concept: {
           title: 'Operacoes com Arrays',
@@ -750,7 +750,7 @@ export const TRACKS_DATA = {
             { code: 'mochila.append("pocao")', label: 'APPEND', explain: 'Adiciona "pocao" no FINAL do array. Agora tem 3 itens. Equivalente a push() em JS.' },
             { code: 'mochila.pop()', label: 'POP', explain: 'Remove e retorna o ULTIMO elemento ("pocao"). O array volta a ter 2 itens.' },
             { code: 'mochila.sort()', label: 'SORT', explain: 'Ordena os elementos em ordem alfabetica. ["bussola", "mapa"].' },
-            { code: 'print(len(mochila))', label: 'LEN', explain: 'Retorna 2, o numero de elementos. Em JS, usa-se mochila.length.' },
+            { code: 'print(len(mochila))', label: 'LEN', explain: 'Retorna 2, o número de elementos. Em JS, usa-se mochila.length.' },
           ],
         },
       },
@@ -759,10 +759,10 @@ export const TRACKS_DATA = {
         type: 'interactive',
         title: 'O Tesouro Escondido',
         narrative: [
-          { speaker: 'dragon', text: 'Ha um tesouro escondido que so aparece se voce imprimir o nome correto. Crie variavel "gemas" com valor "Rubi" e imprima "Tesouro: {gemas}".' },
+          { speaker: 'dragon', text: 'Ha um tesouro escondido que só aparece se você imprimir o nome correto. Crie variável "gemas" com valor "Rubi" e imprima "Tesouro: {gemas}".' },
         ],
         challenge: {
-          description: 'Organize os blocos: crie variavel "gemas" com valor "Rubi", imprima "Tesouro: {gemas}".',
+          description: 'Organize os blocos: crie variável "gemas" com valor "Rubi", imprima "Tesouro: {gemas}".',
           expectedBlocks: ['variable', 'print'],
           expectedParams: {
             variable: { name: 'gemas', value: 'Rubi' },
@@ -777,11 +777,11 @@ export const TRACKS_DATA = {
         type: 'practice',
         title: 'A Heranca',
         narrative: [
-          { speaker: 'dragon', text: 'Voce provou seu valor! Como heranca, escreva um programa que le 5 numeros em um array e imprime o maior deles.' },
+          { speaker: 'dragon', text: 'Você provou seu valor! Como heranca, escreva um programa que le 5 números em um array e imprime o maior deles.' },
         ],
-        description: 'Escreva um programa que le 5 numeros em um array e imprime o maior valor.',
-        exerciseRoute: '/exercicio',
-        blockRoute: '/exercicio-blocos',
+        description: 'Escreva um programa que le 5 números em um array e imprime o maior valor.',
+        exerciseRoute: '/exercício',
+        blockRoute: '/exercício-blocos',
       },
     ],
   },
@@ -798,21 +798,21 @@ export const TRACKS_DATA = {
         type: 'story',
         title: 'A Biblioteca Antiga',
         narrative: [
-          { speaker: 'narrator', text: 'No coracao da montanha, voce descobre a Biblioteca Antiga, onde os primeiros programadores registraram seus algoritmos em paredes de pedra.' },
-          { speaker: 'archivist', text: 'Um algoritmo e uma sequencia finita de instrucoes que resolve um problema. Mas nem todos sao iguais: alguns sao rapidos, outros lentos.' },
+          { speaker: 'narrator', text: 'No coracao da montanha, você descobre a Biblioteca Antiga, onde os primeiros programadores registraram seus algoritmos em paredes de pedra.' },
+          { speaker: 'archivist', text: 'Um algoritmo e uma sequência finita de instrucoes que resolve um problema. Mas nem todos são iguais: alguns são rapidos, outros lentos.' },
           { speaker: 'archivist', text: 'A notacao Big-O mede a eficiencia. O(1) e instantaneo. O(n) cresce linearmente. O(n^2) e lento para grandes entradas. O(log n) e muito eficiente.' },
         ],
         concept: {
-          title: 'O que sao Algoritmos?',
-          text: 'Algoritmo: sequencia finita de instrucoes. Big-O mede eficiencia: O(1) constante, O(n) linear, O(n^2) quadratico, O(log n) logaritmico.',
+          title: 'O que são Algoritmos?',
+          text: 'Algoritmo: sequência finita de instrucoes. Big-O mede eficiencia: O(1) constante, O(n) linear, O(n^2) quadratico, O(log n) logaritmico.',
         },
         codeStructure: {
           title: 'Estrutura de um Algoritmo',
           lines: [
-            { code: 'def encontrar_maior(numeros):', label: 'FUNCAO', explain: 'Define um algoritmo: recebe um array de numeros.' },
-            { code: '    maior = numeros[0]', label: 'INICIALIZACAO', explain: 'Comeca assumindo que o primeiro e o maior. Precisamos de um ponto de partida.' },
-            { code: '    for num in numeros:', label: 'PERCURSO', explain: 'Percorre cada elemento do array. O(n) faz n operacoes.' },
-            { code: '        if num > maior:', label: 'COMPARACAO', explain: 'Compara cada numero com o maior encontrado ate agora.' },
+            { code: 'def encontrar_maior(números):', label: 'FUNCAO', explain: 'Define um algoritmo: recebe um array de números.' },
+            { code: '    maior = números[0]', label: 'INICIALIZACAO', explain: 'Comeca assumindo que o primeiro e o maior. Precisamos de um ponto de partida.' },
+            { code: '    for num in números:', label: 'PERCURSO', explain: 'Percorre cada elemento do array. O(n) faz n operacoes.' },
+            { code: '        if num > maior:', label: 'COMPARACAO', explain: 'Compara cada número com o maior encontrado até agora.' },
             { code: '            maior = num', label: 'ATUALIZACAO', explain: 'Se achou um maior, atualiza. Ao final, maior contem o resultado.' },
             { code: '    return maior', label: 'RETORNO', explain: 'Devolve o resultado. O algoritmo faz n comparacoes: complexidade O(n).' },
           ],
@@ -825,7 +825,7 @@ export const TRACKS_DATA = {
         narrative: [
           { speaker: 'narrator', text: 'O arquivista precisa encontrar um livro em uma estante com milhares de volumes. Ele mostra dois metodos.' },
           { speaker: 'archivist', text: 'Busca linear: pega cada livro e verifica. Funciona mas e lento. O(n). Se houver 1000 livros, no pior caso verifica 1000.' },
-          { speaker: 'archivist', text: 'Busca binaria: se os livros estiverem ordenados, va ao meio. Se o que voce quer vem antes, descarte a metade de tras. Repita. O(log n). Para 1000 livros, sao cerca de 10 passos!' },
+          { speaker: 'archivist', text: 'Busca binaria: se os livros estiverem ordenados, va ao meio. Se o que você quer vem antes, descarte a metade de tras. Repita. O(log n). Para 1000 livros, são cerca de 10 passos!' },
         ],
         concept: {
           title: 'Algoritmos de Busca',
@@ -835,16 +835,16 @@ export const TRACKS_DATA = {
           title: 'Busca Linear x Busca Binaria',
           lines: [
             { code: 'def busca_linear(arr, alvo):', label: 'LINEAR - CABECA', explain: 'Recebe um array e um valor a procurar.' },
-            { code: '    for i in range(len(arr)):', label: 'LINEAR - PERCURSO', explain: 'Verifica cada posicao, uma por uma. O(n): no pior caso, percorre tudo.' },
+            { code: '    for i in range(len(arr)):', label: 'LINEAR - PERCURSO', explain: 'Verifica cada posição, uma por uma. O(n): no pior caso, percorre tudo.' },
             { code: '        if arr[i] == alvo:', label: 'LINEAR - COMPARACAO', explain: 'Compara o elemento atual com o alvo.' },
-            { code: '            return i', label: 'LINEAR - RESULTADO', explain: 'Se achou, retorna o indice. Se nao, continua ate o fim.' },
+            { code: '            return i', label: 'LINEAR - RESULTADO', explain: 'Se achou, retorna o indice. Se não, continua até o fim.' },
             { code: '', label: '', explain: '' },
             { code: 'def busca_binaria(arr, alvo):', label: 'BINARIA - CABECA', explain: 'Exige array ORDENADO. Divide o problema pela metade a cada passo.' },
-            { code: '    inicio, fim = 0, len(arr) - 1', label: 'BINARIA - LIMITES', explain: 'Define os limites da area de busca: todo o array inicialmente.' },
-            { code: '    while inicio <= fim:', label: 'BINARIA - LACO', explain: 'Repete enquanto houver area de busca. O(log n): a area diminui pela metade.' },
-            { code: '        meio = (inicio + fim) // 2', label: 'BINARIA - MEIO', explain: 'Calcula o indice do meio da area atual.' },
+            { code: '    início, fim = 0, len(arr) - 1', label: 'BINARIA - LIMITES', explain: 'Define os limites da área de busca: todo o array inicialmente.' },
+            { code: '    while início <= fim:', label: 'BINARIA - LACO', explain: 'Repete enquanto houver área de busca. O(log n): a área diminui pela metade.' },
+            { code: '        meio = (início + fim) // 2', label: 'BINARIA - MEIO', explain: 'Calcula o indice do meio da área atual.' },
             { code: '        if arr[meio] == alvo:', label: 'BINARIA - ACHOU', explain: 'Se o elemento do meio for o alvo, retorna o indice.' },
-            { code: '        elif arr[meio] < alvo:', label: 'BINARIA - DIREITA', explain: 'Se o meio for menor, descarta a metade esquerda: inicio = meio + 1.' },
+            { code: '        elif arr[meio] < alvo:', label: 'BINARIA - DIREITA', explain: 'Se o meio for menor, descarta a metade esquerda: início = meio + 1.' },
             { code: '        else:', label: 'BINARIA - ESQUERDA', explain: 'Se o meio for maior, descarta a metade direita: fim = meio - 1.' },
           ],
         },
@@ -861,7 +861,7 @@ export const TRACKS_DATA = {
             question: 'A busca binaria exige que o array esteja:',
             options: ['Vazio', 'Ordenado', 'Invertido', 'Sem repetidos'],
             correct: 1,
-            feedback: 'Correto! Sem ordenacao, a busca binaria nao funciona.',
+            feedback: 'Correto! Sem ordenacao, a busca binaria não funciona.',
           },
           {
             question: 'A complexidade da busca linear e:',
@@ -882,10 +882,10 @@ export const TRACKS_DATA = {
         type: 'story',
         title: 'A Sala de Ordenacao',
         narrative: [
-          { speaker: 'narrator', text: 'O arquivista leva voce a uma sala onde livros desordenados sao organizados em estantes.' },
+          { speaker: 'narrator', text: 'O arquivista leva você a uma sala onde livros desordenados são organizados em estantes.' },
           { speaker: 'archivist', text: 'Bubble sort: compara pares adjacentes e troca. Simples mas lento, O(n^2). Como bolhas, os maiores sobem.' },
           { speaker: 'archivist', text: 'Quick sort: escolhe um pivo, divide os menores de um lado e maiores do outro. Rapido! O(n log n) em media.' },
-          { speaker: 'archivist', text: 'Merge sort: divide tudo ao meio ate sobrar 1, depois junta ordenando. Tambem O(n log n), mas estavel.' },
+          { speaker: 'archivist', text: 'Merge sort: divide tudo ao meio até sobrar 1, depois junta ordenando. Também O(n log n), mas estavel.' },
         ],
         concept: {
           title: 'Algoritmos de Ordenacao',
@@ -895,10 +895,10 @@ export const TRACKS_DATA = {
           title: 'Anatomia do Bubble Sort',
           lines: [
             { code: 'def bubble_sort(arr):', label: 'FUNCAO', explain: 'Recebe um array desordenado. Ordena in-place (modifica o proprio array).' },
-            { code: '    n = len(arr)', label: 'TAMANHO', explain: 'Guarda o tamanho. Determina quantas passadas sao necessarias.' },
+            { code: '    n = len(arr)', label: 'TAMANHO', explain: 'Guarda o tamanho. Determina quantas passadas são necessarias.' },
             { code: '    for i in range(n):', label: 'PASSADAS', explain: 'Faz n passadas pelo array. Cada passada move o maior restante para o fim.' },
-            { code: '        for j in range(0, n - i - 1):', label: 'COMPARACOES', explain: 'Compara pares adjacentes. n-i-1 porque o fim ja esta ordenado a cada passada.' },
-            { code: '            if arr[j] > arr[j + 1]:', label: 'TESTE', explain: 'Se o elemento atual for maior que o proximo, estao fora de ordem.' },
+            { code: '        for j in range(0, n - i - 1):', label: 'COMPARACOES', explain: 'Compara pares adjacentes. n-i-1 porque o fim já esta ordenado a cada passada.' },
+            { code: '            if arr[j] > arr[j + 1]:', label: 'TESTE', explain: 'Se o elemento atual for maior que o próximo, estao fora de ordem.' },
             { code: '                arr[j], arr[j+1] = arr[j+1], arr[j]', label: 'TROCA', explain: 'Troca os dois de lugar. Como bolhas, os maiores "sobem" para o fim.' },
             { code: '    return arr', label: 'RETORNO', explain: 'O array esta ordenado. Complexidade: O(n^2) - dois lacos aninhados.' },
           ],
@@ -909,10 +909,10 @@ export const TRACKS_DATA = {
         type: 'interactive',
         title: 'O Pergaminho',
         narrative: [
-          { speaker: 'archivist', text: 'Para abrir o pergaminho secreto, crie uma variavel "chave" com valor "abrir" e imprima "Acesso liberado: {chave}".' },
+          { speaker: 'archivist', text: 'Para abrir o pergaminho secreto, crie uma variável "chave" com valor "abrir" e imprima "Acesso liberado: {chave}".' },
         ],
         challenge: {
-          description: 'Organize os blocos: crie variavel "chave" com valor "abrir", imprima "Acesso liberado: {chave}".',
+          description: 'Organize os blocos: crie variável "chave" com valor "abrir", imprima "Acesso liberado: {chave}".',
           expectedBlocks: ['variable', 'print'],
           expectedParams: {
             variable: { name: 'chave', value: 'abrir' },
@@ -927,7 +927,7 @@ export const TRACKS_DATA = {
         type: 'quiz',
         title: 'O Julgamento Final',
         narrative: [
-          { speaker: 'archivist', text: 'O ultimo teste antes de voce se tornar um Mestre da Logica.' },
+          { speaker: 'archivist', text: 'O ultimo teste antes de você se tornar um Mestre da Lógica.' },
         ],
         questions: [
           {
@@ -955,11 +955,11 @@ export const TRACKS_DATA = {
         type: 'practice',
         title: 'A Mestria',
         narrative: [
-          { speaker: 'archivist', text: 'Voce completou sua jornada! Escreva um programa que ordena um array de 5 numeros usando qualquer metodo. Voce e agora um Mestre da Logica!' },
+          { speaker: 'archivist', text: 'Você completou sua jornada! Escreva um programa que ordena um array de 5 números usando qualquer metodo. Você e agora um Mestre da Lógica!' },
         ],
-        description: 'Escreva um programa que ordena um array de 5 numeros usando qualquer metodo.',
-        exerciseRoute: '/exercicio',
-        blockRoute: '/exercicio-blocos',
+        description: 'Escreva um programa que ordena um array de 5 números usando qualquer metodo.',
+        exerciseRoute: '/exercício',
+        blockRoute: '/exercício-blocos',
       },
     ],
   },
