@@ -7,13 +7,13 @@ cp /app/frontend/.env.docker /app/frontend/.env
 cd /app/backend
 
 if [ "$RUN_MIGRATIONS" = "true" ]; then
-  echo "Aguardando MySQL ficar disponivel... (host=mysql, senha=\${MYSQL_ROOT_PASSWORD:-root})"
+  echo "Aguardando MySQL ficar disponivel... (host=mysql, senha=\${MYSQL_PASSWORD:-bqapp123})"
   CONNECTED=0
   for i in $(seq 1 30); do
     if python -c "
 import pymysql, sys
 try:
-    pymysql.connect(host='mysql', port=3306, user='${MYSQL_USER:-root}', password='${MYSQL_ROOT_PASSWORD:-root}', database='${MYSQL_DATABASE:-brainquest_db}', connect_timeout=3)
+    pymysql.connect(host='mysql', port=3306, user='${MYSQL_USER:-bqapp}', password='${MYSQL_PASSWORD:-bqapp123}', database='${MYSQL_DATABASE:-brainquest_db}', connect_timeout=3)
 except Exception as e:
     sys.stderr.write('ERRO: %s\n' % e)
     sys.exit(1)

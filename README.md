@@ -56,6 +56,8 @@ Opcionalmente, crie um `.env` na raiz do projeto para o Docker Compose:
 ```env
 MYSQL_ROOT_PASSWORD=<SUA_SENHA_ROOT_MYSQL>
 MYSQL_DATABASE=brainquest_db
+MYSQL_USER=bqapp
+MYSQL_PASSWORD=bqapp123
 ```
 
 Se quiser que o container execute as migrations Alembic na inicialização:
