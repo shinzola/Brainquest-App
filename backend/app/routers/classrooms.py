@@ -477,7 +477,11 @@ def evaluate_submission(exercise: Exercise, answer: dict, language: str | None) 
         lang = language or answer.get("language", "Python")
         test_cases = content.get("test_cases", [])
         if not test_cases:
-            return "INCORRECT", "Nenhum caso de teste definido.", ""
+            legacy_expected = (content.get("expected_output") or "").strip()
+            if legacy_expected:
+                test_cases = [{"input": content.get("test_input", ""), "expected_output": legacy_expected}]
+            else:
+                return "INCORRECT", "Nenhum caso de teste definido.", ""
         runner = RUN_MAP.get(lang)
         if not runner:
             return "INCORRECT", f"Linguagem não suportada: {lang}", ""
