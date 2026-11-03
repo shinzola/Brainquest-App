@@ -10,5 +10,6 @@ backend/.mypy_cache/
 backend/brainquest.db
 frontend/node_modules/
 frontend/dist/
+mysql_data/
 .git/
 .venv/
