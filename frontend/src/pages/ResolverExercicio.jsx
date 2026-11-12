@@ -340,6 +340,9 @@ export default function ResolverExercicio() {
                       </p>
                     )}
                     <span className="pixel-font text-[8px] text-neon-yellow">CASOS DE TESTE:</span>
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-500 light:text-slate-600">
+                      A comparação ignora espaços no fim das linhas e aceita 5 ou 5.0. Texto diferente reprova.
+                    </p>
                     <div className="mt-2 space-y-2">
                       {(exercise.content?.test_cases || []).map((tc, idx) => (
                         <div key={idx} className="border-4 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3">

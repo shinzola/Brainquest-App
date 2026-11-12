@@ -1,10 +1,16 @@
 import os
-import resource
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
+from functools import partial
 from pathlib import Path
+
+try:
+    import resource
+except ImportError:
+    resource = None
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
@@ -13,6 +19,7 @@ from app.core.code_harness import (
     FUNCTION_MODE,
     build_program,
     function_template,
+    outputs_match,
     parse_arg,
 )
 from app.core.templates import CODE_TEMPLATES, SUPPORTED_LANGUAGES
@@ -31,9 +38,20 @@ RUNNER_GID = 65534
 
 CPU_TIME_LIMIT = 5
 ADDRESS_SPACE_LIMIT = 512 * 1024 * 1024
+JVM_ADDRESS_SPACE_LIMIT = 4 * 1024 * 1024 * 1024
 FILE_SIZE_LIMIT = 8 * 1024 * 1024
 MAX_SUBPROCESSES = 32
 MAX_MEM_MB = 256
+
+NODE_FLAGS = ["--max-old-space-size=256"]
+PYTHON_CMD = "python3" if os.name == "posix" else sys.executable
+JAVA_FLAGS = [
+    "-Xmx256m",
+    "-Xss512k",
+    "-XX:MaxMetaspaceSize=128m",
+    "-XX:ReservedCodeCacheSize=64m",
+    "-XX:CompressedClassSpaceSize=32m",
+]
 
 
 class CodeRunIn(BaseModel):
@@ -93,12 +111,14 @@ def code_templates(
 
 
 
-def _runner_preexec() -> None:
-    os.setpgrp()
+def _runner_preexec(address_space: int | None) -> None:
+    if hasattr(os, "setpgrp"):
+        os.setpgrp()
+    if resource is None:
+        return
     resource.setrlimit(resource.RLIMIT_CPU, (CPU_TIME_LIMIT, CPU_TIME_LIMIT))
-    resource.setrlimit(
-        resource.RLIMIT_AS, (ADDRESS_SPACE_LIMIT, ADDRESS_SPACE_LIMIT)
-    )
+    if address_space:
+        resource.setrlimit(resource.RLIMIT_AS, (address_space, address_space))
     resource.setrlimit(resource.RLIMIT_FSIZE, (FILE_SIZE_LIMIT, FILE_SIZE_LIMIT))
     resource.setrlimit(resource.RLIMIT_NPROC, (MAX_SUBPROCESSES, MAX_SUBPROCESSES))
     try:
@@ -113,22 +133,35 @@ def _runner_preexec() -> None:
         pass
 
 
-def _run_isolated(cmd: list[str], stdin: str, timeout: int, cwd: str) -> subprocess.CompletedProcess:
+def _run_isolated(
+    cmd: list[str],
+    stdin: str,
+    timeout: int,
+    cwd: str,
+    address_space: int | None = ADDRESS_SPACE_LIMIT,
+) -> subprocess.CompletedProcess:
     proc = subprocess.Popen(
         cmd,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         cwd=cwd,
-        preexec_fn=_runner_preexec,
+        preexec_fn=partial(_runner_preexec, address_space) if os.name == "posix" else None,
     )
     try:
         stdout, stderr = proc.communicate(input=stdin, timeout=timeout)
-        return subprocess.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
+        return subprocess.CompletedProcess(
+            proc.args, proc.returncode, stdout or "", stderr or ""
+        )
     except subprocess.TimeoutExpired:
         try:
-            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            if hasattr(os, "killpg"):
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            else:
+                proc.kill()
         except (ProcessLookupError, OSError):
             pass
         proc.communicate()
@@ -138,10 +171,10 @@ def _run_isolated(cmd: list[str], stdin: str, timeout: int, cwd: str) -> subproc
 
 
 def _sandboxed_dir() -> str:
-    tmp = tempfile.mkdtemp(prefix="bq_run_", dir="/tmp")
+    tmp = tempfile.mkdtemp(prefix="bq_run_")
     try:
         os.chown(tmp, RUNNER_UID, RUNNER_GID)
-    except OSError:
+    except (OSError, AttributeError):
         pass
     os.chmod(tmp, 0o777)
     return tmp
@@ -155,7 +188,7 @@ def run_python(code: str, stdin: str, tmpdir: str | None = None) -> CodeRunOut:
     src = Path(tmpdir) / "main.py"
     src.write_text(code, encoding="utf-8")
     os.chmod(src, 0o644)
-    proc = _run_isolated(["python3", str(src)], stdin, timeout=10, cwd=tmpdir)
+    proc = _run_isolated([PYTHON_CMD, str(src)], stdin, timeout=10, cwd=tmpdir)
     if own:
         shutil.rmtree(tmpdir, ignore_errors=True)
     return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
@@ -169,7 +202,9 @@ def run_javascript(code: str, stdin: str, tmpdir: str | None = None) -> CodeRunO
     src = Path(tmpdir) / "main.js"
     src.write_text(code, encoding="utf-8")
     os.chmod(src, 0o644)
-    proc = _run_isolated(["node", str(src)], stdin, timeout=10, cwd=tmpdir)
+    proc = _run_isolated(
+        ["node", *NODE_FLAGS, str(src)], stdin, timeout=10, cwd=tmpdir, address_space=None
+    )
     if own:
         shutil.rmtree(tmpdir, ignore_errors=True)
     return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
@@ -213,7 +248,13 @@ def run_java(code: str, stdin: str, tmpdir: str | None = None) -> CodeRunOut:
         if own:
             shutil.rmtree(tmpdir, ignore_errors=True)
         return CodeRunOut(output="", error=compile_proc.stderr, exit_code=compile_proc.returncode)
-    proc = _run_isolated(["java", "Main"], stdin, timeout=10, cwd=tmpdir)
+    proc = _run_isolated(
+        ["java", *JAVA_FLAGS, "Main"],
+        stdin,
+        timeout=10,
+        cwd=tmpdir,
+        address_space=JVM_ADDRESS_SPACE_LIMIT,
+    )
     if own:
         shutil.rmtree(tmpdir, ignore_errors=True)
     return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
@@ -239,14 +280,16 @@ def _run_function_in(language: str, code: str, function_name: str, args: list, t
         src = Path(tmpdir) / "main.py"
         src.write_text(program, encoding="utf-8")
         os.chmod(src, 0o644)
-        proc = _run_isolated(["python3", str(src)], "", timeout=10, cwd=tmpdir)
+        proc = _run_isolated([PYTHON_CMD, str(src)], "", timeout=10, cwd=tmpdir)
         return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
 
     if language == "JavaScript":
         src = Path(tmpdir) / "main.js"
         src.write_text(program, encoding="utf-8")
         os.chmod(src, 0o644)
-        proc = _run_isolated(["node", str(src)], "", timeout=10, cwd=tmpdir)
+        proc = _run_isolated(
+            ["node", *NODE_FLAGS, str(src)], "", timeout=10, cwd=tmpdir, address_space=None
+        )
         return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
 
     if language == "C":
@@ -272,7 +315,13 @@ def _run_function_in(language: str, code: str, function_name: str, args: list, t
         )
         if compile_proc.returncode != 0:
             return CodeRunOut(output="", error=compile_proc.stderr, exit_code=compile_proc.returncode)
-        proc = _run_isolated(["java", "Runner"], "", timeout=10, cwd=tmpdir)
+        proc = _run_isolated(
+            ["java", *JAVA_FLAGS, "Runner"],
+            "",
+            timeout=10,
+            cwd=tmpdir,
+            address_space=JVM_ADDRESS_SPACE_LIMIT,
+        )
         return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
 
     return CodeRunOut(output="", error=f"Linguagem não suportada: {language}", exit_code=1)
@@ -304,7 +353,7 @@ def test_code(data: CodeTestIn):
                 else:
                     run = runner(data.code, case.input or "", tmpdir)
             received = (run.output or "").strip()
-            passed = received == expected and run.exit_code == 0
+            passed = outputs_match(expected, received) and run.exit_code == 0
             results.append(
                 TestCaseOut(
                     index=index,

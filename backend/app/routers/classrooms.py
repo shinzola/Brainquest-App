@@ -10,7 +10,7 @@ from app.models.classroom import Classroom, ClassroomMember, Exercise, Submissio
 from app.models.user import Profile, User
 from app.routers.auth import get_current_user
 from app.routers.code import run_c, run_function, run_java, run_javascript, run_python
-from app.core.code_harness import FUNCTION_MODE, parse_arg
+from app.core.code_harness import FUNCTION_MODE, outputs_match, parse_arg
 from app.core.achievements import get_equipped_title
 from app.core.xp import compute_level
 from app.schemas.classroom import (
@@ -498,7 +498,7 @@ def evaluate_submission(exercise: Exercise, answer: dict, language: str | None) 
             else:
                 result = runner(code, tc.get("input", ""))
             received = (result.output or "").strip()
-            passed = received == expected and result.exit_code == 0
+            passed = outputs_match(expected, received) and result.exit_code == 0
             results.append(passed)
             detail = f"Teste {i + 1}: {'PASS' if passed else 'FAIL'} (esperado={expected}, recebido={received})"
             if not passed and (result.error or "").strip():

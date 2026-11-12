@@ -173,7 +173,7 @@ const activityTypes = [
       'No código, escreva só a função pedida e use RODAR TESTES antes de enviar.',
       'Compare o retorno recebido com o esperado em cada caso de teste.',
     ],
-    pass: 'Todos os casos de teste precisam passar (esperado igual ao recebido).',
+    pass: 'Todos os casos de teste precisam passar: o retorno é comparado com o esperado, aceitando 5 e 5.0.',
   },
 ]
 

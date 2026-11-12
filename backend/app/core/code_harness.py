@@ -16,6 +16,61 @@ FUNCTION_MODE = "function"
 STDIN_MODE = "stdin"
 
 
+def normalize_output(value: str) -> str:
+    """Normaliza a saída para comparação: fim de linha, espaços à direita e linhas vazias nas pontas."""
+    text = (value or "").replace("\r\n", "\n").replace("\r", "\n")
+    lines = [line.rstrip() for line in text.split("\n")]
+    while lines and lines[0] == "":
+        lines.pop(0)
+    while lines and lines[-1] == "":
+        lines.pop()
+    return "\n".join(lines)
+
+
+def _as_number(token: str):
+    try:
+        return float(token)
+    except (TypeError, ValueError):
+        return None
+
+
+def _numbers_match(expected: str, received: str) -> bool:
+    left = _as_number(expected)
+    right = _as_number(received)
+    if left is None or right is None:
+        return False
+    if left == right:
+        return True
+    scale = max(abs(left), abs(right), 1.0)
+    return abs(left - right) <= 1e-6 * scale
+
+
+def outputs_match(expected: str, received: str) -> bool:
+    """Compara saída esperada e recebida tolerando formato numérico, booleano e espaços.
+
+    Aceita ``5``/``5.0``/``5.00``, ``True``/``true`` e diferenças de espaço no fim
+    das linhas, sem aceitar texto diferente.
+    """
+    left = normalize_output(expected)
+    right = normalize_output(received)
+    if left == right:
+        return True
+    if left.lower() == right.lower() and left.lower() in {"true", "false"}:
+        return True
+    left_lines = left.split("\n")
+    right_lines = right.split("\n")
+    if len(left_lines) != len(right_lines):
+        return False
+    for a, b in zip(left_lines, right_lines):
+        if a == b:
+            continue
+        if a.lower() == b.lower() and a.lower() in {"true", "false"}:
+            continue
+        if not _numbers_match(a.strip(), b.strip()):
+            return False
+    return True
+
+
 def parse_arg(raw) -> object:
     """Interpreta um argumento digitado pelo professor.
 
