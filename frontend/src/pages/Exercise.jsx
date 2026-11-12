@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
 import Header from '../components/Header.jsx'
 import BackButton from '../components/BackButton.jsx'
@@ -39,12 +40,17 @@ const EXERCISE = {
 export default function Exercise() {
   const { user } = useAuth()
   const { isDark } = useTheme()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const trackSlug = searchParams.get('track')
+  const lessonId = searchParams.get('lesson')
   const userLang = user?.preferred_language || 'Python'
   const [language] = useState(userLang)
   const [code, setCode] = useState(EXERCISE.starterCode[userLang] || '')
   const [output, setOutput] = useState('')
   const [running, setRunning] = useState(false)
   const [testResults, setTestResults] = useState(null)
+  const [lessonCompleted, setLessonCompleted] = useState(false)
   const editorRef = useRef(null)
 
   const langConfig = LANGUAGE_MAP[language] || LANGUAGE_MAP.Python
@@ -90,6 +96,15 @@ export default function Exercise() {
           error: r.error,
         })),
       })
+
+      if (allPassed && trackSlug && lessonId && !lessonCompleted) {
+        try {
+          await api.post(`/tracks/${trackSlug}/lessons/${lessonId}/complete`)
+          setLessonCompleted(true)
+        } catch (err) {
+          setOutput((prev) => `${prev}\n\nAviso: não foi possível registrar a conclusão da lição (${getErrorMessage(err)}).`)
+        }
+      }
     } catch (err) {
       setOutput(`Erro ao executar: ${getErrorMessage(err)}`)
     } finally {
@@ -267,6 +282,22 @@ export default function Exercise() {
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {lessonCompleted && (
+                <div className="mt-4 border-4 border-neon-green bg-neon-green/10 p-4 shadow-[4px_4px_0_0_rgba(74,222,128,0.3)]">
+                  <p className="pixel-font text-[10px] text-neon-green">MISSÃO CONCLUÍDA — TENTATIVA FINALIZADA</p>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-300 light:text-slate-700">
+                    Os {testResults?.tests?.length || 3} testes passaram e a lição foi registrada. A próxima lição da trilha está liberada.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/trilhas/${trackSlug}`)}
+                    className="pixel-font mt-4 border-4 border-neon-green/70 bg-neon-green px-4 py-2 text-[9px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
+                  >
+                    VOLTAR PARA A TRILHA
+                  </button>
                 </div>
               )}
             </div>

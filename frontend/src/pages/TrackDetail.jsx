@@ -277,7 +277,7 @@ export default function TrackDetail() {
     if (completedLessons.has(l.id)) return true
     if (l.type === 'quiz') return allCorrect
     if (l.type === 'interactive') return !!blockResult?.passed
-    if (l.type === 'practice') return practiceAttempted
+    if (l.type === 'practice') return completedLessons.has(l.id)
     return true
   }
 
@@ -812,22 +812,24 @@ export default function TrackDetail() {
                 <p className="text-sm text-slate-300 light:text-slate-700">{lesson.description}</p>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <button type="button" onClick={() => { sessionStorage.setItem(`bq_practice_${trackId}`, '1'); setPracticeAttempted(true); navigate(lesson.exerciseRoute) }}
+                <button type="button" onClick={() => { sessionStorage.setItem(`bq_practice_${trackId}`, '1'); setPracticeAttempted(true); navigate(`${lesson.exerciseRoute}?track=${trackId}&lesson=${lesson.id}`) }}
                   className="pixel-font border-4 border-neon-cyan/60 bg-panel-dark light:bg-slate-100 px-4 py-6 text-center text-[10px] text-neon-cyan shadow-[4px_4px_0_0_rgba(0,0,0,0.6)] hover:bg-neon-cyan hover:text-slate-950 active:translate-y-[2px]">
                   EXERCÍCIO DE CÓDIGO
                   <p className="mt-2 text-[7px] opacity-70">Escreva na sua linguagem</p>
                 </button>
                 {lesson.blockRoute && (
-                  <button type="button" onClick={() => { sessionStorage.setItem(`bq_practice_${trackId}`, '1'); setPracticeAttempted(true); navigate(lesson.blockRoute) }}
+                  <button type="button" onClick={() => { sessionStorage.setItem(`bq_practice_${trackId}`, '1'); setPracticeAttempted(true); navigate(`${lesson.blockRoute}?track=${trackId}&lesson=${lesson.id}`) }}
                     className="pixel-font border-4 border-neon-pink/60 bg-panel-dark light:bg-slate-100 px-4 py-6 text-center text-[10px] text-neon-pink shadow-[4px_4px_0_0_rgba(0,0,0,0.6)] hover:bg-neon-pink hover:text-slate-950 active:translate-y-[2px]">
                     EXERCÍCIO DE BLOCOS
                     <p className="mt-2 text-[7px] opacity-70">Interligue comandos visuais</p>
                   </button>
                 )}
               </div>
-              {!practiceAttempted && (
-                <p className="pixel-font text-[7px] text-slate-500 light:text-slate-600">
-                  Abra pelo menos um dos exercícios acima antes de concluir a missão.
+              {!completedLessons.has(lesson.id) && (
+                <p className="pixel-font text-[7px] leading-relaxed text-slate-500 light:text-slate-600">
+                  {practiceAttempted
+                    ? 'Você abriu o exercício, mas ainda não passou nos testes. Volte e acerte todos para concluir a missão.'
+                    : 'Abra um dos exercícios acima e passe em todos os testes para concluir a missão.'}
                 </p>
               )}
             </div>
@@ -842,7 +844,7 @@ export default function TrackDetail() {
                 : lesson.type === 'interactive'
                 ? 'LEIA ATENTAMENTE: você ainda não acertou o desafio de blocos. Monte os blocos, clique em EXECUTAR e acerte a saída esperada antes de avançar.'
                 : lesson.type === 'practice'
-                ? 'LEIA ATENTAMENTE: abra pelo menos um dos exercícios da missão (código ou blocos) antes de concluir.'
+                ? 'LEIA ATENTAMENTE: você ainda não passou em todos os testes da missão. Abra o exercício, acerte os 3 testes e a lição será concluída automaticamente.'
                 : 'Conclua a atividade para avançar.'}
             </p>
           </div>
@@ -862,6 +864,7 @@ export default function TrackDetail() {
             </button>
           ) : (
             <button type="button" onClick={() => { if (canCompleteLesson(lesson)) { completeLesson(lesson.id); navigate('/trilhas') } else { handleNext() } }}
+              disabled={!canCompleteLesson(lesson)}
               title={canCompleteLesson(lesson) ? '' : 'Conclua a atividade corretamente para finalizar'}
               className="pixel-font border-4 border-neon-green/70 bg-neon-green px-4 py-2 text-[8px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] hover:brightness-110 active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100 disabled:active:translate-y-0">
               CONCLUIR

@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import BackButton from '../components/BackButton.jsx'
+import api, { getErrorMessage } from '../api/client.js'
 
 const BLOCK_TYPES = {
   print: {
@@ -203,11 +205,16 @@ function getDefinedVars(workspace) {
 }
 
 export default function BlockExercise() {
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const trackSlug = searchParams.get('track')
+  const lessonId = searchParams.get('lesson')
   const [workspace, setWorkspace] = useState([])
   const [output, setOutput] = useState('')
   const [testResults, setTestResults] = useState(null)
   const [running, setRunning] = useState(false)
   const [showHints, setShowHints] = useState(false)
+  const [lessonCompleted, setLessonCompleted] = useState(false)
 
   const definedVars = getDefinedVars(workspace)
 
@@ -287,6 +294,15 @@ export default function BlockExercise() {
         received: result,
       })
       setRunning(false)
+
+      if (passed && trackSlug && lessonId && !lessonCompleted) {
+        api
+          .post(`/tracks/${trackSlug}/lessons/${lessonId}/complete`)
+          .then(() => setLessonCompleted(true))
+          .catch((err) =>
+            setOutput((prev) => `${prev}\n\nAviso: não foi possível registrar a conclusão (${getErrorMessage(err)}).`),
+          )
+      }
     }, 800)
   }
 
@@ -575,7 +591,7 @@ export default function BlockExercise() {
                 SAÍDA
               </h2>
               <pre className="min-h-[80px] overflow-auto bg-panel-dark light:bg-slate-100 p-3 text-xs text-slate-300 light:text-slate-700">
-                {output || 'Aguardando execucao...'}
+                {output || 'Aguardando execução...'}
               </pre>
 
               {testResults && (
@@ -599,6 +615,22 @@ export default function BlockExercise() {
                       </div>
                     </div>
                   )}
+                </div>
+              )}
+
+              {lessonCompleted && (
+                <div className="mt-4 border-4 border-neon-green bg-neon-green/10 p-4 shadow-[4px_4px_0_0_rgba(74,222,128,0.3)]">
+                  <p className="pixel-font text-[10px] text-neon-green">MISSÃO CONCLUÍDA — TENTATIVA FINALIZADA</p>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-300 light:text-slate-700">
+                    A saída ficou igual à esperada e a lição foi registrada. A próxima lição da trilha está liberada.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/trilhas/${trackSlug}`)}
+                    className="pixel-font mt-4 border-4 border-neon-green/70 bg-neon-green px-4 py-2 text-[9px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
+                  >
+                    VOLTAR PARA A TRILHA
+                  </button>
                 </div>
               )}
             </div>

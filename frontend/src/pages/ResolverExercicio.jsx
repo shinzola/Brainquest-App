@@ -154,6 +154,10 @@ export default function ResolverExercicio() {
         })),
       })
       setTestResults(data)
+      const allPassed = data.total > 0 && data.passed === data.total
+      if (allPassed && !solved && !submitting) {
+        await handleSubmitCode()
+      }
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -296,8 +300,18 @@ export default function ResolverExercicio() {
         <BackButton to={`/salas/${salaId}`} label="VOLTAR PARA A SALA" className="mb-6" />
 
         {solved && (
-          <div className="mb-6 border-4 border-neon-green bg-neon-green/10 px-4 py-3 text-xs font-bold uppercase tracking-wide text-neon-green shadow-[4px_4px_0_0_rgba(74,222,128,0.3)]">
-            Exercício concluído! Você acertou!
+          <div className="mb-6 border-4 border-neon-green bg-neon-green/10 p-4 shadow-[4px_4px_0_0_rgba(74,222,128,0.3)]">
+            <p className="pixel-font text-[10px] text-neon-green">EXERCÍCIO CONCLUÍDO — TENTATIVA FINALIZADA</p>
+            <p className="mt-2 text-xs leading-relaxed text-slate-300 light:text-slate-700">
+              Todos os testes passaram e sua submissão foi registrada. O XP já foi creditado e o progresso da sala foi atualizado.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate(`/salas/${salaId}`)}
+              className="pixel-font mt-4 border-4 border-neon-green/70 bg-neon-green px-4 py-2 text-[9px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
+            >
+              VOLTAR PARA A SALA
+            </button>
           </div>
         )}
 
