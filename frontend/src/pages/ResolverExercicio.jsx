@@ -341,7 +341,8 @@ export default function ResolverExercicio() {
                     )}
                     <span className="pixel-font text-[8px] text-neon-yellow">CASOS DE TESTE:</span>
                     <p className="mt-1 text-[11px] leading-relaxed text-slate-500 light:text-slate-600">
-                      A comparação ignora espaços no fim das linhas e aceita 5 ou 5.0. Texto diferente reprova.
+                      A entrada de cada teste é injetada automaticamente: leia da entrada padrão, não fixe valores no código.
+                      A comparação ignora espaços no fim das linhas e aceita 5 ou 5.0.
                     </p>
                     <div className="mt-2 space-y-2">
                       {(exercise.content?.test_cases || []).map((tc, idx) => (
@@ -350,9 +351,7 @@ export default function ResolverExercicio() {
                             TESTE {idx + 1}
                             {Array.isArray(tc.args) && tc.args.length
                               ? ` — ARGUMENTOS: ${tc.args.join(', ')}`
-                              : tc.input
-                              ? ` — ENTRADA: ${tc.input}`
-                              : ''}
+                              : ' — ENTRADA OCULTA'}
                           </div>
                           <pre className="text-sm text-neon-green overflow-x-auto">{tc.expected_output}</pre>
                         </div>

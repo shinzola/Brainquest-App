@@ -31,7 +31,7 @@ const EXERCISE = {
   starterCode: {
     Python: 'def main():\n    a, b = map(int, input().split())\n    print(a + b)\n\nif __name__ == "__main__":\n    main()\n',
     Java: 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        System.out.println(a + b);\n    }\n}\n',
-    JavaScript: 'function main() {\n    const input = "3 5";\n    const [a, b] = input.split(" ").map(Number);\n    console.log(a + b);\n}\n\nmain();\n',
+    JavaScript: 'function main() {\n    const input = require("fs").readFileSync(0, "utf8").trim();\n    const [a, b] = input.split(/\\s+/).map(Number);\n    console.log(a + b);\n}\n\nmain();\n',
     C: '#include <stdio.h>\n\nint main() {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    printf("%d\\n", a + b);\n    return 0;\n}\n',
   },
 }
@@ -55,30 +55,40 @@ export default function Exercise() {
 
   const handleRun = async () => {
     setRunning(true)
-    setOutput('Executando...\n')
+    setOutput('Executando os testes...\n')
     setTestResults(null)
     try {
-      const { data } = await api.post('/code/run', {
+      const { data } = await api.post('/code/test', {
         language,
         code,
-        input: '3 5',
+        mode: 'stdin',
+        function_name: 'main',
+        test_cases: EXERCISE.examples.map((ex) => ({
+          input: ex.input,
+          expected_output: ex.output,
+        })),
       })
-      const combined = data.error
-        ? `${data.output}\nERRO:\n${data.error}\n\nProcesso finalizado com código ${data.exit_code}.`
-        : `${data.output}\nProcesso finalizado com código ${data.exit_code}.`
-      setOutput(`Entrada: 3 5\n${combined}`)
-
-      const expected = '8'
-      const received = data.output.trim()
-      const passed = received === expected && data.exit_code === 0
+      const results = data.results || []
+      const allPassed = results.length > 0 && results.every((r) => r.passed)
+      const first = results[0]
+      setOutput(
+        first
+          ? `Teste 1 (entrada oculta)\nEsperado: ${first.expected}\nRecebido: ${first.received || '(vazio)'}` +
+              (first.error ? `\n\nERRO:\n${first.error}` : '')
+          : 'Nenhum teste executado.',
+      )
       setTestResults({
-        passed,
-        message: passed ? 'Todos os testes passaram! +50 XP' : 'Saída incorreta. Verifique sua lógica.',
-        tests: [
-          { name: 'Teste 1', input: '3 5', expected: '8', received, passed: received === '8' },
-          { name: 'Teste 2', input: '10 -2', expected: '8', received, passed: received === '8' },
-          { name: 'Teste 3', input: '0 0', expected: '0', received, passed: received === '0' },
-        ],
+        passed: allPassed,
+        message: allPassed
+          ? `Todos os ${results.length} testes passaram! +${EXERCISE.xp} XP`
+          : `${data.passed} de ${data.total} testes passaram. A entrada de cada teste é injetada automaticamente: não fixe valores no código.`,
+        tests: results.map((r) => ({
+          name: `Teste ${r.index + 1}`,
+          expected: r.expected,
+          received: r.received,
+          passed: r.passed,
+          error: r.error,
+        })),
       })
     } catch (err) {
       setOutput(`Erro ao executar: ${getErrorMessage(err)}`)
@@ -135,7 +145,7 @@ export default function Exercise() {
                         <pre className="mt-1 text-xs text-neon-green">{ex.output}</pre>
                       </div>
                       <div>
-                        <span className="text-[9px] font-bold uppercase text-slate-500 light:text-slate-500">Explicacao</span>
+                        <span className="text-[9px] font-bold uppercase text-slate-500 light:text-slate-500">Explicação</span>
                         <pre className="mt-1 text-xs text-slate-400 light:text-slate-600">{ex.explanation}</pre>
                       </div>
                     </div>
@@ -224,7 +234,7 @@ export default function Exercise() {
                 SAÍDA
               </h2>
               <pre className="min-h-[80px] overflow-auto bg-panel-dark light:bg-slate-100 p-3 text-xs text-slate-300 light:text-slate-700">
-                {output || 'Aguardando execucao...'}
+                {output || 'Aguardando execução...'}
               </pre>
 
               {testResults && (
@@ -239,18 +249,21 @@ export default function Exercise() {
 
                   <div className="mt-4 space-y-2">
                     {testResults.tests.map((test, i) => (
-                      <div key={i} className="flex items-center gap-3 border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-2">
-                        <span className={`h-2 w-2 shrink-0 ${test.passed ? 'bg-neon-green' : 'bg-rose-500'}`} />
-                        <span className="pixel-font text-[8px] text-slate-400 light:text-slate-600">{test.name}</span>
-                        <span className="text-[10px] text-slate-500 light:text-slate-500">
-                          Entrada: <span className="text-neon-cyan">{test.input}</span>
-                        </span>
-                        <span className="text-[10px] text-slate-500 light:text-slate-500">
-                          Esperado: <span className="text-neon-green">{test.expected}</span>
-                        </span>
-                        <span className="text-[10px] text-slate-500 light:text-slate-500">
-                          Recebido: <span className={test.passed ? 'text-neon-green' : 'text-rose-400 light:text-rose-600'}>{test.received}</span>
-                        </span>
+                      <div key={i} className="border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-2">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span className={`h-2 w-2 shrink-0 ${test.passed ? 'bg-neon-green' : 'bg-rose-500'}`} />
+                          <span className="pixel-font text-[8px] text-slate-400 light:text-slate-600">{test.name}</span>
+                          <span className="pixel-font text-[7px] text-slate-500 light:text-slate-500">ENTRADA OCULTA</span>
+                          <span className="text-[10px] text-slate-500 light:text-slate-500">
+                            Esperado: <span className="text-neon-green">{test.expected}</span>
+                          </span>
+                          <span className="text-[10px] text-slate-500 light:text-slate-500">
+                            Recebido: <span className={test.passed ? 'text-neon-green' : 'text-rose-400 light:text-rose-600'}>{test.received || '(vazio)'}</span>
+                          </span>
+                        </div>
+                        {!test.passed && test.error && (
+                          <pre className="mt-2 overflow-x-auto whitespace-pre-wrap border-2 border-rose-500/30 bg-panel light:bg-slate-200 p-2 text-[10px] text-rose-300 light:text-rose-600">{test.error}</pre>
+                        )}
                       </div>
                     ))}
                   </div>
