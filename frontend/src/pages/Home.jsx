@@ -137,6 +137,45 @@ const lessonTypes = [
   { tag: 'P', label: 'PRÁTICA', color: 'border-neon-purple/60 text-neon-purple', text: 'Escreva código e rode os testes.' },
 ]
 
+const exerciseTypes = [
+  {
+    tag: 'C',
+    label: 'CÓDIGO',
+    color: 'border-neon-cyan/60 text-neon-cyan',
+    icon: 'M4 2h2v2H4zM3 4h2v2H3zM2 6h2v2H2zM3 8h2v2H3zM4 10h2v2H4zM8 2h2v2H8zM9 4h2v2H9zM10 6h2v2h-2zM9 8h2v2H9zM8 10h2v2H8z',
+    steps: [
+      'Leia o enunciado e os casos de teste com entrada e saída esperada.',
+      'Escolha a linguagem (Python, Java, JavaScript ou C) e escreva no editor.',
+      'Use EXECUTAR para testar e ENVIAR SOLUÇÃO para valer.',
+    ],
+    pass: 'Passa quando a saída do seu código bate com todos os casos de teste.',
+  },
+  {
+    tag: 'Q',
+    label: 'QUIZ',
+    color: 'border-neon-yellow/60 text-neon-yellow',
+    icon: 'M4 1h4v2H4zM3 3h2v2H3zM7 3h2v2H7zM7 5h2v2H7zM6 7h2v2H6zM6 10h2v2H6z',
+    steps: [
+      'Cada pergunta tem alternativas A, B, C e D.',
+      'Marque uma opção por pergunta e envie todas de uma vez.',
+      'O gabarito aparece na hora, com o seu acerto em verde e o erro em vermelho.',
+    ],
+    pass: 'Passa quando você acerta todas as perguntas. Se errar, use TENTAR NOVAMENTE.',
+  },
+  {
+    tag: 'B',
+    label: 'BLOCOS',
+    color: 'border-neon-pink/60 text-neon-pink',
+    icon: 'M1 1h4v4H1zM7 1h4v4H7zM1 7h4v4H1zM7 7h4v4H7z',
+    steps: [
+      'Compare o enunciado com a saída esperada mostrada na tela.',
+      'Clique nos blocos disponíveis para empilhá-los na ordem certa.',
+      'Preencha o valor do próximo bloco quando o bloco pedir um texto ou número.',
+    ],
+    pass: 'Passa quando a montagem executada reproduz exatamente a saída esperada.',
+  },
+]
+
 export default function Home() {
   const { isDark } = useTheme()
   const { isAuthenticated } = useAuth()
@@ -341,6 +380,52 @@ export default function Home() {
             <p className="mt-6 text-center text-xs text-slate-500 light:text-slate-600">
               Dica: use o botão VOLTAR no topo de qualquer tela para retornar sem perder o progresso.
             </p>
+          </div>
+
+          <div className="mt-10 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
+            <h3 className="pixel-font text-center text-[11px] text-neon-pink [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+              OS 3 TIPOS DE EXERCÍCIO
+            </h3>
+            <p className="mx-auto mt-3 max-w-2xl text-center text-xs text-slate-400 light:text-slate-600">
+              Dentro de uma sala, o professor publica exercícios em três formatos. Todos valem XP e
+              contam no ranking da turma.
+            </p>
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+              {exerciseTypes.map((e) => (
+                <div key={e.label} className={`flex flex-col border-4 ${e.color} bg-panel-dark light:bg-slate-100 p-4 shadow-[4px_4px_0_0_rgba(0,0,0,0.6)]`}>
+                  <div className="flex items-center gap-2">
+                    <span className={`pixel-font flex h-7 w-7 items-center justify-center border-2 ${e.color} text-[10px]`}>
+                      {e.tag}
+                    </span>
+                    <span className={`pixel-font text-[9px] ${e.color.split(' ')[1]}`}>{e.label}</span>
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 12 12"
+                      shapeRendering="crispEdges"
+                      aria-hidden
+                      className={`ml-auto ${e.color.split(' ')[1]}`}
+                    >
+                      <path d={e.icon} fill="currentColor" />
+                    </svg>
+                  </div>
+                  <ol className="mt-4 flex-1 space-y-2">
+                    {e.steps.map((s, i) => (
+                      <li key={s} className="flex gap-2 text-xs leading-relaxed text-slate-400 light:text-slate-600">
+                        <span className={`pixel-font shrink-0 text-[8px] ${e.color.split(' ')[1]}`}>
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <span>{s}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="mt-4 border-t-2 border-slate-700 light:border-slate-300 pt-3 text-xs leading-relaxed text-slate-300 light:text-slate-700">
+                    <span className={`pixel-font mr-1 text-[8px] ${e.color.split(' ')[1]}`}>COMO PASSAR:</span>
+                    {e.pass}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="mt-8 text-center">
