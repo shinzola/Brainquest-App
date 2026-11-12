@@ -49,6 +49,7 @@ export default function ResolverExercicio() {
   const [language, setLanguage] = useState('Python')
   const [code, setCode] = useState('')
   const [runResult, setRunResult] = useState(null)
+  const [testResults, setTestResults] = useState(null)
   const [runLoading, setRunLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [solved, setSolved] = useState(false)
@@ -69,18 +70,28 @@ export default function ResolverExercicio() {
     setLoading(true)
     setError('')
     try {
-      const [{ data }, templRes] = await Promise.all([
-        api.get(`/classrooms/${salaId}/exercises/${exerciseId}`),
-        api.get('/code/templates').catch(() => ({ data: {} })),
-      ])
+      const { data } = await api.get(`/classrooms/${salaId}/exercises/${exerciseId}`)
       setExercise(data)
-      setTemplates(templRes.data || {})
       if (data.type === 'code') {
         const langs =
           Array.isArray(data.content?.languages) && data.content.languages.length
             ? data.content.languages
             : [data.language || 'Python']
         const first = langs[0]
+        const content = data.content || {}
+        const isFunction = content.mode === 'function'
+        const templRes = await api
+          .get('/code/templates', {
+            params: isFunction
+              ? {
+                  mode: 'function',
+                  function_name: content.function_name || '',
+                  params: (content.params || []).join(','),
+                }
+              : { mode: 'stdin' },
+          })
+          .catch(() => ({ data: {} }))
+        setTemplates(templRes.data || {})
         setLanguage(first)
         setCode((templRes.data && templRes.data[first]) || '')
       }
@@ -120,21 +131,29 @@ export default function ResolverExercicio() {
     setLanguage(lang)
     setCode(templates[lang] || '')
     setRunResult(null)
+    setTestResults(null)
     setFeedback(null)
   }
 
   const handleRunCode = async () => {
     setRunLoading(true)
     setRunResult(null)
+    setTestResults(null)
     setError('')
     try {
-      const firstCase = exercise.content?.test_cases?.[0]
-      const { data } = await api.post('/code/run', {
+      const content = exercise.content || {}
+      const { data } = await api.post('/code/test', {
         language,
         code,
-        input: firstCase?.input || '',
+        mode: content.mode === 'function' ? 'function' : 'stdin',
+        function_name: content.function_name || 'main',
+        test_cases: (content.test_cases || []).map((tc) => ({
+          args: tc.args || [],
+          input: tc.input || '',
+          expected_output: tc.expected_output || '',
+        })),
       })
-      setRunResult(data)
+      setTestResults(data)
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -311,13 +330,26 @@ export default function ResolverExercicio() {
                   </h3>
                   <p className="text-sm text-slate-200 light:text-slate-800">{exercise.content?.statement}</p>
                   <div className="mt-4">
+                    {exercise.content?.mode === 'function' && (
+                      <p className="mb-2 text-xs text-slate-300 light:text-slate-700">
+                        Escreva a função{' '}
+                        <code className="border-2 border-neon-cyan/40 bg-panel-dark light:bg-slate-100 px-1.5 py-0.5 font-mono text-neon-cyan">
+                          {exercise.content?.function_name}({(exercise.content?.params || []).join(', ')})
+                        </code>{' '}
+                        e devolva o resultado com return.
+                      </p>
+                    )}
                     <span className="pixel-font text-[8px] text-neon-yellow">CASOS DE TESTE:</span>
                     <div className="mt-2 space-y-2">
                       {(exercise.content?.test_cases || []).map((tc, idx) => (
                         <div key={idx} className="border-4 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3">
                           <div className="pixel-font mb-1 text-[7px] text-slate-500 light:text-slate-500">
                             TESTE {idx + 1}
-                            {tc.input ? ` — ENTRADA: ${tc.input}` : ''}
+                            {Array.isArray(tc.args) && tc.args.length
+                              ? ` — ARGUMENTOS: ${tc.args.join(', ')}`
+                              : tc.input
+                              ? ` — ENTRADA: ${tc.input}`
+                              : ''}
                           </div>
                           <pre className="text-sm text-neon-green overflow-x-auto">{tc.expected_output}</pre>
                         </div>
@@ -328,7 +360,7 @@ export default function ResolverExercicio() {
 
                 <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
                   <h3 className="pixel-font mb-3 text-[10px] text-neon-purple [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-                    SEU CODIGO
+                    SEU CÓDIGO
                   </h3>
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     <span className="pixel-font text-[8px] text-slate-400 light:text-slate-600">LINGUAGEM:</span>
@@ -365,7 +397,7 @@ export default function ResolverExercicio() {
                       disabled={runLoading}
                       className="pixel-font border-4 border-neon-cyan/70 bg-neon-cyan px-6 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
                     >
-                      {runLoading ? 'Executando...' : 'Executar'}
+                      {runLoading ? 'Testando...' : 'Rodar testes'}
                     </button>
                     <button
                       type="button"
@@ -378,15 +410,31 @@ export default function ResolverExercicio() {
                   </div>
                 </div>
 
-                {runResult && (
+                {testResults && (
                   <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
                     <h3 className="pixel-font mb-3 text-[10px] text-neon-cyan [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-                      EXECUCAO
+                      TESTES: {testResults.passed} DE {testResults.total} PASSARAM
                     </h3>
-                    {runResult.error && (
-                      <pre className="mb-3 border-4 border-rose-500/30 bg-panel-dark light:bg-slate-100 p-3 text-xs text-rose-300 light:text-rose-600 overflow-x-auto">{runResult.error}</pre>
-                    )}
-                    <pre className="border-4 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3 text-sm text-neon-green overflow-x-auto">{runResult.output || '(sem saída)'}</pre>
+                    <div className="space-y-2">
+                      {(testResults.results || []).map((r) => (
+                        <div
+                          key={r.index}
+                          className={`border-4 p-3 ${r.passed ? 'border-neon-green/60 bg-neon-green/10' : 'border-rose-500/60 bg-rose-500/10'}`}
+                        >
+                          <p className={`pixel-font text-[8px] ${r.passed ? 'text-neon-green' : 'text-rose-400 light:text-rose-600'}`}>
+                            TESTE {r.index + 1}: {r.passed ? 'PASSOU' : 'FALHOU'}
+                          </p>
+                          <p className="mt-2 text-xs text-slate-300 light:text-slate-700">
+                            esperado: <span className="font-mono text-neon-green">{r.expected || '(vazio)'}</span>
+                            {' · '}
+                            recebido: <span className="font-mono text-neon-yellow">{r.received || '(vazio)'}</span>
+                          </p>
+                          {!r.passed && r.error && (
+                            <pre className="mt-2 overflow-x-auto whitespace-pre-wrap border-2 border-rose-500/30 bg-panel-dark light:bg-slate-100 p-2 text-[11px] text-rose-300 light:text-rose-600">{r.error}</pre>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
 
@@ -476,7 +524,7 @@ export default function ResolverExercicio() {
                   </h3>
                   <p className="text-sm text-slate-200 light:text-slate-800">{exercise.content?.statement}</p>
                   <div className="mt-4">
-                    <span className="pixel-font text-[8px] text-neon-yellow">SAIDA ESPERADA:</span>
+                    <span className="pixel-font text-[8px] text-neon-yellow">SAÍDA ESPERADA:</span>
                     <pre className="mt-2 border-4 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3 text-sm text-neon-green overflow-x-auto">
 {exercise.content?.expected_output}
                     </pre>
@@ -485,7 +533,7 @@ export default function ResolverExercicio() {
 
                 <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
                   <h3 className="pixel-font mb-4 text-[10px] text-neon-green [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-                    BLOCOS DISPONIVEIS
+                    BLOCOS DISPONÍVEIS
                   </h3>
                   <div className="mb-4 flex flex-wrap gap-2">
                     {(exercise.content?.available_blocks || []).map((blockType) => {

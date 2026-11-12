@@ -143,7 +143,7 @@ export default function MyProfile() {
   }, [])
 
   const statCards = [
-    { label: 'Nivel', value: user?.level ?? 1 },
+    { label: 'Nível', value: user?.level ?? 1 },
     { label: 'XP', value: user?.xp ?? 0 },
     { label: 'Sequência', value: `${user?.streak_days ?? 0} dias` },
   ]
@@ -206,7 +206,7 @@ export default function MyProfile() {
               )}
               <div>
                 <div className="pixel-font text-[10px] text-neon-cyan">{user?.username ?? 'Usuário'}</div>
-                <div className="mt-1 text-[9px] text-slate-500 light:text-slate-500">Nivel {user?.level ?? 1}</div>
+                <div className="mt-1 text-[9px] text-slate-500 light:text-slate-500">Nível {user?.level ?? 1}</div>
               </div>
             </div>
           </div>

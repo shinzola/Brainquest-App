@@ -89,7 +89,7 @@ export default function Salas() {
   }
 
   const handleDelete = async (salaId) => {
-    if (!confirm('Tem certeza que deseja excluir esta sala? Todos os exercícios serao removidos.')) return
+    if (!confirm('Tem certeza que deseja excluir esta sala? Todos os exercícios serão removidos.')) return
     try {
       await api.delete(`/classrooms/${salaId}`)
       await fetchSalas()

@@ -78,7 +78,7 @@ export default function Tracks() {
                 TRILHAS DE APRENDIZADO
               </h1>
               <p className="text-sm text-slate-400 light:text-slate-600">
-                Siga o caminho da lógica de programacao do zero ao avancado, no seu ritmo.
+                Siga o caminho da lógica de programação do zero ao avancado, no seu ritmo.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -152,7 +152,7 @@ export default function Tracks() {
                           <p className={`mt-2 text-xs ${isLocked ? 'text-slate-600 light:text-slate-400' : 'text-slate-400 light:text-slate-600'}`}>
                             {isLocked
                               ? 'Conclua a trilha anterior para desbloquear.'
-                              : `${track.lessons_count} lições disponiveis.`}
+                              : `${track.lessons_count} lições disponíveis.`}
                           </p>
                         </div>
                         <span className={`pixel-font shrink-0 border-2 px-2 py-1 text-[7px] ${DIFF_COLORS[track.difficulty] || track.difficulty}`}>
@@ -212,7 +212,7 @@ export default function Tracks() {
               <div className="space-y-4">
                 <div>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-400 light:text-slate-600">Nivel</span>
+                    <span className="text-slate-400 light:text-slate-600">Nível</span>
                     <span className="pixel-font text-neon-cyan">{level}</span>
                   </div>
                 </div>
@@ -266,7 +266,7 @@ export default function Tracks() {
               <div className="space-y-3">
                 <div className="flex items-center gap-3 border-2 border-neon-cyan/40 bg-slate-800 light:bg-slate-200 px-3 py-2">
                   <span className="pixel-font text-[9px] text-neon-cyan">LV.{level}</span>
-                  <span className="text-[10px] text-slate-300 light:text-slate-700">Nivel alcancado</span>
+                  <span className="text-[10px] text-slate-300 light:text-slate-700">Nível alcancado</span>
                 </div>
                 <div className={`flex items-center gap-3 border-2 px-3 py-2 ${streak >= 3 ? 'border-neon-pink/40 bg-slate-800 light:bg-slate-200' : 'border-slate-700 light:border-slate-300 bg-slate-900/50 light:bg-slate-200/50'}`}>
                   <span className={`pixel-font text-[9px] ${streak >= 3 ? 'text-neon-pink' : 'text-slate-600 light:text-slate-400'}`}>STREAK</span>

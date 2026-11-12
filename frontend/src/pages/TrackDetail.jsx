@@ -10,10 +10,10 @@ import api from '../api/client.js'
 import { getErrorMessage } from '../api/client.js'
 
 const BLOCK_TYPES = {
-  print: { label: 'PRINT', color: 'border-neon-cyan/70 bg-neon-cyan/15 text-neon-cyan', params: [{ name: 'value', label: 'Texto', placeholder: 'Ex: Ola, {nome}!', type: 'text', default: '' }], help: 'Mostra um texto na tela. Use {nome_variavel} para inserir o valor de uma variável.' },
-  variable: { label: 'VAR', color: 'border-neon-purple/70 bg-neon-purple/15 text-neon-purple', params: [{ name: 'name', label: 'Nome', placeholder: 'Ex: idade', type: 'text', default: '' }, { name: 'value', label: 'Valor', placeholder: 'Ex: 10', type: 'text', default: '' }], help: 'Cria uma variável com um nome e um valor (texto ou número).' },
-  if: { label: 'SE', color: 'border-neon-yellow/70 bg-neon-yellow/15 text-neon-yellow', params: [{ name: 'variable', label: 'Variável', placeholder: 'Ex: senha', type: 'text', default: '' }, { name: 'operator', label: 'Operador', type: 'operator', default: '==' }, { name: 'compareValue', label: 'Comparar com', placeholder: 'Ex: ABRIR', type: 'text', default: '' }], help: 'Testa uma condicao. Se verdadeira, executa o PROXIMO bloco. Se falsa, pula.' },
-  loop: { label: 'LOOP', color: 'border-neon-pink/70 bg-neon-pink/15 text-neon-pink', params: [{ name: 'count', label: 'Vezes', placeholder: 'Ex: 5', type: 'text', default: '' }], help: 'Repete o PROXIMO bloco N vezes. O bloco abaixo sera executado repetidamente.' },
+  print: { label: 'PRINT', color: 'border-neon-cyan/70 bg-neon-cyan/15 text-neon-cyan', params: [{ name: 'value', label: 'Texto', placeholder: 'Ex: Olá, {nome}!', type: 'text', default: '' }], help: 'Mostra um texto na tela. Use {nome_variavel} para inserir o valor de uma variável.' },
+  variable: { label: 'VAR', color: 'border-neon-purple/70 bg-neon-purple/15 text-neon-purple', params: [{ name: 'name', label: 'Nome', placeholder: 'Ex: idade', type: 'text', default: '' }, { name: 'value', label: 'Valor', placeholder: 'Ex: 10', type: 'text', default: '' }], help: 'Cria uma variável com um nome é um valor (texto ou número).' },
+  if: { label: 'SE', color: 'border-neon-yellow/70 bg-neon-yellow/15 text-neon-yellow', params: [{ name: 'variable', label: 'Variável', placeholder: 'Ex: senha', type: 'text', default: '' }, { name: 'operator', label: 'Operador', type: 'operator', default: '==' }, { name: 'compareValue', label: 'Comparar com', placeholder: 'Ex: ABRIR', type: 'text', default: '' }], help: 'Testa uma condição. Se verdadeira, executa o PRÓXIMO bloco. Se falsa, pula.' },
+  loop: { label: 'LOOP', color: 'border-neon-pink/70 bg-neon-pink/15 text-neon-pink', params: [{ name: 'count', label: 'Vezes', placeholder: 'Ex: 5', type: 'text', default: '' }], help: 'Repete o PRÓXIMO bloco N vezes. O bloco abaixo será executado repetidamente.' },
   input: { label: 'LER', color: 'border-emerald-400/70 bg-emerald-400/15 text-emerald-300', params: [{ name: 'var', label: 'Nome', placeholder: 'Ex: nome', type: 'text', default: '' }], help: 'Le uma linha da entrada de teste e guarda em uma variável.' },
 }
 
@@ -404,7 +404,7 @@ export default function TrackDetail() {
       const result = executeBlocks(workspace, lesson.challenge.testInput)
       setBlockOutput(result || 'Sem saída')
       const passed = result.trim() === lesson.challenge.expectedOutput.trim()
-      setBlockResult({ passed, message: passed ? 'Sucesso! Os blocos estao corretos.' : 'Saída incorreta. Tente novamente.', expected: lesson.challenge.expectedOutput, received: result })
+      setBlockResult({ passed, message: passed ? 'Sucesso! Os blocos estão corretos.' : 'Saída incorreta. Tente novamente.', expected: lesson.challenge.expectedOutput, received: result })
       setBlockRunning(false)
     }, 600)
   }
@@ -500,7 +500,7 @@ export default function TrackDetail() {
               lesson.type === 'interactive' ? 'border-neon-pink/60 text-neon-pink' :
               'border-neon-purple/60 text-neon-purple'
             }`}>
-              {lesson.type === 'story' ? 'HISTORIA' : lesson.type === 'quiz' ? 'QUIZ' : lesson.type === 'interactive' ? 'BLOCOS' : 'PRATICA'}
+              {lesson.type === 'story' ? 'HISTORIA' : lesson.type === 'quiz' ? 'QUIZ' : lesson.type === 'interactive' ? 'BLOCOS' : 'PRÁTICA'}
             </span>
             <h2 className="pixel-font text-[12px] text-white light:text-slate-900 [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">{lesson.title}</h2>
           </div>
@@ -808,26 +808,26 @@ export default function TrackDetail() {
           {lesson.type === 'practice' && (
             <div className="space-y-6">
               <div className="border-4 border-neon-purple/30 bg-panel-dark light:bg-slate-100 p-4">
-                <h3 className="pixel-font mb-2 text-[10px] text-neon-purple [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">MISSAO</h3>
+                <h3 className="pixel-font mb-2 text-[10px] text-neon-purple [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">MISSÃO</h3>
                 <p className="text-sm text-slate-300 light:text-slate-700">{lesson.description}</p>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <button type="button" onClick={() => { sessionStorage.setItem(`bq_practice_${trackId}`, '1'); setPracticeAttempted(true); navigate(lesson.exerciseRoute) }}
                   className="pixel-font border-4 border-neon-cyan/60 bg-panel-dark light:bg-slate-100 px-4 py-6 text-center text-[10px] text-neon-cyan shadow-[4px_4px_0_0_rgba(0,0,0,0.6)] hover:bg-neon-cyan hover:text-slate-950 active:translate-y-[2px]">
-                  EXERCICIO DE CODIGO
+                  EXERCÍCIO DE CÓDIGO
                   <p className="mt-2 text-[7px] opacity-70">Escreva na sua linguagem</p>
                 </button>
                 {lesson.blockRoute && (
                   <button type="button" onClick={() => { sessionStorage.setItem(`bq_practice_${trackId}`, '1'); setPracticeAttempted(true); navigate(lesson.blockRoute) }}
                     className="pixel-font border-4 border-neon-pink/60 bg-panel-dark light:bg-slate-100 px-4 py-6 text-center text-[10px] text-neon-pink shadow-[4px_4px_0_0_rgba(0,0,0,0.6)] hover:bg-neon-pink hover:text-slate-950 active:translate-y-[2px]">
-                    EXERCICIO DE BLOCOS
+                    EXERCÍCIO DE BLOCOS
                     <p className="mt-2 text-[7px] opacity-70">Interligue comandos visuais</p>
                   </button>
                 )}
               </div>
               {!practiceAttempted && (
                 <p className="pixel-font text-[7px] text-slate-500 light:text-slate-600">
-                  Abra pelo menos um dos exercícios acima antes de concluir a missao.
+                  Abra pelo menos um dos exercícios acima antes de concluir a missão.
                 </p>
               )}
             </div>
@@ -842,7 +842,7 @@ export default function TrackDetail() {
                 : lesson.type === 'interactive'
                 ? 'LEIA ATENTAMENTE: você ainda não acertou o desafio de blocos. Monte os blocos, clique em EXECUTAR e acerte a saída esperada antes de avançar.'
                 : lesson.type === 'practice'
-                ? 'LEIA ATENTAMENTE: abra pelo menos um dos exercícios da missao (código ou blocos) antes de concluir.'
+                ? 'LEIA ATENTAMENTE: abra pelo menos um dos exercícios da missão (código ou blocos) antes de concluir.'
                 : 'Conclua a atividade para avançar.'}
             </p>
           </div>
@@ -858,7 +858,7 @@ export default function TrackDetail() {
             <button type="button" onClick={handleNext} disabled={!canCompleteLesson(lesson)}
               title={canCompleteLesson(lesson) ? '' : 'Conclua a atividade corretamente para avançar'}
               className="pixel-font border-4 border-neon-purple/70 bg-neon-purple px-4 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] hover:brightness-110 active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100 disabled:active:translate-y-0">
-              PROXIMO
+              PRÓXIMO
             </button>
           ) : (
             <button type="button" onClick={() => { if (canCompleteLesson(lesson)) { completeLesson(lesson.id); navigate('/trilhas') } else { handleNext() } }}

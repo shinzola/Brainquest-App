@@ -131,7 +131,7 @@ export default function SalaDetail() {
           <div className="lg:col-span-2">
             <div className="mb-4 flex items-center justify-between gap-4">
               <h2 className="pixel-font text-[11px] text-neon-purple [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-                EXERCICIOS
+                EXERCÍCIOS
               </h2>
               {isTeacher && (
                 <button

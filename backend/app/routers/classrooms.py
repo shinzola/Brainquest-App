@@ -9,7 +9,8 @@ from app.database import get_db
 from app.models.classroom import Classroom, ClassroomMember, Exercise, Submission
 from app.models.user import Profile, User
 from app.routers.auth import get_current_user
-from app.routers.code import run_c, run_java, run_javascript, run_python
+from app.routers.code import run_c, run_function, run_java, run_javascript, run_python
+from app.core.code_harness import FUNCTION_MODE, parse_arg
 from app.core.achievements import get_equipped_title
 from app.core.xp import compute_level
 from app.schemas.classroom import (
@@ -475,6 +476,8 @@ def evaluate_submission(exercise: Exercise, answer: dict, language: str | None) 
     if exercise.type == "code":
         code = answer.get("code", "")
         lang = language or answer.get("language", "Python")
+        mode = content.get("mode", "stdin")
+        function_name = content.get("function_name") or "main"
         test_cases = content.get("test_cases", [])
         if not test_cases:
             legacy_expected = (content.get("expected_output") or "").strip()
@@ -483,18 +486,24 @@ def evaluate_submission(exercise: Exercise, answer: dict, language: str | None) 
             else:
                 return "INCORRECT", "Nenhum caso de teste definido.", ""
         runner = RUN_MAP.get(lang)
-        if not runner:
+        if mode != FUNCTION_MODE and not runner:
             return "INCORRECT", f"Linguagem não suportada: {lang}", ""
         results = []
         output_parts = []
         for i, tc in enumerate(test_cases):
-            stdin = tc.get("input", "")
-            expected = tc.get("expected_output", "").strip()
-            result = runner(code, stdin)
-            received = result.output.strip()
+            expected = (tc.get("expected_output") or "").strip()
+            if mode == FUNCTION_MODE:
+                args = [parse_arg(a) for a in (tc.get("args") or [])]
+                result = run_function(lang, code, function_name, args, None)
+            else:
+                result = runner(code, tc.get("input", ""))
+            received = (result.output or "").strip()
             passed = received == expected and result.exit_code == 0
             results.append(passed)
-            output_parts.append(f"Teste {i + 1}: {'PASS' if passed else 'FAIL'} (esperado={expected}, recebido={received})")
+            detail = f"Teste {i + 1}: {'PASS' if passed else 'FAIL'} (esperado={expected}, recebido={received})"
+            if not passed and (result.error or "").strip():
+                detail += f"\n  erro: {(result.error or '').strip().splitlines()[0][:200]}"
+            output_parts.append(detail)
         output_text = "\n".join(output_parts)
         if all(results):
             return "CORRECT", f"Todos os {len(results)} testes passaram.", output_text

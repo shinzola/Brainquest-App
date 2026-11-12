@@ -6,9 +6,15 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
+from app.core.code_harness import (
+    FUNCTION_MODE,
+    build_program,
+    function_template,
+    parse_arg,
+)
 from app.core.templates import CODE_TEMPLATES, SUPPORTED_LANGUAGES
 
 router = APIRouter(prefix="/code", tags=["Código"])
@@ -42,9 +48,47 @@ class CodeRunOut(BaseModel):
     exit_code: int
 
 
+class TestCaseIn(BaseModel):
+    args: list[str] = []
+    expected_output: str = ""
+    input: str = ""
+
+
+class CodeTestIn(BaseModel):
+    language: str
+    code: str
+    mode: str = "function"
+    function_name: str = "main"
+    test_cases: list[TestCaseIn] = []
+
+
+class TestCaseOut(BaseModel):
+    index: int
+    passed: bool
+    expected: str
+    received: str
+    error: str
+
+
+class CodeTestOut(BaseModel):
+    results: list[TestCaseOut]
+    passed: int
+    total: int
+
+
 @router.get("/templates")
-def code_templates() -> dict:
+def code_templates(
+    mode: str = Query("stdin"),
+    function_name: str = Query(""),
+    params: str = Query(""),
+) -> dict:
     """Código padrão automático de cada linguagem para exercícios de código."""
+    if mode == FUNCTION_MODE:
+        names = [p.strip() for p in params.split(",") if p.strip()]
+        return {
+            lang: function_template(lang, function_name, names)
+            for lang in SUPPORTED_LANGUAGES
+        }
     return {lang: CODE_TEMPLATES.get(lang, "") for lang in SUPPORTED_LANGUAGES}
 
 
@@ -173,6 +217,111 @@ def run_java(code: str, stdin: str, tmpdir: str | None = None) -> CodeRunOut:
     if own:
         shutil.rmtree(tmpdir, ignore_errors=True)
     return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
+
+
+def run_function(language: str, code: str, function_name: str, args: list, tmpdir: str | None = None) -> CodeRunOut:
+    """Executa a função do aluno com os argumentos do caso de teste."""
+    own = False
+    if tmpdir is None:
+        own = True
+        tmpdir = _sandboxed_dir()
+    try:
+        return _run_function_in(language, code, function_name, args, tmpdir)
+    finally:
+        if own:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+def _run_function_in(language: str, code: str, function_name: str, args: list, tmpdir: str) -> CodeRunOut:
+    program = build_program(language, code, function_name, args)
+
+    if language == "Python":
+        src = Path(tmpdir) / "main.py"
+        src.write_text(program, encoding="utf-8")
+        os.chmod(src, 0o644)
+        proc = _run_isolated(["python3", str(src)], "", timeout=10, cwd=tmpdir)
+        return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
+
+    if language == "JavaScript":
+        src = Path(tmpdir) / "main.js"
+        src.write_text(program, encoding="utf-8")
+        os.chmod(src, 0o644)
+        proc = _run_isolated(["node", str(src)], "", timeout=10, cwd=tmpdir)
+        return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
+
+    if language == "C":
+        src = Path(tmpdir) / "main.c"
+        binary = Path(tmpdir) / "main_bin"
+        src.write_text(program, encoding="utf-8")
+        os.chmod(src, 0o644)
+        compile_proc = _run_isolated(["gcc", str(src), "-o", str(binary)], "", timeout=15, cwd=tmpdir)
+        if compile_proc.returncode != 0:
+            return CodeRunOut(output="", error=compile_proc.stderr, exit_code=compile_proc.returncode)
+        proc = _run_isolated([str(binary)], "", timeout=10, cwd=tmpdir)
+        return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
+
+    if language == "Java":
+        main_src = Path(tmpdir) / "Main.java"
+        runner_src = Path(tmpdir) / "Runner.java"
+        main_src.write_text(code, encoding="utf-8")
+        runner_src.write_text(program, encoding="utf-8")
+        os.chmod(main_src, 0o644)
+        os.chmod(runner_src, 0o644)
+        compile_proc = _run_isolated(
+            ["javac", str(main_src), str(runner_src)], "", timeout=20, cwd=tmpdir
+        )
+        if compile_proc.returncode != 0:
+            return CodeRunOut(output="", error=compile_proc.stderr, exit_code=compile_proc.returncode)
+        proc = _run_isolated(["java", "Runner"], "", timeout=10, cwd=tmpdir)
+        return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
+
+    return CodeRunOut(output="", error=f"Linguagem não suportada: {language}", exit_code=1)
+
+
+RUN_MAP = {
+    "Python": run_python,
+    "JavaScript": run_javascript,
+    "Java": run_java,
+    "C": run_c,
+}
+
+
+@router.post("/test", response_model=CodeTestOut)
+def test_code(data: CodeTestIn):
+    """Roda todos os casos de teste e devolve o resultado de cada um."""
+    results: list[TestCaseOut] = []
+    tmpdir = _sandboxed_dir()
+    try:
+        for index, case in enumerate(data.test_cases):
+            expected = (case.expected_output or "").strip()
+            if data.mode == FUNCTION_MODE:
+                args = [parse_arg(a) for a in case.args]
+                run = run_function(data.language, data.code, data.function_name, args, tmpdir)
+            else:
+                runner = RUN_MAP.get(data.language)
+                if not runner:
+                    run = CodeRunOut(output="", error=f"Linguagem não suportada: {data.language}", exit_code=1)
+                else:
+                    run = runner(data.code, case.input or "", tmpdir)
+            received = (run.output or "").strip()
+            passed = received == expected and run.exit_code == 0
+            results.append(
+                TestCaseOut(
+                    index=index,
+                    passed=passed,
+                    expected=expected,
+                    received=received,
+                    error=(run.error or "").strip()[:800],
+                )
+            )
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+    return CodeTestOut(
+        results=results,
+        passed=sum(1 for r in results if r.passed),
+        total=len(results),
+    )
 
 
 @router.post("/run", response_model=CodeRunOut)

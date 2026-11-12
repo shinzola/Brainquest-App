@@ -38,7 +38,7 @@ const ICON_OPTIONS = [
 ]
 
 const CATEGORY_STYLES = {
-  exercises: { label: 'EXERCICIOS', color: 'neon-cyan', border: 'border-neon-cyan/60', bg: 'bg-neon-cyan/10', text: 'text-neon-cyan' },
+  exercises: { label: 'EXERCÍCIOS', color: 'neon-cyan', border: 'border-neon-cyan/60', bg: 'bg-neon-cyan/10', text: 'text-neon-cyan' },
   xp: { label: 'EXPERIENCIA', color: 'neon-yellow', border: 'border-neon-yellow/60', bg: 'bg-neon-yellow/10', text: 'text-neon-yellow' },
   streak: { label: 'SEQUENCIA', color: 'neon-pink', border: 'border-neon-pink/60', bg: 'bg-neon-pink/10', text: 'text-neon-pink' },
   social: { label: 'SOCIAL', color: 'neon-green', border: 'border-neon-green/60', bg: 'bg-neon-green/10', text: 'text-neon-green' },
@@ -264,7 +264,7 @@ export default function Conquistas() {
   }
 
   const handleDeleteAchievement = async (ach) => {
-    if (!confirm(`Excluir a conquista "${ach.title}"? Ela sera removida de todos os usuários.`)) return
+    if (!confirm(`Excluir a conquista "${ach.title}"? Ela será removida de todos os usuários.`)) return
     setActionMsg('')
     try {
       await api.delete(`/achievements/${ach.id}`)
@@ -360,7 +360,7 @@ export default function Conquistas() {
                 CONQUISTAS
               </h1>
               <p className="mt-2 text-sm text-slate-300 light:text-slate-700">
-                Desbloqueie titulos ao jogar e equipá-os no seu perfil.
+                Desbloqueie títulos ao jogar e equipá-los no seu perfil.
               </p>
             </div>
             <div className="flex flex-col items-end gap-2">

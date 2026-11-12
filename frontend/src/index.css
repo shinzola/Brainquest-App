@@ -49,6 +49,8 @@ body:where(.light, .light *) {
 
 .pixel-font {
   font-family: "Press Start 2P", "Courier New", monospace;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
 }
 
 @keyframes float {

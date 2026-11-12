@@ -47,7 +47,7 @@ function LessonCard({ index, lesson, onChange, onRemove }) {
           <input
             value={lesson.title || ''}
             onChange={(e) => update({ title: e.target.value })}
-            placeholder="Ex: Introducao as variaveis"
+            placeholder="Ex: Introdução as variáveis"
             className="border-2 border-slate-600 light:border-slate-300 bg-slate-900 light:bg-white px-2 py-1.5 text-[11px] text-slate-200 light:text-slate-900 placeholder-slate-500"
           />
         </label>
@@ -78,7 +78,7 @@ function LessonCard({ index, lesson, onChange, onRemove }) {
               <input
                 value={lesson.concept?.title || ''}
                 onChange={(e) => update({ concept: { ...(lesson.concept || {}), title: e.target.value } })}
-                placeholder="Ex: O que e uma variável?"
+                placeholder="Ex: O que é uma variável?"
                 className="border-2 border-slate-600 light:border-slate-300 bg-slate-900 light:bg-white px-2 py-1.5 text-[11px] text-slate-200 light:text-slate-900 placeholder-slate-500"
               />
             </label>
@@ -164,26 +164,82 @@ function LessonCard({ index, lesson, onChange, onRemove }) {
               <option>Java</option>
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-[10px] text-slate-300 light:text-slate-700">
-            Casos de teste (um por linha: entrada | saida_esperada)
-            <textarea
-              value={Array.isArray(lesson.test_cases) ? lesson.test_cases.map((tc) => `${tc.input} | ${tc.expected_output}`).join('\n') : ''}
-              onChange={(e) =>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="flex flex-col gap-1 text-[10px] text-slate-300 light:text-slate-700">
+              Nome da função
+              <input
+                value={lesson.function_name || ''}
+                onChange={(e) => update({ function_name: e.target.value })}
+                placeholder="somar"
+                className="border-2 border-slate-600 light:border-slate-300 bg-slate-900 light:bg-white px-2 py-1.5 text-[11px] text-slate-200 light:text-slate-900 placeholder-slate-500"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-[10px] text-slate-300 light:text-slate-700">
+              Parâmetros (vírgula)
+              <input
+                value={Array.isArray(lesson.params) ? lesson.params.join(', ') : (lesson.params || '')}
+                onChange={(e) => update({ params: e.target.value.split(',').map((p) => p.trim()).filter(Boolean) })}
+                placeholder="a, b"
+                className="border-2 border-slate-600 light:border-slate-300 bg-slate-900 light:bg-white px-2 py-1.5 text-[11px] text-slate-200 light:text-slate-900 placeholder-slate-500"
+              />
+            </label>
+          </div>
+          <div className="space-y-2">
+            <span className="text-[10px] text-slate-300 light:text-slate-700">
+              Casos de teste (argumentos na ordem dos parâmetros e o retorno esperado)
+            </span>
+            {(Array.isArray(lesson.test_cases) ? lesson.test_cases : []).map((tc, ti) => (
+              <div key={ti} className="flex items-center gap-2">
+                <input
+                  value={Array.isArray(tc.args) ? tc.args.join(', ') : (tc.args ?? tc.input ?? '')}
+                  onChange={(e) =>
+                    update({
+                      test_cases: lesson.test_cases.map((item, idx) =>
+                        idx === ti
+                          ? { ...item, args: e.target.value.split(',').map((a) => a.trim()).filter(Boolean) }
+                          : item
+                      ),
+                    })
+                  }
+                  placeholder="2, 3"
+                  className="w-1/2 border-2 border-slate-600 light:border-slate-300 bg-slate-900 light:bg-white px-2 py-1.5 text-[11px] text-slate-200 light:text-slate-900 placeholder-slate-500"
+                />
+                <input
+                  value={tc.expected_output || ''}
+                  onChange={(e) =>
+                    update({
+                      test_cases: lesson.test_cases.map((item, idx) =>
+                        idx === ti ? { ...item, expected_output: e.target.value } : item
+                      ),
+                    })
+                  }
+                  placeholder="5"
+                  className="w-1/2 border-2 border-slate-600 light:border-slate-300 bg-slate-900 light:bg-white px-2 py-1.5 text-[11px] text-slate-200 light:text-slate-900 placeholder-slate-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => update({ test_cases: lesson.test_cases.filter((_, idx) => idx !== ti) })}
+                  className="pixel-font border-2 border-rose-500/50 px-2 py-1 text-[7px] text-rose-400 light:text-rose-600"
+                >
+                  X
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() =>
                 update({
-                  test_cases: e.target.value
-                    .split('\n')
-                    .filter((t) => t.includes('|'))
-                    .map((t) => {
-                      const [input, expected] = t.split('|')
-                      return { input: input.trim(), expected_output: expected.trim() }
-                    }),
+                  test_cases: [
+                    ...(Array.isArray(lesson.test_cases) ? lesson.test_cases : []),
+                    { args: [], expected_output: '' },
+                  ],
                 })
               }
-              rows={4}
-              placeholder="3 5 | 8&#10;10 2 | 12"
-              className="border-2 border-slate-600 light:border-slate-300 bg-slate-900 light:bg-white px-2 py-1.5 text-[11px] text-slate-200 light:text-slate-900 placeholder-slate-500"
-            />
-          </label>
+              className="pixel-font w-full border-2 border-dashed border-slate-600 light:border-slate-300 py-2 text-[8px] text-slate-400 light:text-slate-600 hover:border-neon-cyan/60 hover:text-neon-cyan"
+            >
+              + Adicionar caso de teste
+            </button>
+          </div>
         </div>
       )}
 

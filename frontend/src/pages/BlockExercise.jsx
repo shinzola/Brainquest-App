@@ -7,7 +7,7 @@ const BLOCK_TYPES = {
     id: 'print',
     label: 'PRINT',
     color: 'border-neon-cyan/70 bg-neon-cyan/15 text-neon-cyan',
-    params: [{ name: 'value', label: 'Texto para mostrar', placeholder: 'Ex: Ola, {nome}!', type: 'text', default: 'Ola Mundo' }],
+    params: [{ name: 'value', label: 'Texto para mostrar', placeholder: 'Ex: Olá, {nome}!', type: 'text', default: 'Ola Mundo' }],
     help: 'Mostra um texto na tela. Use {nome_variavel} para inserir o valor de uma variável.',
   },
   variable: {
@@ -29,7 +29,7 @@ const BLOCK_TYPES = {
       { name: 'operator', label: 'Operador', type: 'operator', default: '==' },
       { name: 'compareValue', label: 'Comparar com', placeholder: 'Ex: ABRIR', type: 'text', default: '' },
     ],
-    help: 'Testa uma condicao. Se verdadeira, executa o PROXIMO bloco. Se falsa, pula.',
+    help: 'Testa uma condição. Se verdadeira, executa o PRÓXIMO bloco. Se falsa, pula.',
   },
   loop: {
     id: 'loop',
@@ -38,7 +38,7 @@ const BLOCK_TYPES = {
     params: [
       { name: 'count', label: 'Quantas vezes?', placeholder: 'Ex: 5', type: 'text', default: '3' },
     ],
-    help: 'Repete o PROXIMO bloco N vezes. Coloque o bloco logo abaixo.',
+    help: 'Repete o PRÓXIMO bloco N vezes. Coloque o bloco logo abaixo.',
   },
   input: {
     id: 'input',
@@ -63,7 +63,7 @@ const EXERCISE = {
   difficulty: 'INICIANTE',
   diffColor: 'border-emerald-400 text-emerald-300',
   xp: 40,
-  description: 'Use os blocos para criar um programa que le o nome do usuário e imprime uma saudacao personalizada. O programa deve ler a entrada, armazenar em uma variável e imprimir "Ola, {nome}!" na saída.',
+  description: 'Use os blocos para criar um programa que le o nome do usuário e imprime uma saudacao personalizada. O programa deve ler a entrada, armazenar em uma variável e imprimir "Olá, {nome}!" na saída.',
   expectedOutput: 'Ola, Maria!',
   testInput: 'Maria',
   requiredBlocks: ['input', 'print'],
@@ -572,7 +572,7 @@ export default function BlockExercise() {
 
             <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-4 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
               <h2 className="pixel-font mb-3 text-[10px] text-neon-cyan [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-                SAIDA
+                SAÍDA
               </h2>
               <pre className="min-h-[80px] overflow-auto bg-panel-dark light:bg-slate-100 p-3 text-xs text-slate-300 light:text-slate-700">
                 {output || 'Aguardando execucao...'}

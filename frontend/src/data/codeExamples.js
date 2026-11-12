@@ -19,7 +19,7 @@ export const CODE_EXAMPLES = {
           java: `Scanner sc = new Scanner(System.in);\nString nome = sc.nextLine();`,
           c: `char nome[100];\nscanf("%s", nome);`,
         },
-        explain: 'Le dados do teclado e guarda na variável nome. A variável e como uma caixa com etiqueta.',
+        explain: 'Le dados do teclado e guarda na variável nome. A variável é como uma caixa com etiqueta.',
       },
       {
         label: 'PROCESSAMENTO',
@@ -29,10 +29,10 @@ export const CODE_EXAMPLES = {
           java: `String saudacao = "Ola, " + nome;`,
           c: `char saudacao[200];\nsprintf(saudacao, "Ola, %s", nome);`,
         },
-        explain: 'Junta dois textos em um só. O resultado e guardado na variável saudacao.',
+        explain: 'Junta dois textos em um só. O resultado é guardado na variável saudacao.',
       },
       {
-        label: 'SAIDA',
+        label: 'SAÍDA',
         code: {
           py: `print(saudacao)`,
           js: `console.log(saudacao);`,
@@ -55,7 +55,7 @@ export const CODE_EXAMPLES = {
           java: `boolean resultado = (5 > 3);`,
           c: `int resultado = (5 > 3);`,
         },
-        explain: '5 > 3 avalia para verdadeiro. O resultado e guardado na variável resultado.',
+        explain: '5 > 3 avalia para verdadeiro. O resultado é guardado na variável resultado.',
       },
       {
         label: 'IGUALDADE',
@@ -65,7 +65,7 @@ export const CODE_EXAMPLES = {
           java: `resultado = (10 == 5);`,
           c: `resultado = (10 == 5);`,
         },
-        explain: 'Verifica se dois valores são iguais. 10 não e 5, entao resulta em falso.',
+        explain: 'Verifica se dois valores são iguais. 10 não e 5, então resulta em falso.',
       },
       {
         label: 'DIFERENCA',
@@ -75,10 +75,10 @@ export const CODE_EXAMPLES = {
           java: `resultado = (7 != 7);`,
           c: `resultado = (7 != 7);`,
         },
-        explain: 'Verifica se são diferentes. 7 e igual a 7, entao resulta em falso.',
+        explain: 'Verifica se são diferentes. 7 é igual a 7, então resulta em falso.',
       },
       {
-        label: 'SAIDA',
+        label: 'SAÍDA',
         code: {
           py: `print(resultado)`,
           js: `console.log(resultado);`,
@@ -101,7 +101,7 @@ export const CODE_EXAMPLES = {
           java: `boolean tem_mapa = true;`,
           c: `int tem_mapa = 1;`,
         },
-        explain: 'Guarda verdadeiro ou falso. Essa variável sera testada pelo if.',
+        explain: 'Guarda verdadeiro ou falso. Essa variável será testada pelo if.',
       },
       {
         label: 'CONDICAO if',
@@ -111,7 +111,7 @@ export const CODE_EXAMPLES = {
           java: `if (tem_mapa) {`,
           c: `if (tem_mapa) {`,
         },
-        explain: 'if significa "se". Se a condicao for verdadeira, o bloco abaixo executa.',
+        explain: 'if significa "se". Se a condição for verdadeira, o bloco abaixo executa.',
       },
       {
         label: 'BLOCO if',
@@ -121,7 +121,7 @@ export const CODE_EXAMPLES = {
           java: `    System.out.println("Va pela direita");`,
           c: `    printf("Va pela direita");`,
         },
-        explain: 'O bloco de código que executa quando a condicao do if e verdadeira.',
+        explain: 'O bloco de código que executa quando a condição do if e verdadeira.',
       },
       {
         label: 'ALTERNATIVA',
@@ -141,7 +141,7 @@ export const CODE_EXAMPLES = {
           java: `    System.out.println("Va pela esquerda");`,
           c: `    printf("Va pela esquerda");`,
         },
-        explain: 'O bloco que só roda quando a condicao do if era falsa.',
+        explain: 'O bloco que só roda quando a condição do if era falsa.',
       },
     ],
   },
@@ -157,7 +157,7 @@ export const CODE_EXAMPLES = {
           java: `int nota = 8;`,
           c: `int nota = 8;`,
         },
-        explain: 'Guarda o valor que sera testado em cada condicao.',
+        explain: 'Guarda o valor que será testado em cada condição.',
       },
       {
         label: 'CONDICAO 1',
@@ -177,7 +177,7 @@ export const CODE_EXAMPLES = {
           java: `    System.out.println("Porta de Ouro");`,
           c: `    printf("Porta de Ouro");`,
         },
-        explain: 'Só executa se a condicao 1 for verdadeira.',
+        explain: 'Só executa se a condição 1 for verdadeira.',
       },
       {
         label: 'CONDICAO 2',
@@ -187,7 +187,7 @@ export const CODE_EXAMPLES = {
           java: `} else if (nota >= 7) {`,
           c: `} else if (nota >= 7) {`,
         },
-        explain: 'else if só e testado se a condicao anterior foi falsa. 8 >= 7 e verdadeiro.',
+        explain: 'else if só e testado se a condição anterior foi falsa. 8 >= 7 é verdadeiro.',
       },
       {
         label: 'BLOCO 2',
@@ -197,7 +197,7 @@ export const CODE_EXAMPLES = {
           java: `    System.out.println("Porta de Prata");`,
           c: `    printf("Porta de Prata");`,
         },
-        explain: 'Executa porque nota=8 satisfaz >= 7. As condicoes abaixo são puladas.',
+        explain: 'Executa porque nota=8 satisfaz >= 7. As condições abaixo são puladas.',
       },
       {
         label: 'CONDICAO 3',
@@ -207,7 +207,7 @@ export const CODE_EXAMPLES = {
           java: `} else if (nota >= 5) {`,
           c: `} else if (nota >= 5) {`,
         },
-        explain: 'Nunca e avaliada porque uma condicao anterior já foi verdadeira.',
+        explain: 'Nunca e avaliada porque uma condição anterior já foi verdadeira.',
       },
       {
         label: 'PADRAO',
@@ -217,7 +217,7 @@ export const CODE_EXAMPLES = {
           java: `} else {`,
           c: `} else {`,
         },
-        explain: 'Só executa se TODAS as condicoes acima forem falsas.',
+        explain: 'Só executa se TODAS as condições acima forem falsas.',
       },
     ],
   },
@@ -233,7 +233,7 @@ export const CODE_EXAMPLES = {
           java: `int andar = 1;`,
           c: `int andar = 1;`,
         },
-        explain: 'Cria um contador comecando em 1. Essa variável controla quantas vezes o laco repete.',
+        explain: 'Cria um contador começando em 1. Essa variável controla quantas vezes o laço repete.',
       },
       {
         label: 'CONDICAO',
@@ -243,7 +243,7 @@ export const CODE_EXAMPLES = {
           java: `while (andar <= 10) {`,
           c: `while (andar <= 10) {`,
         },
-        explain: 'while significa "enquanto". O bloco repete enquanto a condicao for verdadeira.',
+        explain: 'while significa "enquanto". O bloco repete enquanto a condição for verdadeira.',
       },
       {
         label: 'CORPO DO LACO',
@@ -253,7 +253,7 @@ export const CODE_EXAMPLES = {
           java: `    System.out.println("Andar " + andar);`,
           c: `    printf("Andar %d", andar);`,
         },
-        explain: 'Executa a cada repetição do laco.',
+        explain: 'Executa a cada repetição do laço.',
       },
       {
         label: 'INCREMENTO',
@@ -263,7 +263,7 @@ export const CODE_EXAMPLES = {
           java: `    andar = andar + 1;`,
           c: `    andar = andar + 1;`,
         },
-        explain: 'Aumenta andar em 1 a cada volta. Sem isso, o laco seria infinito!',
+        explain: 'Aumenta andar em 1 a cada volta. Sem isso, o laço seria infinito!',
       },
     ],
   },
@@ -279,7 +279,7 @@ export const CODE_EXAMPLES = {
           java: `for (int i = 0; i < 10; i++) {`,
           c: `for (int i = 0; i < 10; i++) {`,
         },
-        explain: 'A variável i recebe cada valor de 0 a 9. O laco repete 10 vezes.',
+        explain: 'A variável i recebe cada valor de 0 a 9. O laço repete 10 vezes.',
       },
       {
         label: 'CORPO DO LACO',
@@ -299,7 +299,7 @@ export const CODE_EXAMPLES = {
           java: ``,
           c: ``,
         },
-        explain: 'O for tem 3 partes: 1) inicialização (i=0) 2) condicao (i<10) 3) incremento (i++). Python usa range(10) que faz tudo automaticamente.',
+        explain: 'O for tem 3 partes: 1) inicialização (i=0) 2) condição (i<10) 3) incremento (i++). Python usa range(10) que faz tudo automaticamente.',
       },
     ],
   },
@@ -335,7 +335,7 @@ export const CODE_EXAMPLES = {
           java: `        break;`,
           c: `        break;`,
         },
-        explain: 'Interrompe o laco imediatamente. Não executa mais nenhuma iteracao.',
+        explain: 'Interrompe o laço imediatamente. Não executa mais nenhuma iteração.',
       },
       {
         label: 'CONDICAO DE PULO',
@@ -355,7 +355,7 @@ export const CODE_EXAMPLES = {
           java: `        continue;`,
           c: `        continue;`,
         },
-        explain: 'Pula apenas esta iteracao. O laco continua com o próximo valor de i.',
+        explain: 'Pula apenas esta iteração. O laço continua com o próximo valor de i.',
       },
       {
         label: 'CORPO',
@@ -370,18 +370,18 @@ export const CODE_EXAMPLES = {
     ],
   },
 
-  'funcoes-1': {
-    title: 'Anatomia de uma Funcao',
+  'funções-1': {
+    title: 'Anatomia de uma Função',
     lines: [
       {
-        label: 'CABECA DA FUNCAO',
+        label: 'CABECA DA FUNÇÃO',
         code: {
           py: `def forjar_espada(material, temperatura):`,
           js: `function forjarEspada(material, temperatura) {`,
           java: `String forjarEspada(String material, int temperatura) {`,
           c: `char* forjarEspada(char* material, int temperatura) {`,
         },
-        explain: 'Cria a funcao. O nome e forjarEspada. Entre parenteses estao os parametros (entradas).',
+        explain: 'Cria a função. O nome é forjarEspada. Entre parênteses estão os parâmetros (entradas).',
       },
       {
         label: 'CORPO',
@@ -391,7 +391,7 @@ export const CODE_EXAMPLES = {
           java: `    if (temperatura > 1000) {`,
           c: `    if (temperatura > 1000) {`,
         },
-        explain: 'O código dentro da funcao e executado quando ela e chamada.',
+        explain: 'O código dentro da função é executado quando ela é chamada.',
       },
       {
         label: 'RETORNO',
@@ -401,7 +401,7 @@ export const CODE_EXAMPLES = {
           java: `        return material + " forjada";`,
           c: `        return strcat(material, " forjada");`,
         },
-        explain: 'return devolve o resultado e encerra a funcao. Quem chamou recebe esse valor.',
+        explain: 'return devolve o resultado e encerra a função. Quem chamou recebe esse valor.',
       },
       {
         label: 'RETORNO ALTERNATIVO',
@@ -421,13 +421,13 @@ export const CODE_EXAMPLES = {
           java: `String espada = forjarEspada("ferro", 1200);`,
           c: `char* espada = forjarEspada("ferro", 1200);`,
         },
-        explain: 'Chama a funcao passando argumentos. O resultado e guardado em espada.',
+        explain: 'Chama a função passando argumentos. O resultado é guardado em espada.',
       },
     ],
   },
 
-  'funcoes-3': {
-    title: 'Parametros x Argumentos x Retorno',
+  'funções-3': {
+    title: 'Parâmetros x Argumentos x Retorno',
     lines: [
       {
         label: 'PARAMETROS',
@@ -437,7 +437,7 @@ export const CODE_EXAMPLES = {
           java: `String criarPocao(String agua, String erva) {`,
           c: `char* criarPocao(char* agua, char* erva) {`,
         },
-        explain: 'agua e erva são parametros: espacos reservados para valores que serao passados.',
+        explain: 'água e erva são parâmetros: espaços reservados para valores que serão passados.',
       },
       {
         label: 'PROCESSAMENTO',
@@ -447,7 +447,7 @@ export const CODE_EXAMPLES = {
           java: `    String mistura = agua + " + " + erva;`,
           c: `    char mistura[200];\n    sprintf(mistura, "%s + %s", agua, erva);`,
         },
-        explain: 'Usa os parametros como variaveis dentro da funcao.',
+        explain: 'Usa os parâmetros como variáveis dentro da função.',
       },
       {
         label: 'RETORNO',
@@ -457,7 +457,7 @@ export const CODE_EXAMPLES = {
           java: `    return mistura;`,
           c: `    return mistura;`,
         },
-        explain: 'Devolve o resultado. Sem return, a funcao executa mas não entrega nada.',
+        explain: 'Devolve o resultado. Sem return, a função executa mas não entrega nada.',
       },
       {
         label: 'ARGUMENTOS',
@@ -467,7 +467,7 @@ export const CODE_EXAMPLES = {
           java: `String pocao = criarPocao("agua pura", "erva magica");`,
           c: `char* pocao = criarPocao("agua pura", "erva magica");`,
         },
-        explain: 'Os valores passados são argumentos: os valores reais dados aos parametros.',
+        explain: 'Os valores passados são argumentos: os valores reais dados aos parâmetros.',
       },
       {
         label: 'USO DO RETORNO',
@@ -477,12 +477,12 @@ export const CODE_EXAMPLES = {
           java: `System.out.println(pocao);`,
           c: `printf("%s", pocao);`,
         },
-        explain: 'Mostra o valor que a funcao retornou.',
+        explain: 'Mostra o valor que a função retornou.',
       },
     ],
   },
 
-  'funcoes-5': {
+  'funções-5': {
     title: 'Escopo Local x Global',
     lines: [
       {
@@ -493,7 +493,7 @@ export const CODE_EXAMPLES = {
           java: `static String ferramenta_global = "martelo";`,
           c: `char* ferramenta_global = "martelo";`,
         },
-        explain: 'Criada fora de qualquer funcao. Todas as funcoes podem acessa-la.',
+        explain: 'Criada fora de qualquer função. Todas as funções podem acessa-la.',
       },
       {
         label: 'DEFINICAO',
@@ -503,7 +503,7 @@ export const CODE_EXAMPLES = {
           java: `void consertar() {`,
           c: `void consertar() {`,
         },
-        explain: 'Cria a funcao consertar sem parametros.',
+        explain: 'Cria a função consertar sem parâmetros.',
       },
       {
         label: 'VARIAVEL LOCAL',
@@ -513,7 +513,7 @@ export const CODE_EXAMPLES = {
           java: `    String ferramenta_local = "chave de fenda";`,
           c: `    char* ferramenta_local = "chave de fenda";`,
         },
-        explain: 'Criada dentro da funcao. Só existe aqui. Fora da funcao, não existe.',
+        explain: 'Criada dentro da função. Só existe aqui. Fora da função, não existe.',
       },
       {
         label: 'ACESSO GLOBAL',
@@ -523,7 +523,7 @@ export const CODE_EXAMPLES = {
           java: `    System.out.println(ferramenta_global);`,
           c: `    printf("%s", ferramenta_global);`,
         },
-        explain: 'A funcao consegue ler a variável global.',
+        explain: 'A função consegue ler a variável global.',
       },
       {
         label: 'ACESSO LOCAL',
@@ -533,7 +533,7 @@ export const CODE_EXAMPLES = {
           java: `    System.out.println(ferramenta_local);`,
           c: `    printf("%s", ferramenta_local);`,
         },
-        explain: 'A funcao le sua propria variável local.',
+        explain: 'A função le sua propria variável local.',
       },
       {
         label: 'ERRO',
@@ -543,7 +543,7 @@ export const CODE_EXAMPLES = {
           java: `System.out.println(ferramenta_local); // Erro!`,
           c: `printf("%s", ferramenta_local); // Erro!`,
         },
-        explain: 'Tentar acessar ferramenta_local fora da funcao causa erro: ela não existe aqui.',
+        explain: 'Tentar acessar ferramenta_local fora da função causa erro: ela não existe aqui.',
       },
     ],
   },
@@ -559,7 +559,7 @@ export const CODE_EXAMPLES = {
           java: `String[] tesouros = {"Ouro", "Prata", "Bronze"};`,
           c: `char* tesouros[] = {"Ouro", "Prata", "Bronze"};`,
         },
-        explain: 'Cria um array com 3 valores. Cada valor tem uma posição chamada indice.',
+        explain: 'Cria um array com 3 valores. Cada valor tem uma posição chamada índice.',
       },
       {
         label: 'ACESSO INDICE 0',
@@ -569,7 +569,7 @@ export const CODE_EXAMPLES = {
           java: `System.out.println(tesouros[0]);`,
           c: `printf("%s", tesouros[0]);`,
         },
-        explain: 'O indice 0 e sempre o primeiro elemento. Mostra "Ouro".',
+        explain: 'O índice 0 e sempre o primeiro elemento. Mostra "Ouro".',
       },
       {
         label: 'ACESSO INDICE 1',
@@ -579,7 +579,7 @@ export const CODE_EXAMPLES = {
           java: `System.out.println(tesouros[1]);`,
           c: `printf("%s", tesouros[1]);`,
         },
-        explain: 'Indice 1 e o segundo elemento. Mostra "Prata".',
+        explain: 'Índice 1 é o segundo elemento. Mostra "Prata".',
       },
       {
         label: 'ACESSO INDICE 2',
@@ -589,7 +589,7 @@ export const CODE_EXAMPLES = {
           java: `System.out.println(tesouros[2]);`,
           c: `printf("%s", tesouros[2]);`,
         },
-        explain: 'Indice 2 e o terceiro elemento. O ultimo indice e sempre tamanho-1.',
+        explain: 'Índice 2 é o terceiro elemento. O último índice é sempre tamanho-1.',
       },
       {
         label: 'TAMANHO',
@@ -671,7 +671,7 @@ export const CODE_EXAMPLES = {
           java: `mochila.remove(mochila.size() - 1);`,
           c: `tamanho--;`,
         },
-        explain: 'Remove o ultimo elemento do array.',
+        explain: 'Remove o último elemento do array.',
       },
       {
         label: 'SORT',
@@ -700,7 +700,7 @@ export const CODE_EXAMPLES = {
     title: 'Estrutura de um Algoritmo',
     lines: [
       {
-        label: 'FUNCAO',
+        label: 'FUNÇÃO',
         code: {
           py: `def encontrar_maior(números):`,
           js: `function encontrarMaior(números) {`,
@@ -717,7 +717,7 @@ export const CODE_EXAMPLES = {
           java: `    int maior = números[0];`,
           c: `    int maior = números[0];`,
         },
-        explain: 'Comeca assumindo que o primeiro e o maior. Precisamos de um ponto de partida.',
+        explain: 'Começa assumindo que o primeiro é o maior. Precisamos de um ponto de partida.',
       },
       {
         label: 'PERCURSO',
@@ -727,7 +727,7 @@ export const CODE_EXAMPLES = {
           java: `    for (int num : números) {`,
           c: `    for (int i = 0; i < n; i++) {`,
         },
-        explain: 'Percorre cada elemento do array. O(n) faz n operacoes.',
+        explain: 'Percorre cada elemento do array. O(n) faz n operações.',
       },
       {
         label: 'COMPARACAO',
@@ -803,7 +803,7 @@ export const CODE_EXAMPLES = {
           java: `            return i;`,
           c: `            return i;`,
         },
-        explain: 'Se achou, retorna o indice. Se não, continua até o fim.',
+        explain: 'Se achou, retorna o índice. Se não, continua até o fim.',
       },
       {
         label: 'BUSCA BINARIA',
@@ -848,7 +848,7 @@ export const CODE_EXAMPLES = {
           java: `        int meio = (início + fim) / 2;`,
           c: `        int meio = (início + fim) / 2;`,
         },
-        explain: 'Calcula o indice do meio da área atual.',
+        explain: 'Calcula o índice do meio da área atual.',
       },
       {
         label: 'BINARIA - ACHOU',
@@ -858,7 +858,7 @@ export const CODE_EXAMPLES = {
           java: `        if (arr[meio] == alvo) {`,
           c: `        if (arr[meio] == alvo) {`,
         },
-        explain: 'Se o elemento do meio for o alvo, retorna o indice.',
+        explain: 'Se o elemento do meio for o alvo, retorna o índice.',
       },
       {
         label: 'BINARIA - DIREITA',
@@ -887,14 +887,14 @@ export const CODE_EXAMPLES = {
     title: 'Anatomia do Bubble Sort',
     lines: [
       {
-        label: 'FUNCAO',
+        label: 'FUNÇÃO',
         code: {
           py: `def bubble_sort(arr):`,
           js: `function bubbleSort(arr) {`,
           java: `void bubbleSort(int[] arr) {`,
           c: `void bubbleSort(int arr[], int n) {`,
         },
-        explain: 'Recebe um array desordenado. Ordena modificando o proprio array.',
+        explain: 'Recebe um array desordenado. Ordena modificando o próprio array.',
       },
       {
         label: 'TAMANHO',
@@ -934,7 +934,7 @@ export const CODE_EXAMPLES = {
           java: `            if (arr[j] > arr[j + 1]) {`,
           c: `            if (arr[j] > arr[j + 1]) {`,
         },
-        explain: 'Se o elemento atual for maior que o próximo, estao fora de ordem.',
+        explain: 'Se o elemento atual for maior que o próximo, estão fora de ordem.',
       },
       {
         label: 'TROCA',
@@ -954,7 +954,7 @@ export const CODE_EXAMPLES = {
           java: `}`,
           c: `}`,
         },
-        explain: 'O array esta ordenado. Complexidade: O(n^2) - dois lacos aninhados.',
+        explain: 'O array está ordenado. Complexidade: O(n^2) - dois laços aninhados.',
       },
     ],
   },

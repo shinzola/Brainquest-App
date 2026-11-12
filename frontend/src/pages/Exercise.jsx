@@ -18,7 +18,7 @@ const EXERCISE = {
   difficulty: 'INICIANTE',
   diffColor: 'border-emerald-400 text-emerald-300',
   xp: 50,
-  description: 'Você recebe dois números inteiros como entrada. Seu objetivo e escrever uma funcao que some esses dois números e retorne o resultado. A funcao deve ler os valores da entrada padrao e imprimir o resultado na saída padrao.',
+  description: 'Você recebe dois números inteiros como entrada. Seu objetivo e escrever uma função que some esses dois números e retorne o resultado. A função deve ler os valores da entrada padrao e imprimir o resultado na saída padrao.',
   examples: [
     { input: '3 5', output: '8', explanation: '3 + 5 = 8' },
     { input: '10 -2', output: '8', explanation: '10 + (-2) = 8' },
@@ -221,7 +221,7 @@ export default function Exercise() {
 
             <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-4 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
               <h2 className="pixel-font mb-3 text-[10px] text-neon-cyan [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-                SAIDA
+                SAÍDA
               </h2>
               <pre className="min-h-[80px] overflow-auto bg-panel-dark light:bg-slate-100 p-3 text-xs text-slate-300 light:text-slate-700">
                 {output || 'Aguardando execucao...'}

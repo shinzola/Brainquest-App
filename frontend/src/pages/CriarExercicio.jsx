@@ -9,7 +9,7 @@ import { getErrorMessage } from '../api/client.js'
 import api from '../api/client.js'
 
 const EXERCISE_TYPES = [
-  { value: 'quiz', label: 'Quiz', desc: 'Multipla escolha', color: 'neon-yellow' },
+  { value: 'quiz', label: 'Quiz', desc: 'Múltipla escolha', color: 'neon-yellow' },
   { value: 'code', label: 'Código', desc: 'Com compilador', color: 'neon-cyan' },
   { value: 'block', label: 'Blocos', desc: 'Arrastar blocos', color: 'neon-green' },
 ]
@@ -35,6 +35,12 @@ const TEXT_MAP = {
   'neon-cyan': 'text-neon-cyan',
   'neon-green': 'text-neon-green',
 }
+
+const splitList = (value) =>
+  String(value || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
 
 function TextArea({ label, value, onChange, placeholder, rows = 3 }) {
   return (
@@ -70,7 +76,10 @@ export default function CriarExercicio() {
 
   const [codeContent, setCodeContent] = useState({
     statement: '',
-    test_cases: [{ input: '', expected_output: '' }],
+    mode: 'function',
+    function_name: '',
+    params: '',
+    test_cases: [{ args: '', expected_output: '' }],
     languages: [...LANGUAGES],
   })
 
@@ -114,7 +123,7 @@ export default function CriarExercicio() {
   const addTestCase = () => {
     setCodeContent({
       ...codeContent,
-      test_cases: [...codeContent.test_cases, { input: '', expected_output: '' }],
+      test_cases: [...codeContent.test_cases, { args: '', expected_output: '' }],
     })
   }
 
@@ -169,8 +178,11 @@ export default function CriarExercicio() {
             : [{ input: c.test_input || '', expected_output: c.expected_output || '' }]
           setCodeContent({
             statement: c.statement || '',
+            mode: c.mode === 'stdin' ? 'stdin' : 'function',
+            function_name: c.function_name || '',
+            params: Array.isArray(c.params) ? c.params.join(', ') : (c.params || ''),
             test_cases: oldTestCases.map((tc) => ({
-              input: tc.input ?? '',
+              args: Array.isArray(tc.args) ? tc.args.join(', ') : (tc.args ?? tc.input ?? ''),
               expected_output: tc.expected_output ?? '',
             })),
             languages: Array.isArray(c.languages) && c.languages.length
@@ -203,12 +215,17 @@ export default function CriarExercicio() {
       }
     }
     if (type === 'code') {
+      const isFunction = codeContent.mode === 'function'
       return {
         statement: codeContent.statement.trim(),
-        test_cases: codeContent.test_cases.map((tc) => ({
-          input: tc.input ?? '',
-          expected_output: tc.expected_output ?? '',
-        })),
+        mode: codeContent.mode,
+        function_name: isFunction ? codeContent.function_name.trim() : '',
+        params: isFunction ? splitList(codeContent.params) : [],
+        test_cases: codeContent.test_cases.map((tc) => (
+          isFunction
+            ? { args: splitList(tc.args), expected_output: tc.expected_output ?? '' }
+            : { input: tc.args ?? '', expected_output: tc.expected_output ?? '' }
+        )),
         languages: codeContent.languages,
         xp: Math.max(0, Number(xp) || 0),
       }
@@ -233,6 +250,22 @@ export default function CriarExercicio() {
       if (!codeContent.statement.trim()) return 'Preencha o enunciado do exercício.'
       if (codeContent.languages.length === 0) return 'Selecione pelo menos uma linguagem.'
       if (!codeContent.test_cases.length) return 'Adicione pelo menos um caso de teste.'
+      if (codeContent.mode === 'function') {
+        const fn = codeContent.function_name.trim()
+        if (!fn) return 'Informe o nome da função que o aluno deve escrever.'
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(fn)) return 'O nome da função deve usar apenas letras, números e _ (sem espaços ou acentos).'
+        const params = splitList(codeContent.params)
+        if (params.length === 0) return 'Informe pelo menos um parâmetro da função (ex.: a, b).'
+        for (const p of params) {
+          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(p)) return `Parâmetro inválido: "${p}". Use apenas letras, números e _.`
+        }
+        for (const tc of codeContent.test_cases) {
+          const args = splitList(tc.args)
+          if (args.length !== params.length) {
+            return `Cada caso de teste precisa de ${params.length} argumento(s), um para cada parâmetro (${params.join(', ')}).`
+          }
+        }
+      }
       for (const tc of codeContent.test_cases) {
         if (!tc.expected_output.trim()) return 'Preencha a saída esperada de todos os casos de teste.'
       }
@@ -288,7 +321,7 @@ export default function CriarExercicio() {
         <BackButton to={`/salas/${salaId}`} label="VOLTAR" className="mb-6" />
 
         <h1 className="pixel-font mb-6 text-base text-neon-cyan [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">
-          {editingId ? 'EDITAR EXERCICIO' : 'CRIAR EXERCICIO'}
+          {editingId ? 'EDITAR EXERCÍCIO' : 'CRIAR EXERCÍCIO'}
         </h1>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -297,14 +330,14 @@ export default function CriarExercicio() {
           {editingId && (
             <div className="border-4 border-neon-yellow/60 bg-neon-yellow/10 p-4 shadow-[4px_4px_0_0_rgba(0,0,0,0.6)]">
               <p className="pixel-font text-[9px] text-neon-yellow">
-                EDITANDO EXERCICIO — as alterações serao salvas ao final.
+                EDITANDO EXERCÍCIO — as alterações serão salvas ao final.
               </p>
             </div>
           )}
 
           <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
             <h3 className="pixel-font mb-4 text-[10px] text-neon-purple [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-              TIPO DE EXERCICIO
+              TIPO DE EXERCÍCIO
             </h3>
             <div className="grid grid-cols-3 gap-3">
               {EXERCISE_TYPES.map((t) => {
@@ -351,15 +384,59 @@ export default function CriarExercicio() {
           {type === 'code' && (
             <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
               <h3 className="pixel-font mb-4 text-[10px] text-neon-cyan [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-                CONFIGURACAO DO CODIGO
+                CONFIGURAÇÃO DO CÓDIGO
               </h3>
               <div className="space-y-4">
                 <TextArea
                   label="Enunciado" value={codeContent.statement}
                   onChange={(e) => setCodeContent({ ...codeContent, statement: e.target.value })}
-                  placeholder="Escreva um programa que imprima 'Hello World' na tela."
+                  placeholder="Escreva uma função que receba dois números e devolva a soma deles."
                   rows={3}
                 />
+                <div>
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">
+                    Formato do exercício
+                  </label>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {[
+                      { value: 'function', label: 'FUNÇÃO', desc: 'O aluno escreve só a função; o sistema chama com os valores dos testes.' },
+                      { value: 'stdin', label: 'PROGRAMA COMPLETO', desc: 'O aluno escreve o programa inteiro e lê a entrada padrão.' },
+                    ].map((m) => {
+                      const active = codeContent.mode === m.value
+                      return (
+                        <button
+                          key={m.value}
+                          type="button"
+                          onClick={() => setCodeContent({ ...codeContent, mode: m.value })}
+                          className={`border-4 p-3 text-left transition active:translate-y-[2px] ${
+                            active
+                              ? 'border-neon-cyan bg-slate-800 light:bg-slate-200 shadow-[3px_3px_0_0_#22d3ee]'
+                              : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 shadow-[3px_3px_0_0_rgba(0,0,0,0.7)] hover:border-slate-400 light:hover:border-slate-500'
+                          }`}
+                        >
+                          <span className={`pixel-font block text-[9px] ${active ? 'text-neon-cyan' : 'text-white light:text-slate-900'}`}>{m.label}</span>
+                          <span className="mt-1 block text-[11px] leading-relaxed text-slate-400 light:text-slate-600">{m.desc}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+                {codeContent.mode === 'function' && (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <InputField
+                      id="ex-fn" name="function_name" label="Nome da função"
+                      placeholder="somar"
+                      value={codeContent.function_name}
+                      onChange={(e) => setCodeContent({ ...codeContent, function_name: e.target.value })}
+                    />
+                    <InputField
+                      id="ex-params" name="params" label="Parâmetros (separados por vírgula)"
+                      placeholder="a, b"
+                      value={codeContent.params}
+                      onChange={(e) => setCodeContent({ ...codeContent, params: e.target.value })}
+                    />
+                  </div>
+                )}
                 <div>
                   <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">
                     Linguagens disponíveis (o aluno escolhe ao resolver)
@@ -387,7 +464,7 @@ export default function CriarExercicio() {
                 <div>
                   <div className="mb-2 flex items-center justify-between">
                     <label className="text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">
-                      Casos de teste (o código do aluno é validado por eles)
+                      Casos de teste (cada caso chama a função e compara o retorno)
                     </label>
                   </div>
                   <div className="space-y-4">
@@ -406,18 +483,34 @@ export default function CriarExercicio() {
                           )}
                         </div>
                         <div className="space-y-3">
+                          {codeContent.mode === 'function' ? (
+                            <TextArea
+                              label={`Argumentos (${splitList(codeContent.params).join(', ') || 'a, b'})`}
+                              value={tc.args}
+                              onChange={(e) => updateTestCase(tcIdx, 'args', e.target.value)}
+                              placeholder="2, 3"
+                              rows={2}
+                            />
+                          ) : (
+                            <TextArea
+                              label="Entrada do teste" value={tc.args}
+                              onChange={(e) => updateTestCase(tcIdx, 'args', e.target.value)}
+                              placeholder="Dados de entrada (vazio se o programa não ler nada)"
+                              rows={2}
+                            />
+                          )}
                           <TextArea
-                            label="Entrada do teste" value={tc.input}
-                            onChange={(e) => updateTestCase(tcIdx, 'input', e.target.value)}
-                            placeholder="Dados de entrada (vazio se o programa não ler nada)"
-                            rows={2}
-                          />
-                          <TextArea
-                            label="Saída esperada" value={tc.expected_output}
+                            label={codeContent.mode === 'function' ? 'Retorno esperado' : 'Saída esperada'}
+                            value={tc.expected_output}
                             onChange={(e) => updateTestCase(tcIdx, 'expected_output', e.target.value)}
-                            placeholder="Saída que o programa deve produzir"
+                            placeholder={codeContent.mode === 'function' ? '5' : 'Saída que o programa deve produzir'}
                             rows={2}
                           />
+                          {codeContent.mode === 'function' && (
+                            <p className="text-[11px] leading-relaxed text-slate-500 light:text-slate-600">
+                              Separe os argumentos por vírgula, na ordem dos parâmetros. Use 2, 3.5, true ou "texto".
+                            </p>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -437,7 +530,7 @@ export default function CriarExercicio() {
           {type === 'block' && (
             <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
               <h3 className="pixel-font mb-4 text-[10px] text-neon-green [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-                CONFIGURACAO DE BLOCOS
+                CONFIGURAÇÃO DE BLOCOS
               </h3>
               <div className="space-y-4">
                 <TextArea
@@ -454,7 +547,7 @@ export default function CriarExercicio() {
                 />
                 <div>
                   <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-300 light:text-slate-600">
-                    Blocos disponiveis
+                    Blocos disponíveis
                   </label>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {ALL_BLOCKS.map((b) => {

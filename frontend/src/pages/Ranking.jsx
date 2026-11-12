@@ -116,7 +116,7 @@ export default function Ranking() {
                             {entry.title}
                           </div>
                         )}
-                        <div className="mt-1 text-[9px] text-slate-500 light:text-slate-500">Nivel {entry.level}</div>
+                        <div className="mt-1 text-[9px] text-slate-500 light:text-slate-500">Nível {entry.level}</div>
                       </Link>
                       <div className={`${ps.height} border-4 ${ps.border} ${ps.bg} flex flex-col items-center justify-center shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]`}>
                         <span className={`pixel-font text-lg ${ps.text}`}>{ps.label}</span>
@@ -168,7 +168,7 @@ export default function Ranking() {
                         )}
                       </div>
                       <div className="mt-1 text-[9px] text-slate-500 light:text-slate-500">
-                        Nivel {entry.level} {entry.preferred_language ? `| ${entry.preferred_language}` : ''}
+                        Nível {entry.level} {entry.preferred_language ? `| ${entry.preferred_language}` : ''}
                       </div>
                     </div>
                     <div className="text-right">
@@ -183,7 +183,7 @@ export default function Ranking() {
             {myEntry && myEntry.position > 3 && (
               <div className="mt-4 border-4 border-neon-green/40 bg-neon-green/5 p-3 text-center">
                 <span className="pixel-font text-[9px] text-neon-green">
-                  Sua posição: {myEntry.position} | {myEntry.total_xp} XP | Nivel {myEntry.level}
+                  Sua posição: {myEntry.position} | {myEntry.total_xp} XP | Nível {myEntry.level}
                 </span>
               </div>
             )}

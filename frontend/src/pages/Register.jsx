@@ -42,7 +42,7 @@ function validatePassword(v) {
 function validate({ username, email, password, confirmPassword }) {
   const errors = {}
   if (!USERNAME_RE.test(username)) errors.username = 'Use 3 a 50 caracteres: letras, números, "_", "." ou "-".'
-  if (!EMAIL_RE.test(email)) errors.email = 'Informe um e-mail valido.'
+  if (!EMAIL_RE.test(email)) errors.email = 'Informe um e-mail válido.'
   const pwErr = validatePassword(password)
   if (pwErr) errors.password = pwErr
   if (confirmPassword !== password) errors.confirmPassword = 'As senhas não coincidem.'
