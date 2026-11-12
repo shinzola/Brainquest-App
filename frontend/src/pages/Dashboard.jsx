@@ -1,4 +1,5 @@
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
   Bar,
@@ -76,6 +77,9 @@ export default function Dashboard() {
       <Header showHome={false} />
 
       <main className="relative z-10 mx-auto max-w-5xl px-6 py-12">
+        <div className="mb-6">
+          <BackButton />
+        </div>
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-6 py-4 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
             <img

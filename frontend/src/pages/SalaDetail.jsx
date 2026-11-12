@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import Alert from '../components/Alert.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { getErrorMessage } from '../api/client.js'
@@ -96,13 +97,7 @@ export default function SalaDetail() {
       <Header />
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 py-8">
-        <button
-          type="button"
-          onClick={() => navigate('/salas')}
-          className="pixel-font mb-6 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-3 py-2 text-[9px] text-slate-300 light:text-slate-700 transition hover:border-neon-cyan/60 hover:text-white light:hover:text-slate-900"
-        >
-          {'< Salas'}
-        </button>
+        <BackButton to="/salas" label="SALAS" className="mb-6" />
 
         {sala && (
           <div className="mb-8 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">

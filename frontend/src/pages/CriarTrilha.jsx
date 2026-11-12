@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import Alert from '../components/Alert.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import api, { getErrorMessage } from '../api/client.js'
@@ -350,13 +351,7 @@ export default function CriarTrilha() {
     <div className="bg-pixel-decor min-h-screen">
       <Header />
       <div className="relative z-10 mx-auto max-w-4xl px-4 py-8">
-        <button
-          type="button"
-          onClick={() => navigate('/trilhas')}
-          className="pixel-font mb-6 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-3 py-2 text-[9px] text-slate-300 light:text-slate-700 transition hover:border-neon-cyan/60 hover:text-white light:hover:text-slate-900"
-        >
-          {'< Trilhas'}
-        </button>
+        <BackButton to="/trilhas" label="TRILHAS" className="mb-6" />
 
         <div className="mb-8 border-4 border-neon-purple/60 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
           <h1 className="pixel-font text-base text-neon-purple [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">

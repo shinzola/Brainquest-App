@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import Alert from '../components/Alert.jsx'
 import { getErrorMessage } from '../api/client.js'
 import api from '../api/client.js'
@@ -273,13 +274,7 @@ export default function ResolverExercicio() {
       <Header />
 
       <div className="relative z-10 mx-auto max-w-4xl px-4 py-8">
-        <button
-          type="button"
-          onClick={() => navigate(`/salas/${salaId}`)}
-          className="pixel-font mb-6 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-3 py-2 text-[9px] text-slate-300 light:text-slate-700 transition hover:border-neon-cyan/60 hover:text-white light:hover:text-slate-900"
-        >
-          {'< Voltar para a sala'}
-        </button>
+        <BackButton to={`/salas/${salaId}`} label="VOLTAR PARA A SALA" className="mb-6" />
 
         {solved && (
           <div className="mb-6 border-4 border-neon-green bg-neon-green/10 px-4 py-3 text-xs font-bold uppercase tracking-wide text-neon-green shadow-[4px_4px_0_0_rgba(74,222,128,0.3)]">

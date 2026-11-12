@@ -65,6 +65,7 @@ export default function Header({ showHome = true }) {
   navPages.push({ to: '/salas', label: 'Salas' })
   navPages.push({ to: '/ranking', label: 'Ranking' })
   navPages.push({ to: '/conquistas', label: 'Conquistas' })
+  navPages.push({ to: '/#como-jogar', label: 'Ajuda' })
   navPages.push({ to: '/perfil', label: 'Meu Perfil' })
 
   return (

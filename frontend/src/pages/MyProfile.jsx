@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { getErrorMessage } from '../api/client.js'
 import api from '../api/client.js'
@@ -237,6 +238,9 @@ export default function MyProfile() {
         </aside>
 
         <div className="flex-1 px-4 py-6 lg:px-0">
+          <div className="mb-4">
+            <BackButton />
+          </div>
           <div className="mb-6 flex items-center gap-4 lg:hidden">
             <select
               value={activeSection}

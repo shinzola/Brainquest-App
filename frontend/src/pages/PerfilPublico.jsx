@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import api, { getErrorMessage } from '../api/client.js'
 
 import rosto01Homem from '../assets/rosto_01_homem.png'
@@ -88,12 +89,7 @@ export default function PerfilPublico() {
     <div className="bg-pixel-decor min-h-screen">
       <Header />
       <div className="relative z-10 mx-auto max-w-3xl px-4 py-8">
-        <Link
-          to="/ranking"
-          className="pixel-font mb-6 inline-block border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-4 py-2 text-[9px] text-slate-300 light:text-slate-700 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:text-white light:hover:text-slate-900 active:translate-y-[2px]"
-        >
-          VOLTAR AO RANKING
-        </Link>
+        <BackButton to="/ranking" label="VOLTAR AO RANKING" className="mb-6" />
 
         {loading ? (
           <div className="flex justify-center py-20">

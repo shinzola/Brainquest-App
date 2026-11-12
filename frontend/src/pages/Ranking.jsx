@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { getErrorMessage } from '../api/client.js'
 import api from '../api/client.js'
@@ -67,6 +68,9 @@ export default function Ranking() {
       <Header showHome={false} />
 
       <div className="relative z-10 mx-auto max-w-4xl px-4 py-6">
+        <div className="mb-4">
+          <BackButton />
+        </div>
         <div className="mb-8 text-center">
           <h1 className="pixel-font text-base text-neon-yellow [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">
             RANKING

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import InputField from '../components/InputField.jsx'
 import Button from '../components/Button.jsx'
 import Alert from '../components/Alert.jsx'
@@ -349,6 +350,9 @@ export default function Conquistas() {
     <div className="bg-pixel-decor min-h-screen">
       <Header />
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-8">
+        <div className="mb-4">
+          <BackButton />
+        </div>
         <div className="mb-8 border-4 border-neon-cyan/60 bg-panel light:bg-slate-200 p-6 shadow-[0_4px_0_0_rgba(0,0,0,0.6)]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>

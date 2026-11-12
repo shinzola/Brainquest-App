@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import { TRACKS_DATA } from '../data/tracksContent.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
@@ -442,9 +443,7 @@ export default function TrackDetail() {
       <div className="relative z-10 mx-auto max-w-5xl px-4 py-6">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link to="/trilhas" className="pixel-font border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-3 py-2 text-[8px] text-neon-cyan shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:border-neon-cyan/60 hover:text-white light:hover:text-slate-900 active:translate-y-[2px]">
-              VOLTAR
-            </Link>
+            <BackButton to="/trilhas" />
             <div className="flex flex-col gap-1">
               <span className="pixel-font text-[8px] text-neon-purple">{track.chapter}</span>
               <div className="flex items-center gap-2">

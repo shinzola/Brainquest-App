@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import Button from '../components/Button.jsx'
 import InputField from '../components/InputField.jsx'
 import Alert from '../components/Alert.jsx'
@@ -124,6 +125,9 @@ export default function Salas() {
       <Header />
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 py-8">
+        <div className="mb-4">
+          <BackButton />
+        </div>
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <h1 className="pixel-font text-base text-neon-cyan [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">
             {isTeacher ? 'MINHAS SALAS' : 'SALAS'}

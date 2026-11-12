@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import api from '../api/client.js'
 import { getErrorMessage } from '../api/client.js'
@@ -68,6 +69,9 @@ export default function Tracks() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-8 lg:flex lg:gap-6">
         <main className="flex-1">
+          <div className="mb-4">
+            <BackButton />
+          </div>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="pixel-font mb-2 text-lg text-neon-cyan [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">

@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import Logo from '../components/Logo.jsx'
 import Header from '../components/Header.jsx'
 import { useTheme } from '../context/ThemeContext.jsx'
@@ -80,12 +81,76 @@ const mountains = [
 const navLinks = [
   { href: '#início', label: 'Início' },
   { href: '#catalogo', label: 'Trilhas' },
+  { href: '#como-jogar', label: 'Como jogar' },
   { href: '#como-funciona', label: 'Como funciona' },
+]
+
+const howToPlay = [
+  {
+    icon: 'M2 2h8v2H2zM2 4h2v6H2zM8 4h2v6H8zM2 10h8v2H2z',
+    color: 'text-neon-cyan',
+    border: 'border-neon-cyan/60',
+    title: 'ESCOLHA UMA TRILHA',
+    text: 'Cada trilha é uma jornada com 7 lições em ordem. Comece pela Lógica Básica e avance no seu ritmo.',
+  },
+  {
+    icon: 'M2 1h8v2H2zM1 3h10v2H1zM2 5h8v2H2zM3 7h6v2H3zM4 9h4v2H4z',
+    color: 'text-neon-yellow',
+    border: 'border-neon-yellow/60',
+    title: 'COMPLETE AS LIÇÕES',
+    text: 'História ensina o conceito, quiz testa, blocos montam o raciocínio e a prática é código de verdade.',
+  },
+  {
+    icon: 'M5 1h2v4H5zM1 5h10v2H1zM3 7h2v2H3zM7 7h2v2H7zM2 9h2v2H2zM8 9h2v2H8z',
+    color: 'text-neon-green',
+    border: 'border-neon-green/60',
+    title: 'GANHE XP E SUBA DE NÍVEL',
+    text: 'Cada lição concluída rende XP. Acumule experiência, suba de nível e mantenha sua sequência diária.',
+  },
+  {
+    icon: 'M4 1h4v2H4zM3 3h6v2H3zM2 5h8v2H2zM1 7h10v2H1zM3 9h2v2H3zM7 9h2v2H7z',
+    color: 'text-neon-pink',
+    border: 'border-neon-pink/60',
+    title: 'DESBLOQUEIE CONQUISTAS',
+    text: 'Metas especiais liberam conquistas com toast na tela. Equipe seus títulos no perfil.',
+  },
+  {
+    icon: 'M2 2h8v8H2zM4 4h4v4H4z',
+    color: 'text-neon-purple',
+    border: 'border-neon-purple/60',
+    title: 'ENTRE NUMA SALA',
+    text: 'Com o código de convite do professor, resolva exercícios da turma e dispute o ranking da sala.',
+  },
+  {
+    icon: 'M2 10h2V6H2zM5 10h2V3H5zM8 10h2V1H8z',
+    color: 'text-neon-cyan',
+    border: 'border-neon-cyan/60',
+    title: 'DISPUTE O RANKING',
+    text: 'Compare seu XP com outros jogadores e com a sua turma. Todo mundo começa do zero.',
+  },
+]
+
+const lessonTypes = [
+  { tag: 'S', label: 'HISTÓRIA', color: 'border-neon-cyan/60 text-neon-cyan', text: 'Conceito explicado em diálogo.' },
+  { tag: 'Q', label: 'QUIZ', color: 'border-neon-yellow/60 text-neon-yellow', text: 'Perguntas de múltipla escolha.' },
+  { tag: 'B', label: 'BLOCOS', color: 'border-neon-pink/60 text-neon-pink', text: 'Monte a lógica encaixando blocos.' },
+  { tag: 'P', label: 'PRÁTICA', color: 'border-neon-purple/60 text-neon-purple', text: 'Escreva código e rode os testes.' },
 ]
 
 export default function Home() {
   const { isDark } = useTheme()
   const { isAuthenticated } = useAuth()
+  const location = useLocation()
+
+  useEffect(() => {
+    if (!location.hash) return
+    const id = location.hash.slice(1)
+    const el = document.getElementById(id)
+    if (el) {
+      requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    }
+  }, [location.hash, location.pathname])
+
   return (
     <div className="bg-pixel-decor relative min-h-screen">
       <div
@@ -218,6 +283,73 @@ export default function Home() {
                 </Link>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section id="como-jogar" className="mx-auto max-w-5xl px-6 pb-20">
+          <h2 className="pixel-font text-center text-lg text-neon-pink [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">
+            COMO JOGAR
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-slate-400 light:text-slate-600">
+            Seis passos e você já está jogando. Nada de menu escondido: tudo fica no topo da tela.
+          </p>
+
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {howToPlay.map((h, i) => (
+              <div
+                key={h.title}
+                className={`relative border-4 ${h.border} bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]`}
+              >
+                <span className="pixel-font absolute -top-4 left-4 border-4 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 px-2 py-1 text-[9px] text-slate-300 light:text-slate-700 shadow-[3px_3px_0_0_rgba(0,0,0,0.7)]">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 12 12"
+                  shapeRendering="crispEdges"
+                  aria-hidden
+                  className={`${h.color} mt-2`}
+                >
+                  <path d={h.icon} fill="currentColor" />
+                </svg>
+                <h3 className={`pixel-font mt-4 text-[10px] leading-relaxed ${h.color} [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]`}>
+                  {h.title}
+                </h3>
+                <p className="mt-3 text-xs leading-relaxed text-slate-400 light:text-slate-600">{h.text}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
+            <h3 className="pixel-font text-center text-[11px] text-neon-cyan [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+              OS 4 TIPOS DE LIÇÃO
+            </h3>
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {lessonTypes.map((l) => (
+                <div key={l.label} className={`border-4 ${l.color} bg-panel-dark light:bg-slate-100 p-4 shadow-[4px_4px_0_0_rgba(0,0,0,0.6)]`}>
+                  <div className="flex items-center gap-2">
+                    <span className={`pixel-font flex h-7 w-7 items-center justify-center border-2 ${l.color} text-[10px]`}>
+                      {l.tag}
+                    </span>
+                    <span className={`pixel-font text-[9px] ${l.color.split(' ')[1]}`}>{l.label}</span>
+                  </div>
+                  <p className="mt-3 text-xs text-slate-400 light:text-slate-600">{l.text}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-6 text-center text-xs text-slate-500 light:text-slate-600">
+              Dica: use o botão VOLTAR no topo de qualquer tela para retornar sem perder o progresso.
+            </p>
+          </div>
+
+          <div className="mt-8 text-center">
+            <Link
+              to={isAuthenticated ? '/trilhas' : '/register'}
+              className="pixel-font inline-block border-4 border-neon-pink/70 bg-neon-pink px-6 py-3 text-[10px] text-slate-950 shadow-[0_6px_0_0_rgba(0,0,0,0.7)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_4px_0_0_rgba(0,0,0,0.7)]"
+            >
+              {isAuthenticated ? 'JOGAR AGORA' : 'CRIAR CONTA E JOGAR'}
+            </Link>
           </div>
         </section>
 

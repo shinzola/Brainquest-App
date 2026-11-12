@@ -7,6 +7,7 @@ import Button from '../components/Button.jsx'
 import InputField from '../components/InputField.jsx'
 import { LockIcon, MailIcon } from '../components/icons.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import BackButton from '../components/BackButton.jsx'
 
 export default function Login() {
   const { login } = useAuth()
@@ -40,6 +41,9 @@ export default function Login() {
 
   return (
     <AuthLayout subtitle="Bem-vindo de volta, aventureiro! Continue sua jornada.">
+      <div className="mb-4">
+        <BackButton to="/" label="INÍCIO" />
+      </div>
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         <h2 className="pixel-font text-center text-xl text-neon-cyan [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">Entrar</h2>
         <Alert>{error}</Alert>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 
 const BLOCK_TYPES = {
   print: {
@@ -347,12 +347,7 @@ export default function BlockExercise() {
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-6">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link
-              to="/trilhas"
-              className="pixel-font border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-3 py-2 text-[8px] text-neon-cyan shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:border-neon-cyan/60 hover:text-white light:hover:text-slate-900 active:translate-y-[2px]"
-            >
-              VOLTAR
-            </Link>
+            <BackButton to="/trilhas" />
             <h1 className="pixel-font text-sm text-neon-cyan [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">
               {EXERCISE.title}
             </h1>

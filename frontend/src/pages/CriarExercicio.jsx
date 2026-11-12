@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import BackButton from '../components/BackButton.jsx'
 import Button from '../components/Button.jsx'
 import InputField from '../components/InputField.jsx'
 import Alert from '../components/Alert.jsx'
@@ -284,13 +285,7 @@ export default function CriarExercicio() {
       <Header />
 
       <div className="relative z-10 mx-auto max-w-3xl px-4 py-8">
-        <button
-          type="button"
-          onClick={() => navigate(`/salas/${salaId}`)}
-          className="pixel-font mb-6 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-3 py-2 text-[9px] text-slate-300 light:text-slate-700 transition hover:border-neon-cyan/60 hover:text-white light:hover:text-slate-900"
-        >
-          {'< Voltar'}
-        </button>
+        <BackButton to={`/salas/${salaId}`} label="VOLTAR" className="mb-6" />
 
         <h1 className="pixel-font mb-6 text-base text-neon-cyan [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">
           {editingId ? 'EDITAR EXERCICIO' : 'CRIAR EXERCICIO'}

@@ -7,6 +7,7 @@ import Button from '../components/Button.jsx'
 import InputField from '../components/InputField.jsx'
 import { LockIcon, MailIcon, UserIcon } from '../components/icons.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import BackButton from '../components/BackButton.jsx'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const USERNAME_RE = /^[A-Za-z0-9_.-]{3,50}$/
@@ -82,6 +83,9 @@ export default function Register() {
 
   return (
     <AuthLayout subtitle="Crie sua conta e comece a ganhar XP aprendendo lógica!">
+      <div className="mb-4">
+        <BackButton to="/" label="INÍCIO" />
+      </div>
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <h2 className="pixel-font text-center text-xl text-neon-cyan [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">Criar conta</h2>
         <Alert>{error}</Alert>
