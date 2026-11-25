@@ -39,7 +39,8 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/backe
 BACKEND_PID=$!
 
 cd /app/frontend
-npm run dev -- --host 0.0.0.0 --port 5173 &
+npm run build
+npm run preview -- --host 0.0.0.0 --port 5173 --strictPort &
 FRONTEND_PID=$!
 
 cleanup() {
