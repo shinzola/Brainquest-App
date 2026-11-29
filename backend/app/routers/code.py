@@ -121,10 +121,11 @@ def _runner_preexec(address_space: int | None) -> None:
         resource.setrlimit(resource.RLIMIT_AS, (address_space, address_space))
     resource.setrlimit(resource.RLIMIT_FSIZE, (FILE_SIZE_LIMIT, FILE_SIZE_LIMIT))
     resource.setrlimit(resource.RLIMIT_NPROC, (MAX_SUBPROCESSES, MAX_SUBPROCESSES))
-    try:
-        resource.setrlimit(resource.RLIMIT_DATA, (MAX_MEM_MB * 1024 * 1024, MAX_MEM_MB * 1024 * 1024))
-    except (ValueError, OSError):
-        pass
+    if address_space == ADDRESS_SPACE_LIMIT:
+        try:
+            resource.setrlimit(resource.RLIMIT_DATA, (MAX_MEM_MB * 1024 * 1024, MAX_MEM_MB * 1024 * 1024))
+        except (ValueError, OSError):
+            pass
     try:
         os.setgroups([])
         os.setgid(RUNNER_GID)
@@ -228,7 +229,7 @@ def run_c(code: str, stdin: str, tmpdir: str | None = None) -> CodeRunOut:
     if compile_proc.returncode != 0:
         if own:
             shutil.rmtree(tmpdir, ignore_errors=True)
-        return CodeRunOut(output="", error=compile_proc.stderr, exit_code=compile_proc.returncode)
+        return CodeRunOut(output="", error=compile_proc.stderr or compile_proc.stdout, exit_code=compile_proc.returncode)
     proc = _run_isolated([str(binary)], stdin, timeout=10, cwd=tmpdir)
     if own:
         shutil.rmtree(tmpdir, ignore_errors=True)
@@ -243,11 +244,14 @@ def run_java(code: str, stdin: str, tmpdir: str | None = None) -> CodeRunOut:
     src = Path(tmpdir) / "Main.java"
     src.write_text(code, encoding="utf-8")
     os.chmod(src, 0o644)
-    compile_proc = _run_isolated(["javac", str(src)], stdin, timeout=15, cwd=tmpdir)
+    compile_proc = _run_isolated(
+        ["javac", "-J-Xmx128m", str(src)], stdin, timeout=20, cwd=tmpdir,
+        address_space=JVM_ADDRESS_SPACE_LIMIT,
+    )
     if compile_proc.returncode != 0:
         if own:
             shutil.rmtree(tmpdir, ignore_errors=True)
-        return CodeRunOut(output="", error=compile_proc.stderr, exit_code=compile_proc.returncode)
+        return CodeRunOut(output="", error=compile_proc.stderr or compile_proc.stdout, exit_code=compile_proc.returncode)
     proc = _run_isolated(
         ["java", *JAVA_FLAGS, "Main"],
         stdin,
@@ -299,7 +303,7 @@ def _run_function_in(language: str, code: str, function_name: str, args: list, t
         os.chmod(src, 0o644)
         compile_proc = _run_isolated(["gcc", str(src), "-o", str(binary)], "", timeout=15, cwd=tmpdir)
         if compile_proc.returncode != 0:
-            return CodeRunOut(output="", error=compile_proc.stderr, exit_code=compile_proc.returncode)
+            return CodeRunOut(output="", error=compile_proc.stderr or compile_proc.stdout, exit_code=compile_proc.returncode)
         proc = _run_isolated([str(binary)], "", timeout=10, cwd=tmpdir)
         return CodeRunOut(output=proc.stdout, error=proc.stderr, exit_code=proc.returncode)
 
@@ -311,10 +315,11 @@ def _run_function_in(language: str, code: str, function_name: str, args: list, t
         os.chmod(main_src, 0o644)
         os.chmod(runner_src, 0o644)
         compile_proc = _run_isolated(
-            ["javac", str(main_src), str(runner_src)], "", timeout=20, cwd=tmpdir
+            ["javac", "-J-Xmx128m", str(main_src), str(runner_src)], "", timeout=20, cwd=tmpdir,
+            address_space=JVM_ADDRESS_SPACE_LIMIT,
         )
         if compile_proc.returncode != 0:
-            return CodeRunOut(output="", error=compile_proc.stderr, exit_code=compile_proc.returncode)
+            return CodeRunOut(output="", error=compile_proc.stderr or compile_proc.stdout, exit_code=compile_proc.returncode)
         proc = _run_isolated(
             ["java", *JAVA_FLAGS, "Runner"],
             "",

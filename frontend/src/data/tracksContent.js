@@ -150,9 +150,9 @@ export const TRACKS_DATA = {
         type: 'practice',
         title: 'A Missão Final',
         narrative: [
-          { speaker: 'elder', text: 'Você está pronto, aprendiz. Volte a vila e crie um programa que lê o nome de um viajante e o saúda com "Olá, [nome]!". Use tudo que aprendeu!' },
+          { speaker: 'elder', text: 'Você está pronto, aprendiz. Na vila, o ferreiro precisa somar a quantidade de lingotes de dois carregamentos. Crie um programa que leia dois números inteiros e imprima a soma deles. Use tudo que aprendeu!' },
         ],
-        description: 'Escreva um programa que le o nome do usuário e imprime uma saudacao personalizada.',
+        description: 'Escreva um programa que lê dois números inteiros da entrada e imprime a soma deles.',
         exerciseRoute: '/exercício',
         blockRoute: '/exercício-blocos',
       },

@@ -19,7 +19,7 @@ const EXERCISE = {
   difficulty: 'INICIANTE',
   diffColor: 'border-emerald-400 text-emerald-300',
   xp: 50,
-  description: 'Você recebe dois números inteiros como entrada. Seu objetivo e escrever uma função que some esses dois números e retorne o resultado. A função deve ler os valores da entrada padrao e imprimir o resultado na saída padrao.',
+  description: 'Você recebe dois números inteiros como entrada. Seu objetivo é escrever um programa que leia esses dois números da entrada padrão (separados por espaço) e imprima a soma na saída padrão.',
   examples: [
     { input: '3 5', output: '8', explanation: '3 + 5 = 8' },
     { input: '10 -2', output: '8', explanation: '10 + (-2) = 8' },
