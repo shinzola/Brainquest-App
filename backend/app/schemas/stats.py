@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 class DailyStat(BaseModel):
     day: str
+    date: str = ""
     desafios: int
     xp: int
 
@@ -30,6 +31,7 @@ class StatsOut(BaseModel):
     total_correct: int
     total_partial: int
     total_incorrect: int
+    today_xp: int = 0
     daily: list[DailyStat]
     categories: list[CategoryStat]
     statuses: list[StatusStat]

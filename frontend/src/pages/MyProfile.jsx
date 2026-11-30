@@ -108,7 +108,7 @@ const MENU_ITEMS = [
 ]
 
 export default function MyProfile() {
-  const { user, updateProfile } = useAuth()
+  const { user, updateProfile, refreshUser } = useAuth()
   const [activeSection, setActiveSection] = useState('dashboard')
 
   const [form, setForm] = useState({
@@ -132,19 +132,37 @@ export default function MyProfile() {
     let cancelled = false
     async function fetchStats() {
       try {
-        const { data } = await api.get('/stats/me')
-        if (!cancelled) setStats(data)
+        const [{ data }] = await Promise.all([
+          api.get('/stats/me'),
+          refreshUser().catch(() => null),
+        ])
+        if (!cancelled) {
+          setStats(data)
+          setStatsError('')
+        }
       } catch (err) {
         if (!cancelled) setStatsError(getErrorMessage(err))
       }
     }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') fetchStats()
+    }
     fetchStats()
-    return () => { cancelled = true }
-  }, [])
+    const timer = setInterval(onVisible, 10000)
+    window.addEventListener('focus', onVisible)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+      window.removeEventListener('focus', onVisible)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [refreshUser])
 
   const statCards = [
     { label: 'Nível', value: user?.level ?? 1 },
     { label: 'XP', value: user?.xp ?? 0 },
+    { label: 'XP HOJE', value: stats?.today_xp ?? 0 },
     { label: 'Sequência', value: `${user?.streak_days ?? 0} dias` },
   ]
 
@@ -281,7 +299,7 @@ export default function MyProfile() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {statCards.map((s) => (
                     <div key={s.label} className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-4 py-3 text-center shadow-[4px_4px_0_0_rgba(0,0,0,0.7)]">
                       <div className="text-lg font-extrabold text-white light:text-slate-900">{s.value}</div>
@@ -295,7 +313,7 @@ export default function MyProfile() {
                   onClick={() => setReportOpen(true)}
                   className="pixel-font border-4 border-neon-yellow/60 bg-neon-yellow/10 px-4 py-3 text-[10px] text-neon-yellow shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:bg-neon-yellow/20 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
                 >
-                  GERAR RELATORIO
+                  GERAR RELATÓRIO
                 </button>
               </div>
 
@@ -510,14 +528,14 @@ export default function MyProfile() {
           <div className="report-print max-h-[90vh] w-full max-w-2xl overflow-y-auto border-4 border-neon-yellow/70 bg-slate-900 light:bg-slate-100 p-6 shadow-[8px_8px_0_0_rgba(0,0,0,0.8)]">
             <div className="mb-5 border-b-4 border-neon-yellow/60 pb-4">
               <h2 className="pixel-font text-[14px] text-neon-yellow [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
-                RELATORIO DE ATIVIDADE
+                RELATÓRIO DE ATIVIDADE
               </h2>
               <p className="mt-2 text-[10px] text-slate-400 light:text-slate-600">
                 BrainQuest | Jogador: <span className="font-bold text-white light:text-slate-900">{user?.username ?? '—'}</span>
                 {user?.title ? ` | Título: ${user.title}` : ''}
               </p>
               <p className="mt-1 text-[10px] text-slate-400 light:text-slate-600">
-                Gerado em: {new Date().toLocaleDateString('pt-BR')}
+                Gerado em: {new Date().toLocaleString('pt-BR')} (atualiza sozinho)
               </p>
             </div>
 
@@ -526,7 +544,7 @@ export default function MyProfile() {
                 { label: 'NIVEL', value: user?.level ?? 1 },
                 { label: 'XP TOTAL', value: user?.xp ?? 0 },
                 { label: 'SEQUENCIA', value: `${user?.streak_days ?? 0} dias` },
-                { label: 'RESOLVIDOS', value: stats?.total_solved ?? 0 },
+                { label: 'XP HOJE', value: stats?.today_xp ?? 0 },
               ].map((r) => (
                 <div key={r.label} className="border-4 border-slate-600 light:border-slate-300 bg-slate-800 light:bg-slate-200 p-3 text-center">
                   <div className="text-base font-extrabold text-white light:text-slate-900">{r.value}</div>
@@ -537,10 +555,22 @@ export default function MyProfile() {
 
             <div className="mb-5 space-y-4">
               <div>
-                <h3 className="pixel-font mb-2 text-[9px] text-neon-cyan">SUBMISSOES</h3>
+                <h3 className="pixel-font mb-2 text-[9px] text-neon-yellow">ÚLTIMOS 7 DIAS</h3>
+                <div className="space-y-1">
+                  {(stats?.daily ?? []).map((d) => (
+                    <div key={d.date || d.day} className="flex items-center justify-between border-2 border-slate-600 light:border-slate-300 px-3 py-2">
+                      <span className="text-[11px] text-slate-300 light:text-slate-700">{d.day}{d.date ? ` ${d.date.slice(8, 10)}/${d.date.slice(5, 7)}` : ''}</span>
+                      <span className="pixel-font text-[9px] text-white light:text-slate-900">{d.desafios} atividades | {d.xp} XP</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="pixel-font mb-2 text-[9px] text-neon-cyan">SUBMISSÕES</h3>
                 <div className="space-y-1">
                   {[
-                    { label: 'Total de submissões', value: stats?.total_submissions ?? 0 },
+                    { label: 'Total de atividades (exercícios e lições)', value: stats?.total_submissions ?? 0 },
                     { label: 'Corretas', value: stats?.total_correct ?? 0 },
                     { label: 'Parciais', value: stats?.total_partial ?? 0 },
                     { label: 'Incorretas', value: stats?.total_incorrect ?? 0 },
