@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import BackButton from '../components/BackButton.jsx'
 import Alert from '../components/Alert.jsx'
+import LevelBadge from '../components/LevelBadge.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { getErrorMessage } from '../api/client.js'
 import api from '../api/client.js'
@@ -24,6 +25,7 @@ export default function SalaDetail() {
   const [exercises, setExercises] = useState([])
   const [ranking, setRanking] = useState([])
   const [progress, setProgress] = useState([])
+  const [diag, setDiag] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -37,13 +39,17 @@ export default function SalaDetail() {
         api.get(`/classrooms/${salaId}/exercises`),
         api.get(`/classrooms/${salaId}/ranking`),
       ]
-      if (isTeacher) reqs.push(api.get(`/classrooms/${salaId}/progress`))
-      const [salaRes, membersRes, exercisesRes, rankingRes, progressRes] = await Promise.all(reqs)
+      if (isTeacher) {
+        reqs.push(api.get(`/classrooms/${salaId}/progress`))
+        reqs.push(api.get(`/classrooms/${salaId}/difficulties`))
+      }
+      const [salaRes, membersRes, exercisesRes, rankingRes, progressRes, diagRes] = await Promise.all(reqs)
       setSala(salaRes.data)
       setMembers(membersRes.data)
       setExercises(exercisesRes.data)
       setRanking(rankingRes.data)
       if (progressRes) setProgress(progressRes.data)
+      if (diagRes) setDiag(diagRes.data)
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -356,6 +362,63 @@ export default function SalaDetail() {
                     ))}
                   </tbody>
                 </table>
+              )}
+            </div>
+            <h2 className="pixel-font mb-4 mt-8 text-[11px] text-orange-400 [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+              DIAGNÓSTICO DA TURMA
+            </h2>
+            <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-4 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
+              {!diag || diag.exercises.length === 0 ? (
+                <p className="pixel-font text-[9px] text-slate-400 light:text-slate-600">Sem exercícios para analisar.</p>
+              ) : (
+                <>
+                  <p className="mb-3 text-[11px] text-slate-400 light:text-slate-600">
+                    Exercícios ordenados do mais difícil para o mais fácil. Erro % = tentativas erradas antes do primeiro acerto.
+                  </p>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[640px] border-collapse text-left">
+                      <thead>
+                        <tr className="border-b-4 border-slate-600 light:border-slate-300">
+                          {['EXERCÍCIO', 'TIPO', 'RESOLVERAM', 'DE PRIMEIRA', 'ERRO %', 'SITUAÇÃO'].map((h) => (
+                            <th key={h} className="pixel-font px-2 py-2 text-[8px] text-neon-cyan">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {diag.exercises.map((r) => (
+                          <tr key={r.exercise_id} className="border-b-2 border-slate-700 light:border-slate-300">
+                            <td className="px-2 py-2 text-[11px] text-white light:text-slate-900">
+                              {r.title}
+                              {r.stuck_students.length > 0 && (
+                                <span className="block text-[9px] text-rose-400 light:text-rose-600">
+                                  Sem resolver: {r.stuck_students.join(', ')}
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-2 py-2 text-[10px] text-slate-300 light:text-slate-700">{r.type}</td>
+                            <td className="pixel-font px-2 py-2 text-[9px] text-white light:text-slate-900">{r.solved}/{r.students_total}</td>
+                            <td className="pixel-font px-2 py-2 text-[9px] text-white light:text-slate-900">{r.first_try}/{r.attempted}</td>
+                            <td className="pixel-font px-2 py-2 text-[9px] text-white light:text-slate-900">{r.error_rate}%</td>
+                            <td className="px-2 py-2"><LevelBadge level={r.level} /></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <h3 className="pixel-font mb-2 mt-5 text-[9px] text-rose-400">ALUNOS QUE PRECISAM DE APOIO</h3>
+                  <div className="space-y-1">
+                    {diag.students.filter((st) => st.unsolved.length > 0 || st.wrong >= 3).map((st) => (
+                      <div key={st.user_id} className="border-2 border-slate-600 light:border-slate-300 px-3 py-2 text-[11px] text-slate-300 light:text-slate-700">
+                        <span className="pixel-font text-[8px] text-white light:text-slate-900">{st.username}</span>
+                        {` — ${st.wrong} erro(s)`}
+                        {st.unsolved.length > 0 ? `; não resolveu: ${st.unsolved.join(', ')}` : ''}
+                      </div>
+                    ))}
+                    {diag.students.filter((st) => st.unsolved.length > 0 || st.wrong >= 3).length === 0 && (
+                      <p className="text-[11px] text-slate-400 light:text-slate-600">Nenhum aluno com dificuldade relevante.</p>
+                    )}
+                  </div>
+                </>
               )}
             </div>
           </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import BackButton from '../components/BackButton.jsx'
+import LevelBadge from '../components/LevelBadge.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { getErrorMessage } from '../api/client.js'
 import api from '../api/client.js'
@@ -324,6 +325,93 @@ export default function MyProfile() {
               )}
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)] lg:col-span-2">
+                  <h2 className="pixel-font mb-2 text-[11px] text-neon-yellow [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
+                    DIAGNÓSTICO DE DESEMPENHO
+                  </h2>
+                  <p className="mb-4 text-[11px] text-slate-400 light:text-slate-600">
+                    Mostra onde você erra mais e quais atividades pedem revisão.
+                  </p>
+                  <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {[
+                      { label: 'TAXA DE ACERTO', value: `${stats?.accuracy_pct ?? 0}%` },
+                      { label: 'DE PRIMEIRA', value: `${stats?.first_try_pct ?? 0}%` },
+                      { label: 'TENTATIVAS P/ ACERTAR', value: stats?.avg_attempts_to_solve ?? 0 },
+                      { label: 'EXERCÍCIOS', value: (stats?.difficulties ?? []).length },
+                    ].map((m) => (
+                      <div key={m.label} className="border-4 border-slate-600 light:border-slate-300 bg-slate-800 light:bg-slate-100 p-3 text-center">
+                        <div className="text-lg font-extrabold text-white light:text-slate-900">{m.value}</div>
+                        <div className="mt-1 text-[8px] font-bold uppercase tracking-widest text-neon-cyan">{m.label}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mb-4 space-y-2">
+                    {(stats?.insights ?? []).map((i, idx) => (
+                      <div
+                        key={idx}
+                        className={`border-l-8 border-y-2 border-r-2 px-3 py-2 text-[11px] ${
+                          i.kind === 'critical'
+                            ? 'border-rose-500 bg-rose-500/10 text-rose-200 light:text-rose-800'
+                            : i.kind === 'warn'
+                              ? 'border-orange-400 bg-orange-400/10 text-orange-100 light:text-orange-800'
+                              : i.kind === 'good'
+                                ? 'border-neon-green bg-neon-green/10 text-emerald-100 light:text-emerald-800'
+                                : 'border-neon-cyan bg-neon-cyan/10 text-slate-200 light:text-slate-700'
+                        }`}
+                      >
+                        {i.text}
+                      </div>
+                    ))}
+                  </div>
+
+                  {(stats?.type_accuracy ?? []).length > 0 && (
+                    <div className="mb-4 space-y-2">
+                      <h3 className="pixel-font text-[9px] text-neon-purple">ACERTO POR TIPO</h3>
+                      {stats.type_accuracy.map((t) => (
+                        <div key={t.name}>
+                          <div className="mb-1 flex justify-between text-[10px] text-slate-300 light:text-slate-700">
+                            <span>{t.name} ({t.correct}/{t.attempts} tentativas certas)</span>
+                            <span className="pixel-font text-[8px]">{t.accuracy}%</span>
+                          </div>
+                          <div className="h-4 border-2 border-slate-600 light:border-slate-400 bg-slate-900 light:bg-slate-100">
+                            <div className="h-full bg-neon-purple" style={{ width: `${t.accuracy}%` }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {(stats?.difficulties ?? []).length > 0 && (
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[560px] border-collapse text-left">
+                        <thead>
+                          <tr className="border-b-4 border-slate-600 light:border-slate-300">
+                            {['EXERCÍCIO', 'TIPO', 'TENT.', 'ERROS', 'ERRO %', 'SITUAÇÃO'].map((h) => (
+                              <th key={h} className="pixel-font px-2 py-2 text-[8px] text-neon-cyan">{h}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {stats.difficulties.map((d) => (
+                            <tr key={d.exercise_id} className="border-b-2 border-slate-700 light:border-slate-300">
+                              <td className="px-2 py-2 text-[11px] text-white light:text-slate-900">
+                                {d.title}
+                                {d.classroom ? <span className="block text-[9px] text-slate-500">{d.classroom}</span> : null}
+                              </td>
+                              <td className="px-2 py-2 text-[10px] text-slate-300 light:text-slate-700">{d.type}</td>
+                              <td className="pixel-font px-2 py-2 text-[9px] text-white light:text-slate-900">{d.attempts}</td>
+                              <td className="pixel-font px-2 py-2 text-[9px] text-rose-400 light:text-rose-600">{d.wrong}</td>
+                              <td className="pixel-font px-2 py-2 text-[9px] text-white light:text-slate-900">{d.error_rate}%</td>
+                              <td className="px-2 py-2"><LevelBadge level={d.level} /></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
                 <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
                   <h2 className="pixel-font mb-6 text-[11px] text-neon-cyan [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
                     DESAFIOS POR DIA
@@ -554,6 +642,39 @@ export default function MyProfile() {
             </div>
 
             <div className="mb-5 space-y-4">
+              <div>
+                <h3 className="pixel-font mb-2 text-[9px] text-orange-400">DIAGNÓSTICO</h3>
+                <div className="space-y-1">
+                  {[
+                    { label: 'Taxa de acerto', value: `${stats?.accuracy_pct ?? 0}%` },
+                    { label: 'Resolvidos de primeira', value: `${stats?.first_try_pct ?? 0}%` },
+                    { label: 'Média de tentativas até acertar', value: stats?.avg_attempts_to_solve ?? 0 },
+                  ].map((row) => (
+                    <div key={row.label} className="flex items-center justify-between border-2 border-slate-600 light:border-slate-300 px-3 py-2">
+                      <span className="text-[11px] text-slate-300 light:text-slate-700">{row.label}</span>
+                      <span className="pixel-font text-[9px] text-white light:text-slate-900">{row.value}</span>
+                    </div>
+                  ))}
+                </div>
+                <h3 className="pixel-font mb-2 mt-3 text-[9px] text-rose-400">PONTOS DE DIFICULDADE</h3>
+                <div className="space-y-1">
+                  {(stats?.difficulties ?? []).filter((d) => d.level !== 'TRANQUILO').slice(0, 8).map((d) => (
+                    <div key={d.exercise_id} className="flex items-center justify-between gap-2 border-2 border-slate-600 light:border-slate-300 px-3 py-2">
+                      <span className="text-[11px] text-slate-300 light:text-slate-700">{d.title} ({d.wrong} erro(s))</span>
+                      <span className="pixel-font text-[8px] text-white light:text-slate-900">{d.level}</span>
+                    </div>
+                  ))}
+                  {(stats?.difficulties ?? []).filter((d) => d.level !== 'TRANQUILO').length === 0 && (
+                    <p className="text-[11px] text-slate-400 light:text-slate-600">Nenhuma dificuldade registrada.</p>
+                  )}
+                </div>
+                {(stats?.insights ?? []).length > 0 && (
+                  <ul className="mt-3 list-disc space-y-1 pl-5 text-[11px] text-slate-300 light:text-slate-700">
+                    {stats.insights.map((i, idx) => <li key={idx}>{i.text}</li>)}
+                  </ul>
+                )}
+              </div>
+
               <div>
                 <h3 className="pixel-font mb-2 text-[9px] text-neon-yellow">ÚLTIMOS 7 DIAS</h3>
                 <div className="space-y-1">

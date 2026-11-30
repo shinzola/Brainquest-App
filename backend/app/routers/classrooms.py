@@ -766,3 +766,115 @@ def classroom_progress(
             )
         )
     return result
+
+
+@router.get("/{classroom_id}/difficulties")
+def classroom_difficulties(
+    classroom_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_teacher),
+):
+    """Diagnóstico da turma: exercícios mais difíceis e alunos com dificuldade (apenas professor)."""
+    classroom = db.scalar(select(Classroom).where(Classroom.id == classroom_id))
+    if not classroom:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sala não encontrada.")
+    if classroom.teacher_id != user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Apenas o professor pode ver o diagnóstico da turma.",
+        )
+
+    exercises = db.scalars(
+        select(Exercise).where(Exercise.classroom_id == classroom_id).order_by(Exercise.created_at)
+    ).all()
+    members = db.scalars(
+        select(ClassroomMember)
+        .options(joinedload(ClassroomMember.user).joinedload(User.profile))
+        .where(ClassroomMember.classroom_id == classroom_id)
+    ).all()
+    names = {
+        m.user_id: m.user.profile.username
+        for m in members
+        if m.user and m.user.profile
+    }
+    submissions = db.scalars(
+        select(Submission)
+        .where(Submission.classroom_id == classroom_id)
+        .order_by(Submission.created_at, Submission.id)
+    ).all()
+
+    per_pair: dict[tuple[int, int], list] = {}
+    for s in submissions:
+        per_pair.setdefault((s.exercise_id, s.user_id), []).append(s)
+
+    type_label = {"block": "Blocos", "quiz": "Quiz", "code": "Código"}
+    ex_rows = []
+    student_wrong: dict[int, int] = {}
+    student_unsolved: dict[int, list[str]] = {}
+    for e in exercises:
+        attempted = 0
+        solved = 0
+        attempts = 0
+        wrong = 0
+        first_try = 0
+        stuck = []
+        for uid in names:
+            subs = per_pair.get((e.id, uid))
+            if not subs:
+                continue
+            attempted += 1
+            idx = next((i for i, x in enumerate(subs) if x.status == "CORRECT"), None)
+            considered = subs[: idx + 1] if idx is not None else subs
+            attempts += len(considered)
+            w = sum(1 for x in considered if x.status != "CORRECT")
+            wrong += w
+            student_wrong[uid] = student_wrong.get(uid, 0) + w
+            if idx is not None:
+                solved += 1
+                if idx == 0:
+                    first_try += 1
+            else:
+                stuck.append(names[uid])
+                student_unsolved.setdefault(uid, []).append(e.title)
+        error_rate = round(100 * wrong / attempts) if attempts else 0
+        if attempted == 0:
+            level = "SEM DADOS"
+        elif error_rate >= 60 or (attempted >= 2 and solved / attempted < 0.5):
+            level = "CRÍTICO"
+        elif error_rate >= 35:
+            level = "DIFÍCIL"
+        elif error_rate > 0:
+            level = "MODERADO"
+        else:
+            level = "TRANQUILO"
+        ex_rows.append(
+            {
+                "exercise_id": e.id,
+                "title": e.title,
+                "type": type_label.get(e.type, e.type),
+                "students_total": len(names),
+                "attempted": attempted,
+                "solved": solved,
+                "first_try": first_try,
+                "attempts": attempts,
+                "wrong": wrong,
+                "error_rate": error_rate,
+                "level": level,
+                "stuck_students": stuck,
+            }
+        )
+    order = {"CRÍTICO": 0, "DIFÍCIL": 1, "MODERADO": 2, "TRANQUILO": 3, "SEM DADOS": 4}
+    ex_rows.sort(key=lambda r: (order[r["level"]], -r["error_rate"]))
+
+    students = [
+        {
+            "user_id": uid,
+            "username": name,
+            "wrong": student_wrong.get(uid, 0),
+            "unsolved": student_unsolved.get(uid, []),
+            "attempted_any": any(k[1] == uid for k in per_pair),
+        }
+        for uid, name in names.items()
+    ]
+    students.sort(key=lambda r: (-len(r["unsolved"]), -r["wrong"]))
+    return {"exercises": ex_rows, "students": students}

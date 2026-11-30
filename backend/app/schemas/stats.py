@@ -25,6 +25,32 @@ class TrackStat(BaseModel):
     total: int
 
 
+class DifficultyStat(BaseModel):
+    exercise_id: int
+    title: str
+    type: str
+    classroom: str = ""
+    attempts: int
+    wrong: int
+    solved: bool
+    first_try: bool
+    attempts_to_solve: int | None = None
+    error_rate: int
+    level: str
+
+
+class TypeAccuracy(BaseModel):
+    name: str
+    attempts: int
+    correct: int
+    accuracy: int
+
+
+class Insight(BaseModel):
+    kind: str
+    text: str
+
+
 class StatsOut(BaseModel):
     total_submissions: int
     total_solved: int
@@ -36,3 +62,9 @@ class StatsOut(BaseModel):
     categories: list[CategoryStat]
     statuses: list[StatusStat]
     tracks: list[TrackStat]
+    accuracy_pct: int = 0
+    first_try_pct: int = 0
+    avg_attempts_to_solve: float = 0
+    type_accuracy: list[TypeAccuracy] = []
+    difficulties: list[DifficultyStat] = []
+    insights: list[Insight] = []
