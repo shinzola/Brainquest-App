@@ -225,7 +225,7 @@ export default function MyProfile() {
               )}
               <div>
                 <div className="pixel-font text-[10px] text-neon-cyan">{user?.username ?? 'Usuário'}</div>
-                <div className="mt-1 text-[9px] text-slate-500 light:text-slate-500">Nível {user?.level ?? 1}</div>
+                <div className="mt-1 text-[9px] text-slate-400 light:text-slate-600">Nível {user?.level ?? 1}</div>
               </div>
             </div>
           </div>
@@ -261,7 +261,7 @@ export default function MyProfile() {
             <BackButton />
           </div>
           <div className="mb-6 flex items-center gap-4 lg:hidden">
-            <select
+            <select aria-label="Seção do perfil"
               value={activeSection}
               onChange={(e) => setActiveSection(e.target.value)}
               className="pixel-font border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-3 py-2 text-[9px] text-neon-cyan"
@@ -383,7 +383,7 @@ export default function MyProfile() {
                   )}
 
                   {(stats?.difficulties ?? []).length > 0 && (
-                    <div className="overflow-x-auto">
+                    <div tabIndex={0} role="region" aria-label="Tabela, role para o lado" className="overflow-x-auto">
                       <table className="w-full min-w-[560px] border-collapse text-left">
                         <thead>
                           <tr className="border-b-4 border-slate-600 light:border-slate-300">
@@ -397,7 +397,7 @@ export default function MyProfile() {
                             <tr key={d.exercise_id} className="border-b-2 border-slate-700 light:border-slate-300">
                               <td className="px-2 py-2 text-[11px] text-white light:text-slate-900">
                                 {d.title}
-                                {d.classroom ? <span className="block text-[9px] text-slate-500">{d.classroom}</span> : null}
+                                {d.classroom ? <span className="block text-[9px] text-slate-400 light:text-slate-600">{d.classroom}</span> : null}
                               </td>
                               <td className="px-2 py-2 text-[10px] text-slate-300 light:text-slate-700">{d.type}</td>
                               <td className="pixel-font px-2 py-2 text-[9px] text-white light:text-slate-900">{d.attempts}</td>

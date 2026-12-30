@@ -507,7 +507,7 @@ export default function CriarExercicio() {
                             rows={2}
                           />
                           {codeContent.mode === 'function' && (
-                            <p className="text-[11px] leading-relaxed text-slate-500 light:text-slate-600">
+                            <p className="text-[11px] leading-relaxed text-slate-400 light:text-slate-600">
                               Separe os argumentos por vírgula, na ordem dos parâmetros. Use 2, 3.5, true ou "texto".
                             </p>
                           )}
@@ -560,7 +560,7 @@ export default function CriarExercicio() {
                           className={`pixel-font border-4 px-2 py-2 text-[9px] transition active:translate-y-[2px] ${
                             active
                               ? 'border-neon-green bg-slate-800 light:bg-slate-200 text-neon-green shadow-[3px_3px_0_0_rgba(74,222,128,0.3)]'
-                              : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 text-slate-500 light:text-slate-500 shadow-[3px_3px_0_0_rgba(0,0,0,0.7)] hover:border-slate-400 light:hover:border-slate-500'
+                              : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 text-slate-400 light:text-slate-600 shadow-[3px_3px_0_0_rgba(0,0,0,0.7)] hover:border-slate-400 light:hover:border-slate-500'
                           }`}
                         >
                           {b.label}
@@ -615,7 +615,7 @@ export default function CriarExercicio() {
                                   className={`pixel-font flex h-8 w-8 shrink-0 items-center justify-center border-4 text-[9px] transition ${
                                     isCorrect
                                       ? 'border-neon-green bg-neon-green/20 text-neon-green'
-                                      : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 text-slate-500 light:text-slate-500 hover:border-slate-400 light:hover:border-slate-500'
+                                      : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 text-slate-400 light:text-slate-600 hover:border-slate-400 light:hover:border-slate-500'
                                   }`}
                                 >
                                   {String.fromCharCode(65 + optIdx)}

@@ -446,7 +446,7 @@ export default function TrackDetail() {
             <BackButton to="/trilhas" />
             <div className="flex flex-col gap-1">
               <span className="pixel-font text-[8px] text-neon-purple">{track.chapter}</span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="pixel-font text-sm text-neon-cyan [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">{track.title}</h1>
                 <span className={`pixel-font border-2 px-2 py-1 text-[7px] ${track.diffColor}`}>{track.difficulty}</span>
               </div>
@@ -470,7 +470,7 @@ export default function TrackDetail() {
           <div className="h-3 border-2 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100">
             <div className="h-full bg-neon-cyan transition-all duration-300" style={{ width: `${progress}%` }} />
           </div>
-          <div className="mt-2 text-[10px] text-slate-500 light:text-slate-500">Lição {currentLesson + 1} de {totalLessons}</div>
+          <div className="mt-2 text-[10px] text-slate-400 light:text-slate-600">Lição {currentLesson + 1} de {totalLessons}</div>
         </div>
 
         <div className="mb-6 flex flex-wrap gap-2">
@@ -483,8 +483,8 @@ export default function TrackDetail() {
                 className={`pixel-font flex h-8 w-8 items-center justify-center border-2 text-[8px] transition ${
                   i === currentLesson ? 'border-neon-cyan bg-slate-800 light:bg-slate-200 text-neon-cyan'
                   : completedLessons.has(l.id) ? 'border-neon-green/60 bg-neon-green/10 text-neon-green'
-                  : isLocked ? 'border-slate-700 light:border-slate-400 bg-slate-900 light:bg-slate-300 text-slate-600 light:text-slate-400 cursor-not-allowed'
-                  : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 text-slate-500 light:text-slate-500 hover:text-white light:hover:text-slate-900'
+                  : isLocked ? 'border-slate-700 light:border-slate-400 bg-slate-900 light:bg-slate-300 text-slate-400 light:text-slate-600 cursor-not-allowed'
+                  : 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 text-slate-400 light:text-slate-600 hover:text-white light:hover:text-slate-900'
                 }`}>
                 {isLocked ? '~' : l.type === 'story' ? 'S' : l.type === 'quiz' ? 'Q' : l.type === 'interactive' ? 'B' : 'P'}
               </button>
@@ -566,9 +566,9 @@ export default function TrackDetail() {
                 <h3 className="pixel-font mb-2 text-[10px] text-neon-pink [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">DESAFIO</h3>
                 <p className="text-sm text-slate-300 light:text-slate-700">{lesson.challenge.description}</p>
                 {lesson.challenge.testInput && (
-                  <p className="mt-2 text-xs text-slate-500 light:text-slate-500">Entrada de teste: <span className="text-neon-cyan">{lesson.challenge.testInput}</span></p>
+                  <p className="mt-2 text-xs text-slate-400 light:text-slate-600">Entrada de teste: <span className="text-neon-cyan">{lesson.challenge.testInput}</span></p>
                 )}
-                <p className="mt-1 text-xs text-slate-500 light:text-slate-500">Saída esperada: <span className="text-neon-green">{lesson.challenge.expectedOutput}</span></p>
+                <p className="mt-1 text-xs text-slate-400 light:text-slate-600">Saída esperada: <span className="text-neon-green">{lesson.challenge.expectedOutput}</span></p>
                 {lesson.challenge.expectedBlocks && (
                   <div className="mt-3 border-2 border-neon-pink/40 bg-neon-pink/5 p-2">
                     <span className="text-[8px] font-bold uppercase text-neon-pink">Blocos obrigatorios</span>
@@ -579,7 +579,7 @@ export default function TrackDetail() {
                         </span>
                       ))}
                     </div>
-                    <p className="mt-2 text-[9px] text-slate-500 light:text-slate-500">
+                    <p className="mt-2 text-[9px] text-slate-400 light:text-slate-600">
                       Use todos os blocos acima na ordem correta. Não basta apenas imprimir o resultado.
                     </p>
                   </div>
@@ -628,7 +628,7 @@ export default function TrackDetail() {
                         LIMPAR
                       </button>
                       <button type="button" onClick={handleBlockRun} disabled={blockRunning || workspace.length === 0}
-                        className="pixel-font border-4 border-neon-purple/70 bg-neon-purple px-4 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] hover:brightness-110 active:translate-y-[2px] disabled:opacity-50">
+                        className="pixel-font border-4 border-neon-purple/70 bg-purple-600 px-4 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] hover:brightness-110 active:translate-y-[2px] disabled:opacity-50">
                         {blockRunning ? '...' : 'EXECUTAR'}
                       </button>
                     </div>
@@ -637,7 +637,7 @@ export default function TrackDetail() {
                   <div className="min-h-[200px] space-y-2">
                     {workspace.length === 0 ? (
                       <div className="flex h-[180px] items-center justify-center border-2 border-dashed border-slate-700 light:border-slate-300">
-                        <p className="pixel-font text-[8px] text-slate-600 light:text-slate-400">Adicione blocos</p>
+                        <p className="pixel-font text-[8px] text-slate-400 light:text-slate-600">Adicione blocos</p>
                       </div>
                     ) : (
                       workspace.map((block, index) => {
@@ -669,7 +669,7 @@ export default function TrackDetail() {
                                   if (param.type === 'operator') {
                                     return (
                                       <div key={param.name} className="flex flex-col">
-                                        <label className="text-[7px] text-slate-500 light:text-slate-500">{param.label}</label>
+                                        <label className="text-[7px] text-slate-400 light:text-slate-600">{param.label}</label>
                                         <div className="mt-1 flex flex-wrap gap-1">
                                           {OPERATORS.map((op) => (
                                             <button key={op.value} type="button" onClick={() => updateParam(block.id, param.name, op.value)}
@@ -687,7 +687,7 @@ export default function TrackDetail() {
                                   }
                                   return (
                                     <div key={param.name} className="flex flex-col">
-                                      <label className="text-[7px] text-slate-500 light:text-slate-500">{param.label}</label>
+                                      <label className="text-[7px] text-slate-400 light:text-slate-600">{param.label}</label>
                                       <input type="text" value={block.params[param.name]} onChange={(e) => updateParam(block.id, param.name, e.target.value)}
                                         placeholder={param.placeholder}
                                         className="border-2 border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 px-2 py-1 text-[10px] text-white light:text-slate-900 outline-none focus:border-neon-cyan w-32 placeholder:text-slate-600 light:placeholder:text-slate-400" />
@@ -697,7 +697,7 @@ export default function TrackDetail() {
                               </div>
                               {block.typeId === 'print' && definedVars.length > 0 && (
                                 <div className="mt-1 flex flex-wrap items-center gap-1">
-                                  <span className="text-[6px] text-slate-500 light:text-slate-500">Inserir:</span>
+                                  <span className="text-[6px] text-slate-400 light:text-slate-600">Inserir:</span>
                                   {definedVars.map((v) => (
                                     <button key={v} type="button"
                                       onClick={() => updateParam(block.id, 'value', (block.params.value || '') + `{${v}}`)}
@@ -721,7 +721,7 @@ export default function TrackDetail() {
 
                   {blockOutput && (
                     <div className="mt-4 border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3">
-                      <span className="text-[8px] font-bold uppercase text-slate-500 light:text-slate-500">Saída</span>
+                      <span className="text-[8px] font-bold uppercase text-slate-400 light:text-slate-600">Saída</span>
                       <pre className="mt-1 text-xs text-slate-300 light:text-slate-700 whitespace-pre-wrap">{blockOutput}</pre>
                     </div>
                   )}
@@ -736,11 +736,11 @@ export default function TrackDetail() {
                       {!blockResult.passed && (
                         <div className="mt-3 grid grid-cols-2 gap-2">
                           <div className="border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-2">
-                            <span className="text-[7px] text-slate-500 light:text-slate-500">Esperado</span>
+                            <span className="text-[7px] text-slate-400 light:text-slate-600">Esperado</span>
                             <pre className="mt-1 text-[10px] text-neon-green">{blockResult.expected}</pre>
                           </div>
                           <div className="border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-2">
-                            <span className="text-[7px] text-slate-500 light:text-slate-500">Recebido</span>
+                            <span className="text-[7px] text-slate-400 light:text-slate-600">Recebido</span>
                             <pre className="mt-1 text-[10px] text-rose-400 light:text-rose-600">{blockResult.received}</pre>
                           </div>
                         </div>
@@ -815,18 +815,18 @@ export default function TrackDetail() {
                 <button type="button" onClick={() => { sessionStorage.setItem(`bq_practice_${trackId}`, '1'); setPracticeAttempted(true); navigate(`${lesson.exerciseRoute}?track=${trackId}&lesson=${lesson.id}`) }}
                   className="pixel-font border-4 border-neon-cyan/60 bg-panel-dark light:bg-slate-100 px-4 py-6 text-center text-[10px] text-neon-cyan shadow-[4px_4px_0_0_rgba(0,0,0,0.6)] hover:bg-neon-cyan hover:text-slate-950 active:translate-y-[2px]">
                   EXERCÍCIO DE CÓDIGO
-                  <p className="mt-2 text-[7px] opacity-70">Escreva na sua linguagem</p>
+                  <p className="mt-2 text-[7px]">Escreva na sua linguagem</p>
                 </button>
                 {lesson.blockRoute && (
                   <button type="button" onClick={() => { sessionStorage.setItem(`bq_practice_${trackId}`, '1'); setPracticeAttempted(true); navigate(`${lesson.blockRoute}?track=${trackId}&lesson=${lesson.id}`) }}
                     className="pixel-font border-4 border-neon-pink/60 bg-panel-dark light:bg-slate-100 px-4 py-6 text-center text-[10px] text-neon-pink shadow-[4px_4px_0_0_rgba(0,0,0,0.6)] hover:bg-neon-pink hover:text-slate-950 active:translate-y-[2px]">
                     EXERCÍCIO DE BLOCOS
-                    <p className="mt-2 text-[7px] opacity-70">Interligue comandos visuais</p>
+                    <p className="mt-2 text-[7px]">Interligue comandos visuais</p>
                   </button>
                 )}
               </div>
               {!completedLessons.has(lesson.id) && (
-                <p className="pixel-font text-[7px] leading-relaxed text-slate-500 light:text-slate-600">
+                <p className="pixel-font text-[7px] leading-relaxed text-slate-400 light:text-slate-600">
                   {practiceAttempted
                     ? 'Você abriu o exercício, mas ainda não passou nos testes. Volte e acerte todos para concluir a missão.'
                     : 'Abra um dos exercícios acima e passe em todos os testes para concluir a missão.'}
@@ -855,11 +855,11 @@ export default function TrackDetail() {
             className="pixel-font border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 px-4 py-2 text-[8px] text-slate-400 light:text-slate-600 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] hover:border-slate-400 light:hover:border-slate-500 hover:text-white light:hover:text-slate-900 active:translate-y-[2px] disabled:opacity-40">
             ANTERIOR
           </button>
-          <span className="pixel-font text-[8px] text-slate-500 light:text-slate-500">{currentLesson + 1} / {totalLessons}</span>
+          <span className="pixel-font text-[8px] text-slate-400 light:text-slate-600">{currentLesson + 1} / {totalLessons}</span>
           {currentLesson < totalLessons - 1 ? (
             <button type="button" onClick={handleNext} disabled={!canCompleteLesson(lesson)}
               title={canCompleteLesson(lesson) ? '' : 'Conclua a atividade corretamente para avançar'}
-              className="pixel-font border-4 border-neon-purple/70 bg-neon-purple px-4 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] hover:brightness-110 active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100 disabled:active:translate-y-0">
+              className="pixel-font border-4 border-neon-purple/70 bg-purple-600 px-4 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] hover:brightness-110 active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100 disabled:active:translate-y-0">
               PRÓXIMO
             </button>
           ) : (

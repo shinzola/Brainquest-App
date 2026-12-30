@@ -1,10 +1,15 @@
 import axios from 'axios'
+import { DEMO } from '../lib/demo.js'
 
 const api = axios.create({
   baseURL: '/api',
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true,
 })
+
+if (DEMO) {
+  api.defaults.adapter = (config) => import('../demo/adaptador.js').then((m) => m.adaptadorDemo(config))
+}
 
 let isRefreshing = false
 let refreshQueue = []

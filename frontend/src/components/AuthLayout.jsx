@@ -15,7 +15,7 @@ export default function AuthLayout({ subtitle, children, maxWidth = 'max-w-md' }
         <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-8 shadow-[8px_8px_0_0_rgba(0,0,0,0.8)]">
           {children}
         </div>
-        <p className="pixel-font mt-6 text-center text-[9px] leading-relaxed text-slate-500 light:text-slate-500">
+        <p className="pixel-font mt-6 text-center text-[9px] leading-relaxed text-slate-400 light:text-slate-600">
           Aprenda lógica de programação jogando 🎮
         </p>
       </div>

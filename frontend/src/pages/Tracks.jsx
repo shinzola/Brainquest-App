@@ -86,7 +86,7 @@ export default function Tracks() {
                 <button
                   type="button"
                   onClick={() => navigate('/trilhas/nova')}
-                  className="pixel-font border-4 border-neon-purple/70 bg-neon-purple px-3 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px]"
+                  className="pixel-font border-4 border-neon-purple/70 bg-purple-600 px-3 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px]"
                 >
                   + NOVA TRILHA
                 </button>
@@ -132,7 +132,7 @@ export default function Tracks() {
                               : 'border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200'
                       } shadow-[4px_4px_0_0_rgba(0,0,0,0.7)]`}
                     >
-                      <span className={`pixel-font text-[10px] ${isCompleted ? 'text-slate-950' : isLocked ? 'text-slate-600 light:text-slate-400' : 'text-slate-300 light:text-slate-700'}`}>
+                      <span className={`pixel-font text-[10px] ${isCompleted ? 'text-slate-950' : isLocked ? 'text-slate-400 light:text-slate-600' : 'text-slate-300 light:text-slate-700'}`}>
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                     </div>
@@ -145,11 +145,11 @@ export default function Tracks() {
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <h2 className={`pixel-font text-[11px] [text-shadow:2px_2px_0_rgba(0,0,0,0.8)] ${
-                            isLocked ? 'text-slate-500 light:text-slate-500' : 'text-white light:text-slate-900'
+                            isLocked ? 'text-slate-400 light:text-slate-600' : 'text-white light:text-slate-900'
                           }`}>
                             {track.title}
                           </h2>
-                          <p className={`mt-2 text-xs ${isLocked ? 'text-slate-600 light:text-slate-400' : 'text-slate-400 light:text-slate-600'}`}>
+                          <p className={`mt-2 text-xs ${isLocked ? 'text-slate-400 light:text-slate-600' : 'text-slate-400 light:text-slate-600'}`}>
                             {isLocked
                               ? 'Conclua a trilha anterior para desbloquear.'
                               : `${track.lessons_count} lições disponíveis.`}
@@ -160,7 +160,7 @@ export default function Tracks() {
                         </span>
                       </div>
 
-                      <div className="mt-4 flex items-center gap-4 text-[10px] text-slate-500 light:text-slate-500">
+                      <div className="mt-4 flex items-center gap-4 text-[10px] text-slate-400 light:text-slate-600">
                         <span>{track.lessons_count} lições</span>
                         <span>{track.completed_count}/{track.lessons_count} concluidas</span>
                         <span className="font-bold text-neon-cyan">{progress}%</span>
@@ -175,7 +175,7 @@ export default function Tracks() {
 
                       <div className="mt-4 flex items-center gap-2">
                         {isLocked ? (
-                          <span className="pixel-font border-4 border-slate-700 light:border-slate-400 bg-slate-900 light:bg-slate-300 px-4 py-2 text-[8px] text-slate-600 light:text-slate-400 shadow-[0_4px_0_0_rgba(0,0,0,0.6)]">
+                          <span className="pixel-font border-4 border-slate-700 light:border-slate-400 bg-slate-900 light:bg-slate-300 px-4 py-2 text-[8px] text-slate-400 light:text-slate-600 shadow-[0_4px_0_0_rgba(0,0,0,0.6)]">
                             BLOQUEADA
                           </span>
                         ) : (
@@ -187,7 +187,7 @@ export default function Tracks() {
                                 ? 'border-slate-600 light:border-slate-300 bg-panel-dark light:bg-slate-100 text-slate-400 light:text-slate-600'
                                 : isStarted
                                   ? 'border-neon-cyan/60 bg-panel-dark light:bg-slate-100 text-neon-cyan hover:bg-neon-cyan hover:text-slate-950'
-                                  : 'border-neon-purple/70 bg-neon-purple text-white hover:brightness-110'
+                                  : 'border-neon-purple/70 bg-purple-600 text-white hover:brightness-110'
                             }`}
                           >
                             {isCompleted ? 'REVISAR' : isStarted ? 'CONTINUAR' : 'INICIAR'}
@@ -225,7 +225,7 @@ export default function Tracks() {
                   <div className="mt-2 h-2 border border-slate-600 light:border-slate-300 bg-slate-900 light:bg-slate-300">
                     <div className="h-full bg-neon-cyan" style={{ width: `${xpProgress}%` }} />
                   </div>
-                  <div className="mt-1 text-right text-[9px] text-slate-500 light:text-slate-500">
+                  <div className="mt-1 text-right text-[9px] text-slate-400 light:text-slate-600">
                     {xp} / {xpForNextLevel} XP
                   </div>
                 </div>
@@ -245,7 +245,7 @@ export default function Tracks() {
                   <div className="mt-2 h-2 border border-slate-600 light:border-slate-300 bg-slate-900 light:bg-slate-300">
                     <div className="h-full bg-neon-purple" style={{ width: `${overallProgress}%` }} />
                   </div>
-                  <div className="mt-1 text-right text-[9px] text-slate-500 light:text-slate-500">
+                  <div className="mt-1 text-right text-[9px] text-slate-400 light:text-slate-600">
                     {overallProgress}% concluído
                   </div>
                 </div>
@@ -269,12 +269,12 @@ export default function Tracks() {
                   <span className="text-[10px] text-slate-300 light:text-slate-700">Nível alcancado</span>
                 </div>
                 <div className={`flex items-center gap-3 border-2 px-3 py-2 ${streak >= 3 ? 'border-neon-pink/40 bg-slate-800 light:bg-slate-200' : 'border-slate-700 light:border-slate-300 bg-slate-900/50 light:bg-slate-200/50'}`}>
-                  <span className={`pixel-font text-[9px] ${streak >= 3 ? 'text-neon-pink' : 'text-slate-600 light:text-slate-400'}`}>STREAK</span>
-                  <span className={`text-[10px] ${streak >= 3 ? 'text-slate-300 light:text-slate-700' : 'text-slate-600 light:text-slate-400'}`}>3 dias de sequência</span>
+                  <span className={`pixel-font text-[9px] ${streak >= 3 ? 'text-neon-pink' : 'text-slate-400 light:text-slate-600'}`}>STREAK</span>
+                  <span className={`text-[10px] ${streak >= 3 ? 'text-slate-300 light:text-slate-700' : 'text-slate-400 light:text-slate-600'}`}>3 dias de sequência</span>
                 </div>
                 <div className={`flex items-center gap-3 border-2 px-3 py-2 ${completedModules >= 5 ? 'border-neon-purple/40 bg-slate-800 light:bg-slate-200' : 'border-slate-700 light:border-slate-300 bg-slate-900/50 light:bg-slate-200/50'}`}>
-                  <span className={`pixel-font text-[9px] ${completedModules >= 5 ? 'text-neon-purple' : 'text-slate-600 light:text-slate-400'}`}>EXPLORER</span>
-                  <span className={`text-[10px] ${completedModules >= 5 ? 'text-slate-300 light:text-slate-700' : 'text-slate-600 light:text-slate-400'}`}>5 lições concluidas</span>
+                  <span className={`pixel-font text-[9px] ${completedModules >= 5 ? 'text-purple-300 light:text-purple-800' : 'text-slate-400 light:text-slate-600'}`}>EXPLORER</span>
+                  <span className={`text-[10px] ${completedModules >= 5 ? 'text-slate-300 light:text-slate-700' : 'text-slate-400 light:text-slate-600'}`}>5 lições concluidas</span>
                 </div>
               </div>
             </div>

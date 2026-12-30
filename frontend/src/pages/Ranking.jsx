@@ -91,7 +91,7 @@ export default function Ranking() {
         ) : entries.length === 0 ? (
           <div className="border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-8 text-center shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
             <p className="pixel-font text-[10px] text-slate-400 light:text-slate-600">Nenhum jogador no ranking ainda</p>
-            <p className="mt-2 text-xs text-slate-500 light:text-slate-500">Conclua trilhas para ganhar XP e aparecer aqui!</p>
+            <p className="mt-2 text-xs text-slate-400 light:text-slate-600">Conclua trilhas para ganhar XP e aparecer aqui!</p>
           </div>
         ) : (
           <>
@@ -116,7 +116,7 @@ export default function Ranking() {
                             {entry.title}
                           </div>
                         )}
-                        <div className="mt-1 text-[9px] text-slate-500 light:text-slate-500">Nível {entry.level}</div>
+                        <div className="mt-1 text-[9px] text-slate-400 light:text-slate-600">Nível {entry.level}</div>
                       </Link>
                       <div className={`${ps.height} border-4 ${ps.border} ${ps.bg} flex flex-col items-center justify-center shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]`}>
                         <span className={`pixel-font text-lg ${ps.text}`}>{ps.label}</span>
@@ -132,7 +132,7 @@ export default function Ranking() {
             <div className="mb-4 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-4 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
               <div className="flex items-center justify-between">
                 <h2 className="pixel-font text-[10px] text-neon-cyan">CLASSIFICACAO COMPLETA</h2>
-                <span className="text-[9px] text-slate-500 light:text-slate-500">{entries.length} jogadores</span>
+                <span className="text-[9px] text-slate-400 light:text-slate-600">{entries.length} jogadores</span>
               </div>
             </div>
 
@@ -167,7 +167,7 @@ export default function Ranking() {
                           <span className="pixel-font border-2 border-neon-green/60 px-1 text-[6px] text-neon-green">VOCE</span>
                         )}
                       </div>
-                      <div className="mt-1 text-[9px] text-slate-500 light:text-slate-500">
+                      <div className="mt-1 text-[9px] text-slate-400 light:text-slate-600">
                         Nível {entry.level} {entry.preferred_language ? `| ${entry.preferred_language}` : ''}
                       </div>
                     </div>

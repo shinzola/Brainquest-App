@@ -143,7 +143,7 @@ export default function SalaDetail() {
                 <button
                   type="button"
                   onClick={() => navigate(`/salas/${salaId}/criar-exercício`)}
-                  className="pixel-font border-4 border-neon-green/70 bg-neon-green px-3 py-2 text-[9px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
+                  className="pixel-font border-4 border-neon-green/70 bg-neon-green px-3 py-2 text-[9px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
                 >
                   + Criar Exercício
                 </button>
@@ -165,7 +165,7 @@ export default function SalaDetail() {
                   return (
                     <div
                       key={ex.id}
-                      className="flex items-center justify-between gap-3 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-4 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] transition hover:border-neon-cyan/40"
+                      className="flex flex-wrap items-center justify-between gap-3 gap-3 border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-4 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] transition hover:border-neon-cyan/40"
                     >
                       <div className="flex items-center gap-3">
                         <span className={`pixel-font border-2 bg-panel-dark light:bg-slate-100 px-2 py-1 text-[8px] ${typeInfo.color}`}>
@@ -177,13 +177,13 @@ export default function SalaDetail() {
                             <p className="mt-1 text-[10px] text-slate-400 light:text-slate-600">{ex.description}</p>
                           )}
                           {ex.language && (
-                            <span className="mt-1 inline-block pixel-font text-[7px] text-slate-500 light:text-slate-500">
+                            <span className="mt-1 inline-block pixel-font text-[7px] text-slate-400 light:text-slate-600">
                               {ex.language}
                             </span>
                           )}
                         </div>
                       </div>
-                      <div className="flex shrink-0 gap-2">
+                      <div className="flex flex-wrap gap-2">
                         {isTeacher && (
                           <button
                             type="button"
@@ -239,7 +239,7 @@ export default function SalaDetail() {
                       <div className="min-w-0 flex-1">
                         <div className="pixel-font truncate text-[9px] text-white light:text-slate-900">{m.username}</div>
                         {m.preferred_language && (
-                          <div className="text-[8px] text-slate-500 light:text-slate-500">{m.preferred_language}</div>
+                          <div className="text-[8px] text-slate-400 light:text-slate-600">{m.preferred_language}</div>
                         )}
                       </div>
                     </div>
@@ -286,7 +286,7 @@ export default function SalaDetail() {
                           )}
                         </div>
                         {r.preferred_language && (
-                          <div className="text-[8px] text-slate-500 light:text-slate-500">{r.preferred_language}</div>
+                          <div className="text-[8px] text-slate-400 light:text-slate-600">{r.preferred_language}</div>
                         )}
                       </div>
                       <div className="shrink-0 text-right">
@@ -306,7 +306,7 @@ export default function SalaDetail() {
             <h2 className="pixel-font mb-4 text-[11px] text-neon-yellow [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
               ACERTOS E ERROS POR ALUNO
             </h2>
-            <div className="overflow-x-auto border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-4 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
+            <div tabIndex={0} role="region" aria-label="Tabela, role para o lado" className="overflow-x-auto border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-4 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
               {progress.length === 0 ? (
                 <p className="pixel-font text-[9px] text-slate-400 light:text-slate-600">
                   Nenhuma submissão ainda.
@@ -331,14 +331,15 @@ export default function SalaDetail() {
                     {progress.map((row) => (
                       <tr key={row.user_id} className="border-b-2 border-slate-700 light:border-slate-300 last:border-b-0">
                         <td className="pixel-font px-2 py-2 text-[8px] text-white light:text-slate-900">{row.username}</td>
-                        {row.exercises.map((exRow) => {
+                        {exercises.map((ex) => {
+                          const exRow = row.exercises.find((r) => r.exercise_id === ex.id) ?? { exercise_id: ex.id, best_status: '-' }
                           const cls =
                             exRow.best_status === 'CORRECT'
                               ? 'text-neon-green'
                               : exRow.best_status === 'PARTIAL'
                                 ? 'text-neon-yellow'
                                 : exRow.best_status === '-'
-                                  ? 'text-slate-600'
+                                  ? 'text-slate-400 light:text-slate-600'
                                   : 'text-rose-400 light:text-rose-600'
                           const label =
                             exRow.best_status === 'CORRECT'
@@ -375,7 +376,7 @@ export default function SalaDetail() {
                   <p className="mb-3 text-[11px] text-slate-400 light:text-slate-600">
                     Exercícios ordenados do mais difícil para o mais fácil. Erro % = tentativas erradas antes do primeiro acerto.
                   </p>
-                  <div className="overflow-x-auto">
+                  <div tabIndex={0} role="region" aria-label="Tabela, role para o lado" className="overflow-x-auto">
                     <table className="w-full min-w-[640px] border-collapse text-left">
                       <thead>
                         <tr className="border-b-4 border-slate-600 light:border-slate-300">

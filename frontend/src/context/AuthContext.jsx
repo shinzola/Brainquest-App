@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import api from '../api/client.js'
+import { DEMO } from '../lib/demo.js'
 
 const AuthContext = createContext(null)
 
@@ -54,7 +55,19 @@ export function AuthProvider({ children }) {
     } catch {
       //
     }
+    if (DEMO) {
+      // Sem conta na demonstração: "sair" volta os dados ao estado inicial.
+      sessionStorage.clear()
+      const { data } = await api.get('/auth/me')
+      setUser(data)
+      return
+    }
     setUser(null)
+  }, [])
+
+  const trocarPapel = useCallback(async (role) => {
+    const { data } = await api.post('/demo/papel', { role })
+    setUser(data)
   }, [])
 
   const value = useMemo(
@@ -68,8 +81,9 @@ export function AuthProvider({ children }) {
       updateProfile,
       refreshUser,
       logout,
+      trocarPapel,
     }),
-    [user, loading, login, register, setupProfile, updateProfile, refreshUser, logout],
+    [user, loading, login, register, setupProfile, updateProfile, refreshUser, logout, trocarPapel],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

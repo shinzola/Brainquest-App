@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
+import '../lib/monaco.js'
 import Header from '../components/Header.jsx'
 import BackButton from '../components/BackButton.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -117,8 +118,8 @@ export default function Exercise() {
       <Header />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-6">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <BackButton to="/trilhas" />
             <h1 className="pixel-font text-sm text-neon-cyan [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">
               {EXERCISE.title}
@@ -152,15 +153,15 @@ export default function Exercise() {
                   <div key={i} className="border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3">
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                       <div>
-                        <span className="text-[9px] font-bold uppercase text-slate-500 light:text-slate-500">Entrada</span>
+                        <span className="text-[9px] font-bold uppercase text-slate-400 light:text-slate-600">Entrada</span>
                         <pre className="mt-1 text-xs text-neon-cyan">{ex.input}</pre>
                       </div>
                       <div>
-                        <span className="text-[9px] font-bold uppercase text-slate-500 light:text-slate-500">Saída</span>
+                        <span className="text-[9px] font-bold uppercase text-slate-400 light:text-slate-600">Saída</span>
                         <pre className="mt-1 text-xs text-neon-green">{ex.output}</pre>
                       </div>
                       <div>
-                        <span className="text-[9px] font-bold uppercase text-slate-500 light:text-slate-500">Explicação</span>
+                        <span className="text-[9px] font-bold uppercase text-slate-400 light:text-slate-600">Explicação</span>
                         <pre className="mt-1 text-xs text-slate-400 light:text-slate-600">{ex.explanation}</pre>
                       </div>
                     </div>
@@ -192,7 +193,7 @@ export default function Exercise() {
                     {language}
                   </span>
                 </div>
-                <span className="pixel-font text-[7px] text-slate-500 light:text-slate-500">
+                <span className="pixel-font text-[7px] text-slate-400 light:text-slate-600">
                   {langConfig.ext.toUpperCase()}
                 </span>
               </div>
@@ -220,7 +221,7 @@ export default function Exercise() {
               </div>
 
               <div className="flex items-center justify-between border-t-4 border-slate-700 light:border-slate-300 px-4 py-3">
-                <span className="pixel-font text-[7px] text-slate-500 light:text-slate-500">
+                <span className="pixel-font text-[7px] text-slate-400 light:text-slate-600">
                   {code.split('\n').length} linhas
                 </span>
                 <div className="flex gap-2">
@@ -236,7 +237,7 @@ export default function Exercise() {
                     type="button"
                     onClick={handleRun}
                     disabled={running}
-                    className="pixel-font border-4 border-neon-purple/70 bg-neon-purple px-4 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="pixel-font border-4 border-neon-purple/70 bg-purple-600 px-4 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     ENVIAR
                   </button>
@@ -268,11 +269,11 @@ export default function Exercise() {
                         <div className="flex flex-wrap items-center gap-3">
                           <span className={`h-2 w-2 shrink-0 ${test.passed ? 'bg-neon-green' : 'bg-rose-500'}`} />
                           <span className="pixel-font text-[8px] text-slate-400 light:text-slate-600">{test.name}</span>
-                          <span className="pixel-font text-[7px] text-slate-500 light:text-slate-500">ENTRADA OCULTA</span>
-                          <span className="text-[10px] text-slate-500 light:text-slate-500">
+                          <span className="pixel-font text-[7px] text-slate-400 light:text-slate-600">ENTRADA OCULTA</span>
+                          <span className="text-[10px] text-slate-400 light:text-slate-600">
                             Esperado: <span className="text-neon-green">{test.expected}</span>
                           </span>
-                          <span className="text-[10px] text-slate-500 light:text-slate-500">
+                          <span className="text-[10px] text-slate-400 light:text-slate-600">
                             Recebido: <span className={test.passed ? 'text-neon-green' : 'text-rose-400 light:text-rose-600'}>{test.received || '(vazio)'}</span>
                           </span>
                         </div>

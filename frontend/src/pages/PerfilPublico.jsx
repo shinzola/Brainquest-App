@@ -122,7 +122,7 @@ export default function PerfilPublico() {
                   <div className="mt-2 text-xs text-slate-400 light:text-slate-600">
                     Linguagem: <span className="font-bold text-white light:text-slate-900">{profile.preferred_language ?? '—'}</span>
                   </div>
-                  <div className="mt-1 text-[10px] text-slate-500 light:text-slate-500">
+                  <div className="mt-1 text-[10px] text-slate-400 light:text-slate-600">
                     Membro desde {new Date(profile.member_since).toLocaleDateString('pt-BR')}
                   </div>
                 </div>
@@ -148,7 +148,7 @@ export default function PerfilPublico() {
                 CONQUISTAS DESBLOQUEADAS ({achievements.length})
               </h2>
               {achievements.length === 0 ? (
-                <p className="text-xs text-slate-500 light:text-slate-500">
+                <p className="text-xs text-slate-400 light:text-slate-600">
                   Ainda não desbloqueou nenhuma conquista.
                 </p>
               ) : (

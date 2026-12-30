@@ -85,16 +85,16 @@ function AchievementCard({ ach, unlocked, equipped, managerActions, onEquip, onU
             <PixelIcon name={ach.icon} />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="pixel-font truncate text-[10px] text-slate-500 light:text-slate-400">{ach.title}</h3>
-            <span className="pixel-font inline-block mt-1 border-2 border-slate-700 light:border-slate-400 px-1.5 py-0.5 text-[6px] text-slate-500 light:text-slate-400">
+            <h3 className="pixel-font truncate text-[10px] text-slate-400 light:text-slate-400">{ach.title}</h3>
+            <span className="pixel-font inline-block mt-1 border-2 border-slate-700 light:border-slate-400 px-1.5 py-0.5 text-[6px] text-slate-400 light:text-slate-400">
               BLOQUEADA
             </span>
           </div>
         </div>
-        <p className="text-xs leading-relaxed text-slate-500 light:text-slate-500">{ach.description}</p>
+        <p className="text-xs leading-relaxed text-slate-400 light:text-slate-600">{ach.description}</p>
         <div className="mt-3 border-t-2 border-slate-700 light:border-slate-400 pt-2">
-          <p className="pixel-font text-[7px] text-slate-600 light:text-slate-400">
-            TITULO: <span className="text-slate-500 light:text-slate-400">{ach.title_name}</span>
+          <p className="pixel-font text-[7px] text-slate-400 light:text-slate-600">
+            TITULO: <span className="text-slate-400 light:text-slate-400">{ach.title_name}</span>
           </p>
           {managerActions && (
             <div className="mt-2 flex gap-2">
@@ -368,7 +368,7 @@ export default function Conquistas() {
                 <button
                   type="button"
                   onClick={() => { showForm ? setShowForm(false) : openCreate() }}
-                  className="pixel-font border-4 border-neon-green/70 bg-neon-green px-4 py-2 text-[9px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
+                  className="pixel-font border-4 border-neon-green/70 bg-neon-green px-4 py-2 text-[9px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
                 >
                   {showForm ? 'Cancelar' : '+ Criar Conquista'}
                 </button>

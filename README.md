@@ -13,6 +13,21 @@ Monorepo com:
 
 ---
 
+## Demonstração online
+
+**https://brainquest-demo.vercel.app** — versão de portfólio, sem login, com pessoas e resultados fictícios.
+
+- Roda só no navegador: a API é simulada em memória (`frontend/src/demo/`) e recarregar a página reinicia os dados.
+- Código **Python** (via Pyodide) e **JavaScript** é executado de verdade, isolado em um Web Worker. **Java** e **C** precisam do backend.
+- Não substitui o projeto completo (FastAPI + MySQL), que roda com Docker pelas instruções abaixo.
+
+```bash
+cd frontend
+npm run build:demo   # gera a demonstração em dist/
+```
+
+---
+
 ## 1. Requisitos
 
 - **Docker** (para rodar frontend + backend no mesmo container, sem MySQL)

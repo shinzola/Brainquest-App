@@ -136,7 +136,7 @@ export default function Salas() {
             <button
               type="button"
               onClick={() => setShowCreate((v) => !v)}
-              className="pixel-font border-4 border-neon-green/70 bg-neon-green px-4 py-2 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
+              className="pixel-font border-4 border-neon-green/70 bg-neon-green px-4 py-2 text-[10px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
             >
               {showCreate ? 'Cancelar' : '+ Criar Sala'}
             </button>
@@ -284,7 +284,7 @@ export default function Salas() {
                 <button
                   type="button"
                   onClick={() => navigate(`/salas/${sala.id}`)}
-                  className="pixel-font w-full border-4 border-neon-purple/70 bg-neon-purple py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
+                  className="pixel-font w-full border-4 border-neon-purple/70 bg-purple-600 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
                 >
                   Acessar sala
                 </button>

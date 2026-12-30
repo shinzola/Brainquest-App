@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import Logo from './Logo.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useTheme } from '../context/ThemeContext.jsx'
+import { DEMO } from '../lib/demo.js'
 
 import rosto01Homem from '../assets/rosto_01_homem.png'
 import rosto01Mulher from '../assets/rosto_01_mulher.png'
@@ -56,7 +57,7 @@ export default function Header({ showHome = true }) {
   const handleLogout = () => {
     setMenuOpen(false)
     logout()
-    navigate('/login', { replace: true })
+    navigate(DEMO ? '/' : '/login', { replace: true })
   }
 
   const navPages = []
@@ -77,7 +78,7 @@ export default function Header({ showHome = true }) {
         </span>
       </Link>
 
-      <nav className="absolute left-1/2 hidden -translate-x-1/2 flex-wrap items-center gap-2 sm:flex sm:gap-3">
+      <nav className="order-last hidden w-full flex-wrap items-center justify-center gap-2 sm:flex sm:gap-3 2xl:absolute 2xl:left-1/2 2xl:w-max 2xl:-translate-x-1/2">
         {navPages.map((page) => (
           <Link key={page.to} to={page.to} className={NAV_BTN}>
             <span className="relative z-10">{page.label}</span>
@@ -130,7 +131,7 @@ export default function Header({ showHome = true }) {
             <Link to="/login" className={GHOST_BTN}>Entrar</Link>
             <Link
               to="/register"
-              className="pixel-font border-4 border-neon-purple/70 bg-neon-purple px-4 py-2 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
+              className="pixel-font border-4 border-neon-purple/70 bg-purple-600 px-4 py-2 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
             >
               Criar conta
             </Link>
@@ -176,7 +177,7 @@ export default function Header({ showHome = true }) {
                   onClick={handleLogout}
                   className="pixel-font block w-full px-4 py-3 text-left text-[10px] text-rose-400 light:text-rose-600 transition hover:bg-slate-800 light:hover:bg-slate-100 hover:text-rose-300"
                 >
-                  Sair
+                  {DEMO ? 'Reiniciar demo' : 'Sair'}
                 </button>
               </div>
             )}

@@ -354,14 +354,14 @@ export default function ResolverExercicio() {
                       </p>
                     )}
                     <span className="pixel-font text-[8px] text-neon-yellow">CASOS DE TESTE:</span>
-                    <p className="mt-1 text-[11px] leading-relaxed text-slate-500 light:text-slate-600">
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-400 light:text-slate-600">
                       A entrada de cada teste é injetada automaticamente: leia da entrada padrão, não fixe valores no código.
                       A comparação ignora espaços no fim das linhas e aceita 5 ou 5.0.
                     </p>
                     <div className="mt-2 space-y-2">
                       {(exercise.content?.test_cases || []).map((tc, idx) => (
                         <div key={idx} className="border-4 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3">
-                          <div className="pixel-font mb-1 text-[7px] text-slate-500 light:text-slate-500">
+                          <div className="pixel-font mb-1 text-[7px] text-slate-400 light:text-slate-600">
                             TESTE {idx + 1}
                             {Array.isArray(tc.args) && tc.args.length
                               ? ` — ARGUMENTOS: ${tc.args.join(', ')}`
@@ -411,7 +411,7 @@ export default function ResolverExercicio() {
                       type="button"
                       onClick={handleRunCode}
                       disabled={runLoading}
-                      className="pixel-font border-4 border-neon-cyan/70 bg-neon-cyan px-6 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
+                      className="pixel-font border-4 border-neon-cyan/70 bg-neon-cyan px-6 py-2.5 text-[10px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
                     >
                       {runLoading ? 'Testando...' : 'Rodar testes'}
                     </button>
@@ -419,7 +419,7 @@ export default function ResolverExercicio() {
                       type="button"
                       onClick={handleSubmitCode}
                       disabled={submitting}
-                      className="pixel-font border-4 border-neon-green/70 bg-neon-green px-6 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
+                      className="pixel-font border-4 border-neon-green/70 bg-neon-green px-6 py-2.5 text-[10px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
                     >
                       {submitting ? 'Enviando...' : 'Enviar resposta'}
                     </button>
@@ -524,7 +524,7 @@ export default function ResolverExercicio() {
                     type="button"
                     onClick={handleSubmitQuiz}
                     disabled={submitting || Object.keys(quizAnswers).length < (exercise.content?.questions || []).length}
-                    className="pixel-font w-full border-4 border-neon-purple/70 bg-neon-purple py-3 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] disabled:opacity-60"
+                    className="pixel-font w-full border-4 border-neon-purple/70 bg-purple-600 py-3 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] disabled:opacity-60"
                   >
                     {submitting ? 'Enviando...' : 'Enviar respostas'}
                   </button>
@@ -604,7 +604,7 @@ export default function ResolverExercicio() {
                       type="button"
                       onClick={handleRunBlocks}
                       disabled={runLoading || workspace.length === 0}
-                      className="pixel-font border-4 border-neon-cyan/70 bg-neon-cyan px-6 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
+                      className="pixel-font border-4 border-neon-cyan/70 bg-neon-cyan px-6 py-2.5 text-[10px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
                     >
                       {runLoading ? 'Executando...' : 'Executar blocos'}
                     </button>
@@ -612,7 +612,7 @@ export default function ResolverExercicio() {
                       type="button"
                       onClick={handleSubmitBlocks}
                       disabled={submitting || workspace.length === 0}
-                      className="pixel-font border-4 border-neon-green/70 bg-neon-green px-6 py-2.5 text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
+                      className="pixel-font border-4 border-neon-green/70 bg-neon-green px-6 py-2.5 text-[10px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:opacity-60"
                     >
                       {submitting ? 'Enviando...' : 'Enviar resposta'}
                     </button>

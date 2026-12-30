@@ -15,7 +15,7 @@ const BLOCK_TYPES = {
   variable: {
     id: 'variable',
     label: 'VARIAVEL',
-    color: 'border-neon-purple/70 bg-neon-purple/15 text-neon-purple',
+    color: 'border-neon-purple/70 bg-neon-purple/15 text-purple-300 light:text-purple-800',
     params: [
       { name: 'name', label: 'Nome da variável', placeholder: 'Ex: idade', type: 'text', default: 'x' },
       { name: 'value', label: 'Valor', placeholder: 'Ex: 10 ou texto', type: 'text', default: '10' },
@@ -316,7 +316,7 @@ export default function BlockExercise() {
     if (param.type === 'operator') {
       return (
         <div key={param.name} className="flex flex-col">
-          <label className="text-[8px] font-bold uppercase text-slate-500 light:text-slate-500">
+          <label className="text-[8px] font-bold uppercase text-slate-400 light:text-slate-600">
             {param.label}
           </label>
           <div className="mt-1 flex flex-wrap gap-1">
@@ -342,7 +342,7 @@ export default function BlockExercise() {
 
     return (
       <div key={param.name} className="flex flex-col">
-        <label className="text-[8px] font-bold uppercase text-slate-500 light:text-slate-500">
+        <label className="text-[8px] font-bold uppercase text-slate-400 light:text-slate-600">
           {param.label}
         </label>
         <input
@@ -361,8 +361,8 @@ export default function BlockExercise() {
       <Header />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-6">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <BackButton to="/trilhas" />
             <h1 className="pixel-font text-sm text-neon-cyan [text-shadow:3px_3px_0_rgba(0,0,0,0.8)]">
               {EXERCISE.title}
@@ -388,11 +388,11 @@ export default function BlockExercise() {
           <p className="text-sm leading-relaxed text-slate-300 light:text-slate-700">{EXERCISE.description}</p>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3">
-              <span className="text-[9px] font-bold uppercase text-slate-500 light:text-slate-500">Entrada de teste</span>
+              <span className="text-[9px] font-bold uppercase text-slate-400 light:text-slate-600">Entrada de teste</span>
               <pre className="mt-1 text-xs text-neon-cyan">{EXERCISE.testInput}</pre>
             </div>
             <div className="border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-3">
-              <span className="text-[9px] font-bold uppercase text-slate-500 light:text-slate-500">Saída esperada</span>
+              <span className="text-[9px] font-bold uppercase text-slate-400 light:text-slate-600">Saída esperada</span>
               <pre className="mt-1 text-xs text-neon-green">{EXERCISE.expectedOutput}</pre>
             </div>
           </div>
@@ -405,7 +405,7 @@ export default function BlockExercise() {
                 </span>
               ))}
             </div>
-            <p className="mt-2 text-[10px] text-slate-500 light:text-slate-500">
+            <p className="mt-2 text-[10px] text-slate-400 light:text-slate-600">
               Você deve usar todos os blocos acima na ordem correta. Não basta apenas imprimir o resultado.
             </p>
           </div>
@@ -446,7 +446,7 @@ export default function BlockExercise() {
                         <span>{type.label}</span>
                         <span className="text-[12px]">+</span>
                       </button>
-                      <p className="px-1 text-[9px] leading-tight text-slate-500 light:text-slate-500">{type.help}</p>
+                      <p className="px-1 text-[9px] leading-tight text-slate-400 light:text-slate-600">{type.help}</p>
                     </div>
                   ))}
                 </div>
@@ -464,7 +464,7 @@ export default function BlockExercise() {
                       </span>
                     ))}
                   </div>
-                  <p className="mt-2 text-[9px] leading-tight text-slate-500 light:text-slate-500">
+                  <p className="mt-2 text-[9px] leading-tight text-slate-400 light:text-slate-600">
                     Clique em uma variável abaixo do bloco PRINT para inseri-la no texto.
                   </p>
                 </div>
@@ -490,7 +490,7 @@ export default function BlockExercise() {
                     type="button"
                     onClick={handleRun}
                     disabled={running || workspace.length === 0}
-                    className="pixel-font border-4 border-neon-purple/70 bg-neon-purple px-4 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="pixel-font border-4 border-neon-purple/70 bg-purple-600 px-4 py-2 text-[8px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {running ? 'EXECUTANDO...' : 'EXECUTAR'}
                   </button>
@@ -500,7 +500,7 @@ export default function BlockExercise() {
               <div className="min-h-[300px] space-y-2 p-4">
                 {workspace.length === 0 ? (
                   <div className="flex h-[280px] items-center justify-center">
-                    <p className="pixel-font text-[9px] text-slate-600 light:text-slate-400">
+                    <p className="pixel-font text-[9px] text-slate-400 light:text-slate-600">
                       Adicione blocos da paleta para comecar
                     </p>
                   </div>
@@ -515,7 +515,7 @@ export default function BlockExercise() {
                           className={`border-4 p-3 shadow-[4px_4px_0_0_rgba(0,0,0,0.5)] ${type.color}`}
                         >
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
+                            <div className="flex flex-wrap items-center gap-3">
                               <span className="pixel-font text-[8px] opacity-60">
                                 {String(index + 1).padStart(2, '0')}
                               </span>
@@ -559,7 +559,7 @@ export default function BlockExercise() {
 
                           {block.typeId === 'print' && definedVars.length > 0 && (
                             <div className="mt-2 flex flex-wrap items-center gap-1">
-                              <span className="text-[8px] text-slate-500 light:text-slate-500">Inserir variável:</span>
+                              <span className="text-[8px] text-slate-400 light:text-slate-600">Inserir variável:</span>
                               {definedVars.map((v) => (
                                 <button
                                   key={v}
@@ -606,11 +606,11 @@ export default function BlockExercise() {
                   {!testResults.passed && (
                     <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <div className="border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-2">
-                        <span className="text-[8px] font-bold uppercase text-slate-500 light:text-slate-500">Esperado</span>
+                        <span className="text-[8px] font-bold uppercase text-slate-400 light:text-slate-600">Esperado</span>
                         <pre className="mt-1 text-xs text-neon-green">{testResults.expected}</pre>
                       </div>
                       <div className="border-2 border-slate-700 light:border-slate-300 bg-panel-dark light:bg-slate-100 p-2">
-                        <span className="text-[8px] font-bold uppercase text-slate-500 light:text-slate-500">Recebido</span>
+                        <span className="text-[8px] font-bold uppercase text-slate-400 light:text-slate-600">Recebido</span>
                         <pre className="mt-1 text-xs text-rose-400 light:text-rose-600">{testResults.received}</pre>
                       </div>
                     </div>

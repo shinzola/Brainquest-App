@@ -5,6 +5,7 @@
 .env.*
 !.env.example
 !.env.docker
+!.env.demo
 backend/.env
 frontend/.env
 
@@ -42,3 +43,6 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Vínculo local com a Vercel
+.vercel/

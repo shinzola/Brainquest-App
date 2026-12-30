@@ -293,7 +293,7 @@ function LessonCard({ index, lesson, onChange, onRemove }) {
                       className={`pixel-font font-bold border-2 px-2 py-1 text-[8px] ${
                         q.correct === oi
                           ? 'border-neon-green text-neon-green'
-                          : 'border-slate-600 text-slate-500'
+                          : 'border-slate-600 text-slate-400 light:text-slate-600'
                       }`}
                     >
                       {q.correct === oi ? 'OK' : 'OK'}
@@ -313,7 +313,7 @@ function LessonCard({ index, lesson, onChange, onRemove }) {
               </div>
             ))
           ) : (
-            <p className="text-[10px] text-slate-500">Nenhuma pergunta. Adicione ao lado.</p>
+            <p className="text-[10px] text-slate-400 light:text-slate-600">Nenhuma pergunta. Adicione ao lado.</p>
           )}
           <button
             type="button"
@@ -460,7 +460,7 @@ export default function CriarTrilha() {
           <button
             type="button"
             onClick={addLesson}
-            className="pixel-font border-4 border-neon-green/70 bg-neon-green px-4 py-2 text-[9px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px]"
+            className="pixel-font border-4 border-neon-green/70 bg-neon-green px-4 py-2 text-[9px] text-slate-950 shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px]"
           >
             + ADD LICAO
           </button>
@@ -478,7 +478,7 @@ export default function CriarTrilha() {
           ))}
           {lessons.length === 0 && (
             <div className="border-4 border-dashed border-slate-600 light:border-slate-300 p-8 text-center">
-              <p className="pixel-font text-[9px] text-slate-500">Nenhuma lição ainda. Clique em + ADD LICAO.</p>
+              <p className="pixel-font text-[9px] text-slate-400 light:text-slate-600">Nenhuma lição ainda. Clique em + ADD LICAO.</p>
             </div>
           )}
         </div>
@@ -497,7 +497,7 @@ export default function CriarTrilha() {
         <button
           type="button"
           onClick={handleSubmit}
-          className="pixel-font mt-8 w-full border-4 border-neon-purple/70 bg-neon-purple py-3 text-[11px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px]"
+          className="pixel-font mt-8 w-full border-4 border-neon-purple/70 bg-purple-600 py-3 text-[11px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px]"
         >
           CRIAR TRILHA
         </button>

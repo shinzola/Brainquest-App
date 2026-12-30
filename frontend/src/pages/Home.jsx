@@ -248,7 +248,7 @@ export default function Home() {
               <>
                 <Link
                   to="/trilhas"
-                  className="pixel-font border-4 border-neon-purple/70 bg-neon-purple px-6 py-3 text-xs text-white shadow-[0_6px_0_0_rgba(0,0,0,0.7)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_4px_0_0_rgba(0,0,0,0.7)]"
+                  className="pixel-font border-4 border-neon-purple/70 bg-purple-600 px-6 py-3 text-xs text-white shadow-[0_6px_0_0_rgba(0,0,0,0.7)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_4px_0_0_rgba(0,0,0,0.7)]"
                 >
                   Ir para minhas trilhas
                 </Link>
@@ -263,7 +263,7 @@ export default function Home() {
               <>
                 <Link
                   to="/register"
-                  className="pixel-font border-4 border-neon-purple/70 bg-neon-purple px-6 py-3 text-xs text-white shadow-[0_6px_0_0_rgba(0,0,0,0.7)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_4px_0_0_rgba(0,0,0,0.7)]"
+                  className="pixel-font border-4 border-neon-purple/70 bg-purple-600 px-6 py-3 text-xs text-white shadow-[0_6px_0_0_rgba(0,0,0,0.7)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_4px_0_0_rgba(0,0,0,0.7)]"
                 >
                   Começar agora
                 </Link>
@@ -308,7 +308,7 @@ export default function Home() {
                   {t.title}
                 </h3>
                 <p className="mt-2 flex-1 text-xs text-slate-400 light:text-slate-600">{t.desc}</p>
-                <div className="mt-4 flex items-center justify-between text-[10px] text-slate-500 light:text-slate-500">
+                <div className="mt-4 flex items-center justify-between text-[10px] text-slate-400 light:text-slate-600">
                   <span>{t.modules} módulos</span>
                   <span className="font-bold text-neon-cyan">{t.progress}%</span>
                 </div>
@@ -395,10 +395,10 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <p className="mt-6 text-center text-xs text-slate-500 light:text-slate-600">
+            <p className="mt-6 text-center text-xs text-slate-400 light:text-slate-600">
               Nas salas, o professor publica exercícios de código, quiz e blocos: todos valem XP e contam no ranking da turma.
             </p>
-            <p className="mt-2 text-center text-xs text-slate-500 light:text-slate-600">
+            <p className="mt-2 text-center text-xs text-slate-400 light:text-slate-600">
               Dica: use o botão VOLTAR no topo de qualquer tela para retornar sem perder o progresso.
             </p>
           </div>
@@ -420,7 +420,7 @@ export default function Home() {
           <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
             {steps.map((s) => (
               <div key={s.n} className="relative border-4 border-slate-600 light:border-slate-300 bg-panel light:bg-slate-200 p-6 pt-8 shadow-[6px_6px_0_0_rgba(0,0,0,0.7)]">
-                <span className="pixel-font absolute -top-5 left-4 border-4 border-neon-cyan/60 bg-neon-purple px-3 py-2 text-xs text-white shadow-[4px_4px_0_0_rgba(0,0,0,0.7)]">
+                <span className="pixel-font absolute -top-5 left-4 border-4 border-neon-cyan/60 bg-purple-600 px-3 py-2 text-xs text-white shadow-[4px_4px_0_0_rgba(0,0,0,0.7)]">
                   {s.n}
                 </span>
                 <h3 className="pixel-font text-[11px] text-white light:text-slate-900 [text-shadow:2px_2px_0_rgba(0,0,0,0.8)]">
@@ -473,7 +473,7 @@ export default function Home() {
               </p>
               <Link
                 to={isAuthenticated ? '/trilhas' : '/register'}
-                className="pixel-font mt-4 block border-4 border-neon-purple/70 bg-neon-purple px-4 py-3 text-center text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
+                className="pixel-font mt-4 block border-4 border-neon-purple/70 bg-purple-600 px-4 py-3 text-center text-[10px] text-white shadow-[0_4px_0_0_rgba(0,0,0,0.6)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.6)]"
               >
                 {isAuthenticated ? 'IR PARA AS TRILHAS' : 'COMEÇAR AGORA'}
               </Link>
@@ -481,7 +481,7 @@ export default function Home() {
           </div>
 
           <div className="border-t-4 border-slate-700 light:border-slate-300 px-6 py-4 text-center">
-            <p className="pixel-font text-[9px] text-slate-500 light:text-slate-500">BrainQuest</p>
+            <p className="pixel-font text-[9px] text-slate-400 light:text-slate-600">BrainQuest</p>
           </div>
         </footer>
       </div>
